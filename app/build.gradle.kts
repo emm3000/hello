@@ -16,7 +16,11 @@ val releaseVersionName: String = providers.environmentVariable("VERSION_NAME").o
 
 configure<ApplicationExtension> {
     namespace = "com.emm.hello"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.emm.hello"
