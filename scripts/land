@@ -1,12 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[ "$#" -eq 2 ] || { echo "usage: scripts/land <branch> <reviewed-sha>" >&2; exit 64; }
+usage() {
+  echo "usage: scripts/land <branch> <reviewed-sha> <row 1-5> <model:effort> <merge|checklist|judgment|spec>" >&2
+  exit 64
+}
+
+[ "$#" -eq 5 ] || usage
 branch=$1
 reviewed=$2
+row=$3
+model=$4
+first_review=$5
+
+[[ "$branch" =~ ^[a-z]+/([0-9]+)- ]] || { echo "branch must be <type>/<NN>-<slug>: $branch" >&2; exit 64; }
+ticket=${BASH_REMATCH[1]}
+[[ "$row" =~ ^[1-5]$ ]] || usage
+[[ "$model" =~ ^(haiku|sonnet|opus|fable):(low|medium|high|xhigh|max)$ ]] || usage
+case "$first_review" in
+  merge) verdict=MERGE cause="" ;;
+  checklist | judgment | spec) verdict="FIX FIRST" cause=$first_review ;;
+  *) usage ;;
+esac
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 cd "$repo_root"
+log=docs/agents/dispatch-log.md
+[ -f "$log" ] || { echo "no dispatch log at $log" >&2; exit 1; }
 
 [ "$(git branch --show-current)" = main ] || { echo "the main checkout must be on main" >&2; exit 1; }
 git show-ref --verify --quiet "refs/heads/$branch" || { echo "no local branch $branch" >&2; exit 1; }
@@ -21,4 +41,5 @@ git merge-base --is-ancestor main "$branch" || { echo "$branch is not on top of 
 
 git merge --ff-only "$branch"
 rm -f "$receipt"
-echo "landed $branch at $(git rev-parse --short HEAD); push main once the wave is landed"
+printf '| %s | %s | %s | %s | %s | %s | %s |\n' "$(date +%F)" "$branch" "$ticket" "$row" "$model" "$verdict" "$cause" >>"$log"
+echo "landed $branch at $(git rev-parse --short HEAD); commit $log and push main once the wave is landed"

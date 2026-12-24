@@ -36,10 +36,6 @@ if [ -f "$slot_file" ]; then
   fi
 fi
 
-git -C "$repo_root" worktree remove --force "$worktree"
-git -C "$repo_root" branch -d "$branch"
-git -C "$repo_root" worktree prune
-
 if command -v herdr >/dev/null && herdr status server >/dev/null 2>&1; then
   herdr pane list |
     jq -r --arg name "$name" --arg repo "$repo_root" --arg worktree "$worktree" \
@@ -49,4 +45,9 @@ if command -v herdr >/dev/null && herdr status server >/dev/null 2>&1; then
     done
 fi
 
+git -C "$repo_root" worktree remove --force "$worktree"
+git -C "$repo_root" branch -d "$branch"
+git -C "$repo_root" worktree prune
+
 echo "closed $name${branch:+ ($branch)}"
+"$repo_root/scripts/orphans"

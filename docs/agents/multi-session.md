@@ -17,7 +17,7 @@ Tickets come from the `ticket-writer` agent once the owner and the orchestrator 
 2. /wave boots one peer per ticket: own worktree, branch <type>/<NN>-<slug>, commits, never pushes
 3. Peer commits atomic changes, runs scripts/ready, reports the branch and short SHA it prints
 4. Orchestrator launches reviewer (or reviewer-light) on the branch: MERGE or FIX FIRST
-5. Orchestrator runs scripts/land, closes the cycle, logs the outcome
+5. Orchestrator runs scripts/land, which logs the outcome, and closes the cycle
 6. When the wave is landed: one push of main, then the next /wave
 ```
 
@@ -59,13 +59,20 @@ What every peer does, from boot to report:
 
 1. Read the ticket to the end, then the docs it cites and the `.claude/rules/` that own the paths it touches.
 2. The ticket's acceptance criteria are the contract and win over any file list; run every criterion check before reporting.
-3. Behavior (a use case, a ViewModel rule, a repository function, a derived `UiState` field): load `mattpocock-skills:tdd`, failing test first. Pure layout or copy skips it.
+3. Behavior (a use case, a ViewModel rule, a repository function, a derived `UiState` field): load `mattpocock-skills:tdd`, failing test first. Quote each new test's name and the failing assertion its red run printed under the ticket's `## Comments`. Pure layout or copy skips it.
 4. A screen change: the evidence in §Evidence.
 5. Atomic conventional commits on the ticket branch. `scripts/check` runs in the pre-commit hook and only runs what the staged paths need. A correction to an earlier commit of the branch is `git commit --fixup=<sha>`. Never push, never touch `main`, never merge.
 6. Keep the slice small. Stop and report instead of widening scope. Past about 60% context, commit only finished changes, leave a half-done piece uncommitted, and report both.
 7. Long commands: a commit, `scripts/ready` or a Gradle task can wait on the host lock and then build, past the Bash tool's 2-minute default. Run them with `timeout: 600000`, or `run_in_background`. If `scripts/ready` stops mid-rebase, fix and `git rebase --continue`, or `git rebase --abort` and rerun it.
-8. Close-out: the last commit sets the ticket's `Status: done` and lists the evidence under `## Comments`. Then `scripts/ready` (fixups folded, rebased on `main`, the gate run per commit, a receipt written for the head). Message the orchestrator the line it prints, in 1-2 lines, with `SendMessage`.
+8. Close-out: the last commit sets the ticket's `Status: done` and lists under `## Comments` the evidence and the reading order: the changed files in the order the owner should open them, one line each on what the file is for. Then `scripts/ready` (fixups folded, rebased on `main`, the gate run per commit, a receipt written for the head). Message the orchestrator the line it prints, in 1-2 lines, with `SendMessage`.
 9. On FIX FIRST: fix each blocking item as a `--fixup` of the commit it belongs to, rerun `scripts/ready`, report the new SHA.
+
+### Refused commands
+
+`permissions.deny` in `.claude/settings.json` binds in bypass mode too. One match refuses the whole Bash call, and the message names no rule. Read the list before the first command.
+
+- Keep a command that could match in a call of its own, so a refusal costs one step. `git tag` is denied even to list tags; `git for-each-ref refs/tags` reads them.
+- The list denies actions, not spellings: `rm -r -f` is `rm -rf`. When the step reaches its goal without the denied action, do it that way. When it needs the action, skip it, finish the rest, and report it as not run.
 
 ## Evidence
 
@@ -77,7 +84,7 @@ A screen change ships with evidence the reviewer can open: for every changed scr
 - The orchestrator launches `reviewer` with the branch name. A branch of only docs, copy, renames or a restyle that changes no `core/ui` default or theme token gets `reviewer-light`; its `ESCALATE` reply means rerun with `reviewer`.
 - The reviewer does not rerun the gate: `scripts/ready` ran it per commit and left a receipt that `scripts/land` checks. It reads the diff, the ticket and the evidence.
 - FIX FIRST goes back to the same peer as one message with the blocking items; the review runs again on the new SHA.
-- Landing is fast-forward only, in the owner's checkout on `main`: `scripts/land <branch> <reviewed-sha>`. It refuses a head that is not the reviewed SHA, a head without a `scripts/ready` receipt, or a branch not on top of `main`; the peer then reruns `scripts/ready`. When only the base moved, `git range-diff main <reviewed-sha> <branch>` showing no change in the commits is enough to land the new head without a new review.
+- Landing is fast-forward only, in the owner's checkout on `main`: `scripts/land <branch> <reviewed-sha> <row> <model:effort> <merge|checklist|judgment|spec>`, where the last word is the first review's outcome: `merge`, or the cause of its gravest blocker. It appends the branch's row to `docs/agents/dispatch-log.md`. It refuses a head that is not the reviewed SHA, a head without a `scripts/ready` receipt, or a branch not on top of `main`; the peer then reruns `scripts/ready`. When only the base moved, `git range-diff main <reviewed-sha> <branch>` showing no change in the commits is enough to land the new head without a new review.
 - Push: once per wave, after its last branch lands, `git push` from the owner's checkout. The owner's go on the first wave of a session authorizes these pushes for that session; a tag never. Every push to `main` triggers the release build workflow; a Play upload needs a `v*` tag, which stays the owner's call.
 
 ## Between tickets
@@ -85,8 +92,9 @@ A screen change ships with evidence the reviewer can open: for every changed scr
 A cycle is closed when all of this is done:
 
 1. The branch is landed.
-2. `scripts/wave-close <name>`: refuses a dirty worktree or an unlanded branch, shuts down the slot's emulator, removes the worktree, deletes the branch, prunes, and closes the herdr pane labelled `<name>` (an idle `claude` holds memory). Outside herdr the owner closes the pane.
-3. One row per branch in `docs/agents/dispatch-log.md`; the wave's rows ship as one `docs(agents):` commit on `main`.
+2. `scripts/wave-close <name>`: refuses a dirty worktree or an unlanded branch, shuts down the slot's emulator, closes the herdr pane labelled `<name>` (an idle `claude` holds memory), removes the worktree, deletes the branch, prunes, and runs `scripts/orphans`. Outside herdr the owner closes the pane.
+   The cycle is closed when `scripts/orphans` prints `orphans: none`. It lists processes left in a closed worktree, and script trees or Gradle test workers over its memory or CPU bound, from any repo; it stops nothing. `ps -o pid,rss,etime,command -p <pid>` says what a line is: kill by PID what the wave left behind, and take anything else to the owner in one line. _Why: in myGame a close reported no orphans over four script trees holding 108 GB._
+3. The rows `scripts/land` wrote for the wave ship as one `docs(agents):` commit on `main`, after its last branch lands.
 4. The orchestrator asks two questions about the merged work:
    - Did it change a feature's behavior? Then the matching `docs/*_CURRENT.md` or `ARCHITECTURE.md` is fixed, by the peer in its branch or by a row-1 docs ticket.
    - Did it make a decision that is hard to reverse, surprising without context and the result of a real trade-off, or resolve or change a domain term? Then it files a row-1 docs ticket that loads `mattpocock-skills:domain-modeling` and writes the ADR in `docs/adr/` or the term in `GLOSSARY.md` (`docs/agents/domain.md`). An ADR the shipped behavior contradicts is superseded the same way, never edited.

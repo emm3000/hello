@@ -1,6 +1,6 @@
 # Dispatch log
 
-Outcomes of every reviewed branch, used to tune `.claude/skills/wave/SKILL.md` §Decision Gates from evidence instead of opinion. The orchestrator adds one row to Recent per branch at cycle close. When Recent passes 20 rows, the oldest fold into Summary.
+Outcomes of every reviewed branch, used to tune `.claude/skills/wave/SKILL.md` §Decision Gates from evidence instead of opinion. `scripts/land` adds one row to Recent per branch. When Recent passes 20 rows, the oldest fold into Summary.
 
 Cause, for a first-review FIX FIRST: `checklist` (a rule the peer had and missed), `judgment` (no rule covered it and the call was wrong), `spec` (the ticket was thin or wrong).
 
