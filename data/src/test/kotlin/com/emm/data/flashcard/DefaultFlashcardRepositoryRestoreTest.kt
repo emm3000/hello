@@ -54,6 +54,7 @@ class DefaultFlashcardRepositoryRestoreTest {
         assertEquals(NEXT_REVIEW_AT, projectionBefore?.nextReviewAt)
         assertEquals(projectionBefore, reviewProjectionOf(flashcardId))
     }
+
     private suspend fun createReviewedCard(): FlashcardId {
         db.deckQueries.insert(
             id = DECK_ID,
