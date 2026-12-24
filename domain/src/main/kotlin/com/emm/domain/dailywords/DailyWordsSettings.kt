@@ -8,6 +8,9 @@ data class DailyWordsSettings(
     val time: LocalTime,
     val days: Set<DayOfWeek>,
 ) {
+    val shouldSchedule: Boolean
+        get() = isEnabled && days.isNotEmpty()
+
     companion object {
         val DEFAULT_TIME: LocalTime = LocalTime.of(9, 0)
         val DEFAULT_DAYS: Set<DayOfWeek> = DayOfWeek.entries.toSet()

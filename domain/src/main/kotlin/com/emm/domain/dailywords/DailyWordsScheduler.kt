@@ -6,5 +6,7 @@ interface DailyWordsScheduler {
 
     fun schedule(time: LocalTime)
 
+    fun scheduleKeepingLateRun(time: LocalTime)
+
     fun cancel()
 }

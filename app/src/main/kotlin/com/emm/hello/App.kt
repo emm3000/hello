@@ -1,8 +1,8 @@
 package com.emm.hello
 
 import android.app.Application
-import com.emm.domain.dailywords.SyncDailyWordsUseCase
-import com.emm.domain.reminder.SyncStudyReminderUseCase
+import com.emm.domain.dailywords.SyncDailyWordsOnStartUseCase
+import com.emm.domain.reminder.SyncStudyReminderOnStartUseCase
 import com.emm.hello.core.activity.CurrentActivityHolder
 import com.emm.hello.di.newModule
 import com.emm.hello.di.repositoryModule
@@ -41,8 +41,8 @@ class App : Application() {
         ensureStudyReminderChannel(this)
         ensureDailyWordsChannel(this)
         GlobalContext.get().get<AppStartupCoordinator>().start()
-        GlobalContext.get().get<SyncStudyReminderUseCase>().invoke()
-        GlobalContext.get().get<SyncDailyWordsUseCase>().invoke()
+        GlobalContext.get().get<SyncStudyReminderOnStartUseCase>().invoke()
+        GlobalContext.get().get<SyncDailyWordsOnStartUseCase>().invoke()
     }
 
     private fun installAppCheck() {

@@ -24,7 +24,7 @@ The app posts two local notifications. The study reminder says how many cards ar
 
 ## Key files
 
-- `app/src/main/kotlin/com/emm/hello/notifications/`: channels, workers, schedulers and the permission port
+- `app/src/main/kotlin/com/emm/hello/notifications/`: channels, workers, schedulers, the late-run rule and the permission port
 - `app/src/main/kotlin/com/emm/hello/App.kt`: creates the channels and syncs both schedules
 - `app/src/main/kotlin/com/emm/hello/navigation/LaunchDestination.kt`: the tap targets
 - `app/src/main/kotlin/com/emm/hello/newfeatures/NewRoot.kt`: turns a tap target into navigation
@@ -37,14 +37,16 @@ The app posts two local notifications. The study reminder says how many cards ar
 
 ## Schedule
 
-Both schedulers enqueue a 24-hour periodic work request with no constraints. `nextOccurrence(time, now)` in `StudyReminderSchedule.kt` finds the next time the clock shows the chosen time in the device zone. That instant goes to WorkManager through `setNextScheduleTimeOverride`.
+Both schedulers delegate to `DailyWork`, which enqueues a 24-hour periodic work request with no constraints. `nextOccurrence(time, now)` in `StudyReminderSchedule.kt` finds the next time the clock shows the chosen time in the device zone. That instant goes to WorkManager through `setNextScheduleTimeOverride`.
 
-The request uses `ExistingPeriodicWorkPolicy.UPDATE`, so each sync replaces the next run time. A sync happens:
+The request uses `ExistingPeriodicWorkPolicy.UPDATE`, so pinning replaces the next run time. There are two syncs:
 
-- on every process start, from `App.onCreate()`
-- after a change to the switch, the time or the weekdays
+- **After a change to the switch, the time or the weekdays**, `SyncStudyReminderUseCase` and `SyncDailyWordsUseCase` always pin the next occurrence.
+- **On every process start**, `App.onCreate()` calls `SyncStudyReminderOnStartUseCase` and `SyncDailyWordsOnStartUseCase`. They pin the next occurrence too, unless a late run is still pending. Then they leave the work untouched, so WorkManager can still run it.
 
-`SyncStudyReminderUseCase` schedules when the reminder is on and cancels when it is off. `SyncDailyWordsUseCase` does the same, and also cancels when no weekday is selected.
+All four cancel the work when the feature is off. The daily words ones also cancel when no weekday is selected.
+
+`isLateRunPending` in `StudyReminderSchedule.kt` decides what a late run is. The run WorkManager has pinned must fall within the six hours after the last occurrence of the chosen time, and those six hours must not be over. After six hours the next occurrence is pinned instead, so yesterday's reminder does not arrive the next morning. The pinned time is read from `WorkInfo.nextScheduleTimeMillis`, without blocking the main thread.
 
 After a run, WorkManager drops the override. The next run is due 24 hours after the last one finished, until a sync sets the time again.
 
@@ -89,15 +91,14 @@ Both features store their settings in `SharedPreferences` through `data/src/main
 
 ## Known limits
 
-- **A run that has to start the process is skipped.** `App.onCreate()` syncs before the worker starts. The time has just passed, so the sync moves the run to tomorrow and WorkManager refuses today's. This follows from the app code and WorkManager 2.12.0; it has not been reproduced on a device.
-- Opening the app after the chosen time, but before a delayed run, skips that day for the same reason.
+- A run that is six hours late or more is skipped, unless WorkManager starts it before the sync has pinned the next one. That can happen after a reboot, because WorkManager restarts overdue work on its own.
 - If the process stays alive for days, the time drifts later, because each run is due 24 hours after the last one.
-- A time zone change applies at the next sync, not at once.
+- A time zone change applies at the next sync, not at once. After a shift of less than six hours, a run still pinned to the old zone can count as late. It then runs once at the old zone's hour.
 - The reminder counts every new card. `Study` limits new cards per day, so it can show fewer than the notification says.
 
 ## Verify on a device
 
-The reliable test is to pick a time a few minutes ahead in Settings and wait. The study reminder needs at least one due card. Test twice: with the app in the background, and after `adb shell am kill com.emm.hello`. Do not force-stop the app, because that cancels its jobs.
+The reliable test is to pick a time a few minutes ahead in Settings and wait. The study reminder needs at least one due card. Test twice: with the app in the background, and after killing its process with `adb shell "run-as com.emm.hello kill -9 <pid>"`. Do not use `am kill` or `am force-stop`: WorkManager treats both as a force stop and restarts the work on its own, which hides scheduling bugs. Leave 15 minutes between two runs of the same work, or turn the switch off and on.
 
 - `adb shell dumpsys jobscheduler` lists the job under `com.emm.hello`.
 - `adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p com.emm.hello` prints WorkManager's state to logcat.

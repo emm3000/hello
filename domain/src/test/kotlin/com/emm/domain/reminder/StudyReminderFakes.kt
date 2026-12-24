@@ -30,11 +30,18 @@ class RecordingStudyReminderScheduler : StudyReminderScheduler {
     var scheduledTimes: List<LocalTime> = emptyList()
         private set
 
+    var keepingLateRunTimes: List<LocalTime> = emptyList()
+        private set
+
     var cancelCount: Int = 0
         private set
 
     override fun schedule(time: LocalTime) {
         scheduledTimes = scheduledTimes + time
+    }
+
+    override fun scheduleKeepingLateRun(time: LocalTime) {
+        keepingLateRunTimes = keepingLateRunTimes + time
     }
 
     override fun cancel() {

@@ -7,7 +7,7 @@ class SyncDailyWordsUseCase(
 
     operator fun invoke() {
         val settings: DailyWordsSettings = repository.get()
-        if (settings.isEnabled && settings.days.isNotEmpty()) {
+        if (settings.shouldSchedule) {
             scheduler.schedule(settings.time)
         } else {
             scheduler.cancel()

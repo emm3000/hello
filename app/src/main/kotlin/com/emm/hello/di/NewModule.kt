@@ -108,20 +108,14 @@ import com.emm.domain.reminder.GetStudyReminderSettingsUseCase
 import com.emm.domain.reminder.SetStudyReminderEnabledUseCase
 import com.emm.domain.reminder.SetStudyReminderTimeUseCase
 import com.emm.domain.reminder.StudyReminderSettingsRepository
-import com.emm.domain.reminder.SyncStudyReminderUseCase
-import com.emm.domain.reminder.StudyReminderScheduler
-import com.emm.domain.dailywords.DailyWordsScheduler
 import com.emm.domain.dailywords.DailyWordsSettingsRepository
 import com.emm.domain.dailywords.GetDailyWordsSettingsUseCase
 import com.emm.domain.dailywords.SetDailyWordsEnabledUseCase
 import com.emm.domain.dailywords.SetDailyWordsTimeUseCase
 import com.emm.domain.dailywords.ToggleDailyWordsDayUseCase
 import com.emm.domain.dailywords.PrepareScheduledDailyWordsUseCase
-import com.emm.domain.dailywords.SyncDailyWordsUseCase
 import com.emm.hello.notifications.NotificationPermission
 import com.emm.hello.notifications.SystemNotificationPermission
-import com.emm.hello.notifications.WorkManagerDailyWordsScheduler
-import com.emm.hello.notifications.WorkManagerStudyReminderScheduler
 import com.emm.hello.newfeatures.card.EditFlashcardViewModel
 import com.emm.hello.newfeatures.onboarding.OnboardingViewModel
 import com.emm.hello.newfeatures.shared.UndoEventHolder
@@ -161,6 +155,7 @@ val newModule = module {
 
     repository()
     useCases()
+    notificationSchedules()
     viewModels()
 }
 
@@ -241,8 +236,6 @@ fun Module.repository() {
     factoryOf(::DataStoreDailyWordsSettingsRepository) bind DailyWordsSettingsRepository::class
     factoryOf(::DataStoreDailyNewCardLimitRepository) bind DailyNewCardLimitRepository::class
     single<CuratedDeckCatalog> { BundledCuratedDeckCatalog() }
-    single<StudyReminderScheduler> { WorkManagerStudyReminderScheduler(androidContext(), get()) }
-    single<DailyWordsScheduler> { WorkManagerDailyWordsScheduler(androidContext(), get()) }
     single<NotificationPermission> { SystemNotificationPermission(androidContext()) }
     single<SeedDataInitializer> {
         DefaultSeedDataInitializer(
@@ -308,8 +301,6 @@ fun Module.useCases() {
     factoryOf(::RefreshSuggestedWordsUseCase)
     factoryOf(::MarkSuggestedWordsSeenUseCase)
     factoryOf(::PrepareDailyWordsUseCase)
-    factoryOf(::SyncStudyReminderUseCase)
-    factoryOf(::SyncDailyWordsUseCase)
     factory { PrepareScheduledDailyWordsUseCase(get(), get(), get(), ZoneId.systemDefault()) }
     factoryOf(::SetStudyReminderEnabledUseCase)
     factoryOf(::SetStudyReminderTimeUseCase)
