@@ -32,6 +32,7 @@ import com.emm.hello.core.theme.pageBackground
 import com.emm.hello.core.theme.spacing
 import com.emm.hello.core.ui.HIconButton
 import com.emm.hello.core.ui.HRing
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 import kotlin.math.roundToInt
 
 @Composable
@@ -75,6 +76,7 @@ fun TodayScreen(
             onCapture = onCapture,
             onLibrary = onLibrary,
             onGetNewWords = onGetNewWords,
+            modifier = Modifier.undoOfferStaysAbove(),
         )
     }
 }

@@ -33,6 +33,7 @@ import com.emm.hello.core.ui.HEmptyState
 import com.emm.hello.core.ui.HIconButton
 import com.emm.hello.core.ui.HLoadingSpinner
 import com.emm.hello.core.ui.HTopBar
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 import java.time.LocalDateTime
 
 @Composable
@@ -72,6 +73,7 @@ fun DecksScreen(
                     HButton(
                         text = stringResource(R.string.decks_create_action),
                         onClick = { onIntent(DecksUiIntent.CreateDeckRequested) },
+                        modifier = Modifier.undoOfferStaysAbove(),
                         variant = HButtonVariant.Primary,
                         icon = Icons.Default.Add,
                     )
@@ -112,6 +114,7 @@ private fun DeckList(
             HButton(
                 text = stringResource(R.string.decks_create_action),
                 onClick = onCreateDeck,
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Secondary,
                 icon = Icons.Default.Add,
                 full = true,

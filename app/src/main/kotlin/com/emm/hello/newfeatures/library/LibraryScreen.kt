@@ -39,6 +39,7 @@ import com.emm.hello.core.ui.HLoadingSpinner
 import com.emm.hello.core.ui.HSearchBar
 import com.emm.hello.core.ui.HSeparator
 import com.emm.hello.core.ui.HTopBar
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 import java.time.Instant
 
 @Composable
@@ -180,6 +181,7 @@ private fun EmptyLibrary(onAddWord: () -> Unit, modifier: Modifier = Modifier) {
             HButton(
                 text = stringResource(R.string.library_empty_cta),
                 onClick = onAddWord,
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Primary,
             )
         },
@@ -196,6 +198,7 @@ private fun NoSearchResults(onClearFilters: () -> Unit, modifier: Modifier = Mod
             HButton(
                 text = stringResource(R.string.library_no_results_cta),
                 onClick = onClearFilters,
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Text,
             )
         },

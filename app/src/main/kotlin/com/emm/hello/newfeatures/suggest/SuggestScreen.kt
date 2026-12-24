@@ -37,6 +37,7 @@ import com.emm.hello.core.ui.HChip
 import com.emm.hello.core.ui.HEmptyState
 import com.emm.hello.core.ui.HLoadingSpinner
 import com.emm.hello.core.ui.HTopBar
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 
 @Composable
 fun SuggestScreen(
@@ -217,7 +218,10 @@ private fun SuggestCreditsNotice(creditsRemaining: Int) {
 
 @Composable
 private fun SuggestDock(state: SuggestUiState, onIntent: (SuggestUiIntent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = Modifier.undoOfferStaysAbove(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         val addLabel: String = if (state.selectedCount > 0) {
             pluralStringResource(R.plurals.suggest_add_selected, state.selectedCount, state.selectedCount)
         } else {

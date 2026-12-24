@@ -29,6 +29,7 @@ import com.emm.hello.core.audio.AudioState
 import com.emm.hello.core.theme.cardHues
 import com.emm.hello.core.theme.pageBackground
 import com.emm.hello.core.ui.HSpeakerButton
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 
 private const val WORD_UTTERANCE_ID: String = "study_word"
 
@@ -82,6 +83,7 @@ fun StudyScreen(
                 onIntent(StudyUiIntent.ReviewAnswered(item = state.currentItem, reviewGrade = grade))
             },
             onIntent = onIntent,
+            modifier = Modifier.undoOfferStaysAbove(),
         )
     }
 }

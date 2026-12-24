@@ -43,6 +43,7 @@ import com.emm.hello.core.theme.schibsted
 import com.emm.hello.core.theme.spacing
 import com.emm.hello.core.ui.HButton
 import com.emm.hello.core.ui.HButtonVariant
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -190,6 +191,7 @@ private fun CaptureSaveButton(
     HButton(
         text = stringResource(R.string.capture_save),
         onClick = { onIntent(CaptureUiIntent.Submit) },
+        modifier = Modifier.undoOfferStaysAbove(),
         enabled = state.canSubmit,
         isLoading = state.isSaving,
         variant = HButtonVariant.Primary,

@@ -33,6 +33,7 @@ import com.emm.hello.core.theme.metadata
 import com.emm.hello.core.theme.pageBackground
 import com.emm.hello.core.theme.spacing
 import com.emm.hello.core.ui.HTopBar
+import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 
 @Composable
 fun SettingsScreen(
@@ -96,7 +97,8 @@ private fun SettingsFrame(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 18.dp),
+                    .padding(bottom = 18.dp)
+                    .undoOfferStaysAbove(),
             )
         }
     }

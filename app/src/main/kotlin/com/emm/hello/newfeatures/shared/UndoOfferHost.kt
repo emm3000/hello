@@ -5,6 +5,7 @@ import android.content.res.Resources
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -12,10 +13,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -30,6 +31,7 @@ fun UndoOfferHost(content: @Composable () -> Unit) {
     val viewModel: UndoOfferViewModel = koinViewModel()
     val state: UndoOfferUiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    val obstacles: UndoOfferObstacles = remember { UndoOfferObstacles() }
     val context: Context = LocalContext.current
     val resources: Resources = LocalResources.current
 
@@ -47,12 +49,13 @@ fun UndoOfferHost(content: @Composable () -> Unit) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        content()
+        CompositionLocalProvider(localUndoOfferObstacles provides obstacles, content = content)
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = MaterialTheme.spacing.xl),
+                .imePadding()
+                .padding(bottom = MaterialTheme.spacing.xl)
+                .placeUndoOfferAbove(obstacles),
         )
     }
 }
