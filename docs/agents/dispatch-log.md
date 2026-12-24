@@ -15,3 +15,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 
 | Date | Branch | Ticket | Row | Model:effort | First review | Cause |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | refactor/16-split-capture-screen | 16 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/17-split-card-screens | 17 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/18-split-library-and-today | 18 | 2 | opus:medium | MERGE |  |
