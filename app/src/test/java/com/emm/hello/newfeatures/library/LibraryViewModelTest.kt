@@ -1,5 +1,6 @@
 package com.emm.hello.newfeatures.library
 
+import app.cash.turbine.test
 import com.emm.domain.deck.GetDecksUseCase
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.RestoreFlashcardUseCase
@@ -12,8 +13,12 @@ import com.emm.domain.library.LibraryRepository
 import com.emm.domain.library.SearchLibraryUseCase
 import com.emm.domain.time.Clock
 import com.emm.hello.MainDispatcherRule
+import com.emm.hello.R
+import com.emm.hello.newfeatures.shared.UndoEvent
 import com.emm.hello.newfeatures.shared.UndoEventHolder
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,19 +126,59 @@ class LibraryViewModelTest {
         assertThat(card.scheduleStatus(now = LIMA_NOW, zone = LIMA_ZONE)).isEqualTo(ScheduleStatus.InDays(3))
     }
 
+    @Test
+    fun `a deleted card offers undo`() = runTest {
+        val undoEventHolder = UndoEventHolder()
+        val viewModel = buildViewModel(undoEventHolder = undoEventHolder)
+
+        viewModel.effect.test {
+            undoEventHolder.tryEmit(UndoEvent.CardDeleted(flashcardId = CARD_ID.value, deletedAt = DELETED_AT))
+
+            assertThat(awaitItem()).isEqualTo(
+                LibraryUiEffect.ShowUndoCardDeleted(flashcardId = CARD_ID.value, deletedAt = DELETED_AT),
+            )
+        }
+    }
+
+    @Test
+    fun `undo restores the card with the time it was deleted`() = runTest {
+        val restoreFlashcardUseCase = mockk<RestoreFlashcardUseCase>()
+        coEvery { restoreFlashcardUseCase(any(), any()) } returns Unit
+        val viewModel = buildViewModel(restoreFlashcardUseCase = restoreFlashcardUseCase)
+
+        viewModel.onIntent(LibraryUiIntent.UndoDeleteCard(flashcardId = CARD_ID.value, deletedAt = DELETED_AT))
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { restoreFlashcardUseCase(CARD_ID, DELETED_AT) }
+    }
+
+    @Test
+    fun `a failed undo reports the error`() = runTest {
+        val restoreFlashcardUseCase = mockk<RestoreFlashcardUseCase>()
+        coEvery { restoreFlashcardUseCase(any(), any()) } throws IllegalStateException("restore failed")
+        val viewModel = buildViewModel(restoreFlashcardUseCase = restoreFlashcardUseCase)
+
+        viewModel.effect.test {
+            viewModel.onIntent(LibraryUiIntent.UndoDeleteCard(flashcardId = CARD_ID.value, deletedAt = DELETED_AT))
+
+            assertThat(awaitItem()).isEqualTo(LibraryUiEffect.ShowMessage(R.string.error_restore_card))
+        }
+    }
+
     private fun buildViewModel(
         libraryRepository: LibraryRepository = FakeLibraryRepository(),
         clock: Clock = FakeClock(FIXED_NOW),
         initialDeckId: DeckId? = null,
+        restoreFlashcardUseCase: RestoreFlashcardUseCase = mockk(),
+        undoEventHolder: UndoEventHolder = UndoEventHolder(),
     ): LibraryViewModel {
-        val restoreFlashcardUseCase = mockk<RestoreFlashcardUseCase>()
         val getDecksUseCase = mockk<GetDecksUseCase>()
         every { getDecksUseCase() } returns flowOf(emptyList())
 
         return LibraryViewModel(
             searchLibrary = SearchLibraryUseCase(libraryRepository),
             restoreFlashcardUseCase = restoreFlashcardUseCase,
-            undoEventHolder = UndoEventHolder(),
+            undoEventHolder = undoEventHolder,
             getDecksUseCase = getDecksUseCase,
             clock = clock,
             initialDeckId = initialDeckId,
@@ -180,5 +225,6 @@ class LibraryViewModelTest {
         val LIMA_ZONE: ZoneId = ZoneId.of("America/Lima")
         val LIMA_NOW: Instant = Instant.parse("2026-08-28T17:00:00Z")
         const val SEARCH_DEBOUNCE_MS: Long = 200L
+        const val DELETED_AT: Long = 1_700_000_000_000L
     }
 }
