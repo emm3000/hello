@@ -19,7 +19,10 @@ and managing decks is Settings → Decks (`DECK_CURRENT.md`).
 ## Key files
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayScreen.kt` — the frame and the top bar
+- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayCardStack.kt` — the three stacked panels and their copy
+- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayActions.kt` — the buttons at the bottom
+- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayUiIntent.kt`
@@ -93,7 +96,7 @@ actions while `isLoading`.
   `inkMuted`, a settings `HIconButton`, and — once loaded — an `HRing` fed by
   `ringProgress` (content description "Today's progress, N percent") followed
   by `today_day_number` ("Day N") in `titleSmall`.
-- **Due stack** — three rotated `cardHues` panels, max width 300 dp, aspect
+- **Card stack** — three rotated `cardHues` panels, max width 300 dp, aspect
   ratio 300:220. The front panel carries the copy bottom-left:
   - Session ready — the `today_word_count` plural ("8 words") in
     `displaySmall`, then `today_estimate` ("about 2 min") in muted.

@@ -52,8 +52,8 @@ session.
 
 ## Entry points
 
-- **`Hoy`, zero cards due** — `TodayScreen` renders the `else` branch of its
-  hero `when` (the counterpart to `state.hasSessionReady`) and shows a
+- **`Hoy`, zero cards due** — `TodayActions` renders `NothingDueActions` (the
+  counterpart to `state.hasSessionReady`), which holds the
   `today_get_new_words` button. `TodayRoute` wires `onGetNewWords` to
   `navigator.navigateTo(SuggestRoute)` directly; there is no intent or effect
   hop through `TodayViewModel`.
