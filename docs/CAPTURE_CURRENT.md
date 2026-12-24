@@ -33,7 +33,7 @@ own, so decks installed from the Store never surface it. Editing the result is
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureManualMode.kt` — the mode row and the manual fields
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureRecentList.kt` — the recent list and the highlight of a new capture
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureDeckPicker.kt` — the "Saving to" picker
-- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureFieldError.kt` — focuses and reveals the field whose inline error appears
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/FocusFieldOnError.kt` — focuses and reveals a field each time a save is rejected because of it
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiState.kt`
@@ -59,7 +59,7 @@ to it.
 
 ## State
 
-`CaptureUiState` holds twelve fields:
+`CaptureUiState` holds fourteen fields:
 
 - `word: String` — the text field content
 - `targetDeck: Deck?` and `decks: List<Deck>` — refreshed on every
@@ -97,6 +97,10 @@ to it.
 - `translationErrorRes: Int?` — `@StringRes` shown as the translation field's
   inline error; set to `capture_error_translation_required`, cleared by the
   next `TranslationChanged` or by switching to AI mode
+- `wordRejectionCount: Int` and `translationRejectionCount: Int` — how many saves
+  each field has rejected in this ViewModel instance. Each goes up together with
+  its inline error, also when the same error is already on screen, and never
+  goes down. The screen moves the focus when the number changes
 
 Three values are computed, not stored:
 
@@ -218,8 +222,8 @@ live in `CaptureScreen.kt`; the other pieces name their file. Top to bottom:
   caption, the target deck's name and a down chevron. Tapping it opens a
   dropdown with the candidate decks, the target one checked.
 - **Input row** (`CaptureWordField.kt`) — `HInput` (`HFieldVariant.Underline`, placeholder
-  `capture_placeholder`, inline error from `wordErrorRes`; the field takes focus when that error
-  appears) plus a 44 dp
+  `capture_placeholder`, inline error from `wordErrorRes`; the field takes focus each time it rejects a
+  save) plus a 44 dp
   `HIconButton` mic. Its IME action is `Send` (submits) in AI mode and `Next`
   (moves focus to the translation field) in manual mode. The mic icon is `Mic` while listening and `MicNone` otherwise.
 - **Mode row** (`CaptureManualMode.kt`) — always rendered, in both modes and in the same position, with
@@ -235,7 +239,7 @@ live in `CaptureScreen.kt`; the other pieces name their file. Top to bottom:
 - **Manual fields** (`CaptureManualMode.kt`) — rendered only while `isManual`: two single-line
   underline `HInput`s, the required `capture_manual_translation_label`
   ("Spanish translation", `ImeAction.Next` to the meaning field, inline error
-  from `translationErrorRes`; the field takes focus when that error appears)
+  from `translationErrorRes`; the field takes focus each time it rejects a save)
   and the optional `capture_manual_meaning_label` ("Meaning in English
   (optional)", `ImeAction.Send`, submits). No text field is disabled while
   `isSaving`.
@@ -279,8 +283,13 @@ With the keyboard open, the frame ends at the top of the keyboard, so Save
 sits right above it and can be tapped without closing it. The header, the
 "Saving to" picker and Save stay fixed; the block between them (input row, mode
 row, manual fields and recent list) scrolls when it does not fit. The focused
-field is scrolled into view, and a field whose inline error appears is
-scrolled into view together with the error text.
+field is scrolled into view, and a field that rejects a save is scrolled into
+view together with its error text, every time, even when the same error was
+already there. Coming back to the screen with an error still showing (from Card
+Detail, for example) moves neither the focus nor the keyboard.
+
+In landscape on a phone the keyboard leaves no height for the scrolling block:
+only the header and Save are visible, and the field being typed in is not.
 
 Dictation uses `rememberSpeechToTextManager` with `Locale.US`. Tapping the mic
 stops if listening, starts if `RECORD_AUDIO` is granted, otherwise launches the

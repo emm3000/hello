@@ -22,6 +22,8 @@ data class CaptureUiState(
     val meaning: String = "",
     @StringRes val wordErrorRes: Int? = null,
     @StringRes val translationErrorRes: Int? = null,
+    val wordRejectionCount: Int = 0,
+    val translationRejectionCount: Int = 0,
 ) : MviState {
 
     val recentCaptures: List<RecentCapture>

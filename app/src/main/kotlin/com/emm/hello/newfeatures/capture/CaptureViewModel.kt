@@ -101,7 +101,7 @@ class CaptureViewModel(
         val deck: Deck = current.targetDeck ?: return
         if (current.isSaving || current.word.isBlank()) return
         if (current.isManual && current.translation.isBlank()) {
-            setState { copy(translationErrorRes = R.string.capture_error_translation_required) }
+            setState { withTranslationRejected() }
             return
         }
 
@@ -131,9 +131,9 @@ class CaptureViewModel(
         val codes: List<IssueCode> = validation.issues.map { it.code }
         when {
             IssueCode.DuplicateWordInDeck in codes ->
-                setState { copy(isSaving = false, wordErrorRes = R.string.capture_error_duplicate) }
+                setState { copy(isSaving = false).withWordRejected() }
             IssueCode.EmptyTranslation in codes ->
-                setState { copy(isSaving = false, translationErrorRes = R.string.capture_error_translation_required) }
+                setState { copy(isSaving = false).withTranslationRejected() }
             IssueCode.EmptyUserText in codes -> setState { copy(isSaving = false) }
             else -> {
                 setState { copy(isSaving = false) }
@@ -182,6 +182,16 @@ class CaptureViewModel(
 }
 
 private const val TAG = "CaptureViewModel"
+
+private fun CaptureUiState.withWordRejected(): CaptureUiState = copy(
+    wordErrorRes = R.string.capture_error_duplicate,
+    wordRejectionCount = wordRejectionCount + 1,
+)
+
+private fun CaptureUiState.withTranslationRejected(): CaptureUiState = copy(
+    translationErrorRes = R.string.capture_error_translation_required,
+    translationRejectionCount = translationRejectionCount + 1,
+)
 
 private fun List<RecentCapture>.refreshedFrom(cards: List<LibraryFlashcard>): List<RecentCapture> {
     val cardsById: Map<FlashcardId, LibraryFlashcard> = cards.associateBy { it.id }

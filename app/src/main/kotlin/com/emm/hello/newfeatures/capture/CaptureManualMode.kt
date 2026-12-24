@@ -75,7 +75,7 @@ internal fun CaptureManualFields(
     val translationBringIntoViewRequester: BringIntoViewRequester = remember { BringIntoViewRequester() }
 
     FocusFieldOnError(
-        errorRes = state.translationErrorRes,
+        rejectionCount = state.translationRejectionCount,
         focusRequester = translationFocusRequester,
         bringIntoViewRequester = translationBringIntoViewRequester,
     )

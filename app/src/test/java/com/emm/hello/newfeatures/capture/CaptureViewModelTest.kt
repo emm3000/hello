@@ -46,6 +46,10 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDateTime
 
+private val duplicateWord = DomainValidationException(
+    issues = listOf(ValidationIssue.Error(code = IssueCode.DuplicateWordInDeck, field = "word")),
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class CaptureViewModelTest {
 
@@ -87,9 +91,7 @@ class CaptureViewModelTest {
     @Test
     fun `a rejected capture tracks nothing`() = runTest {
         val captureFlashcard = mockk<CaptureFlashcardUseCase>()
-        coEvery { captureFlashcard(any(), any()) } throws DomainValidationException(
-            issues = listOf(ValidationIssue.Error(code = IssueCode.DuplicateWordInDeck, field = "word")),
-        )
+        coEvery { captureFlashcard(any(), any()) } throws duplicateWord
         val analytics = FakeProductAnalytics()
         val viewModel = buildViewModel(captureFlashcard = captureFlashcard, productAnalytics = analytics)
         advanceUntilIdle()
@@ -132,9 +134,7 @@ class CaptureViewModelTest {
     @Test
     fun `a duplicate word marks the word field, keeps the word and emits nothing`() = runTest {
         val captureFlashcard = mockk<CaptureFlashcardUseCase>()
-        coEvery { captureFlashcard(any(), any()) } throws DomainValidationException(
-            issues = listOf(ValidationIssue.Error(code = IssueCode.DuplicateWordInDeck, field = "word")),
-        )
+        coEvery { captureFlashcard(any(), any()) } throws duplicateWord
         val viewModel = buildViewModel(captureFlashcard = captureFlashcard)
         advanceUntilIdle()
 
@@ -153,11 +153,25 @@ class CaptureViewModelTest {
     }
 
     @Test
+    fun `saving the same duplicate twice counts two word rejections`() = runTest {
+        val captureFlashcard = mockk<CaptureFlashcardUseCase>()
+        coEvery { captureFlashcard(any(), any()) } throws duplicateWord
+        val viewModel = buildViewModel(captureFlashcard = captureFlashcard)
+        advanceUntilIdle()
+
+        viewModel.onIntent(CaptureUiIntent.WordChanged("borrow"))
+        viewModel.onIntent(CaptureUiIntent.Submit)
+        advanceUntilIdle()
+        viewModel.onIntent(CaptureUiIntent.Submit)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.wordRejectionCount).isEqualTo(2)
+    }
+
+    @Test
     fun `changing the word clears the duplicate error`() = runTest {
         val captureFlashcard = mockk<CaptureFlashcardUseCase>()
-        coEvery { captureFlashcard(any(), any()) } throws DomainValidationException(
-            issues = listOf(ValidationIssue.Error(code = IssueCode.DuplicateWordInDeck, field = "word")),
-        )
+        coEvery { captureFlashcard(any(), any()) } throws duplicateWord
         val viewModel = buildViewModel(captureFlashcard = captureFlashcard)
         advanceUntilIdle()
 
@@ -507,9 +521,7 @@ class CaptureViewModelTest {
     @Test
     fun `manual duplicate marks the word field`() = runTest {
         val createManualFlashcard = mockk<CreateManualFlashcardUseCase>()
-        coEvery { createManualFlashcard(any(), any(), any(), any()) } throws DomainValidationException(
-            issues = listOf(ValidationIssue.Error(code = IssueCode.DuplicateWordInDeck, field = "word")),
-        )
+        coEvery { createManualFlashcard(any(), any(), any(), any()) } throws duplicateWord
         val viewModel = buildViewModel(createManualFlashcard = createManualFlashcard)
         advanceUntilIdle()
 
@@ -544,6 +556,21 @@ class CaptureViewModelTest {
         viewModel.onIntent(CaptureUiIntent.TranslationChanged("rendirse"))
 
         assertThat(viewModel.state.value.translationErrorRes).isNull()
+    }
+
+    @Test
+    fun `submitting twice without a translation counts two translation rejections`() = runTest {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(CaptureUiIntent.WordChanged("give up"))
+        viewModel.onIntent(CaptureUiIntent.ManualModeSelected(true))
+        viewModel.onIntent(CaptureUiIntent.Submit)
+        viewModel.onIntent(CaptureUiIntent.Submit)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.translationRejectionCount).isEqualTo(2)
+        assertThat(viewModel.state.value.wordRejectionCount).isEqualTo(0)
     }
 
     @Test

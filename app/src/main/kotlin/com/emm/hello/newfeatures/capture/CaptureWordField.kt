@@ -31,7 +31,7 @@ internal fun CaptureWordField(
     val bringIntoViewRequester: BringIntoViewRequester = remember { BringIntoViewRequester() }
 
     FocusFieldOnError(
-        errorRes = state.wordErrorRes,
+        rejectionCount = state.wordRejectionCount,
         focusRequester = wordFocusRequester,
         bringIntoViewRequester = bringIntoViewRequester,
     )
