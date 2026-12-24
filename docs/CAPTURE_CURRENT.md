@@ -72,7 +72,7 @@ to it.
 - `isSaving: Boolean` — true while `CaptureFlashcardUseCase` or
   `CreateManualFlashcardUseCase` runs; it blocks a second `Submit` but does
   not disable the text fields
-- `recentCaptures: List<RecentCapture>` — the words saved in this ViewModel
+- `savedCaptures: List<RecentCapture>` — the words saved in this ViewModel
   instance, newest first; each has `flashcardId`, `deckId`, `word`, `status:
   EnrichmentStatus` and a nullable `failure: EnrichmentFailure`
   (`cause: EnrichmentFailureCause`, `reason: String?`, both from
@@ -80,7 +80,9 @@ to it.
   `FAILED`). `deckId` starts as the target deck at save
   time. `deckId`, statuses and `failure` are refreshed from
   `LibraryRepository.observeLibrary()`, so a card flips from `PENDING` to
-  `ENRICHED` / `FAILED` while the screen is open. The list is not persisted
+  `ENRICHED` / `FAILED` while the screen is open. `isDeleted` is true while the
+  card is missing from that library, after a delete; Undo sets it back to
+  false. The list is not persisted
   and starts empty on every visit.
 - `isOnline: Boolean` — mirrors `ConnectivityRepository.observeOnline()`,
   collected in `init`; defaults `true` and only changes the `PENDING` status
@@ -96,10 +98,14 @@ to it.
   inline error; set to `capture_error_translation_required`, cleared by the
   next `TranslationChanged` or by switching to AI mode
 
-One value is computed, not stored:
+Three values are computed, not stored:
 
 - `canSubmit` — `word.isNotBlank() && targetDeck != null && !isSaving &&
   (!isManual || translation.isNotBlank())`
+- `recentCaptures` — `savedCaptures` without the deleted ones; this is what the
+  recent list shows
+- `newestCaptureId` — the id of the newest of `savedCaptures`, deleted or not,
+  so deleting it does not announce an older capture as new
 
 `RecentCapture.failureReasonRes` is computed too: `null` unless the row is
 `FAILED`, otherwise the one-line reason for `failure.cause` (a `FAILED` row
@@ -151,7 +157,7 @@ without a `failure` reads as `Technical`).
 
 `CaptureUiEffect`, collected in `CaptureDestination`:
 
-- `ShowMessage(@StringRes messageRes)` — shown in the screen's `SnackbarHost`
+- `ShowMessage(@StringRes messageRes)` — shown in the screen's own `SnackbarHost`
   (the `SnackbarHostState` is created in `CaptureDestination` and passed to
   `CaptureScreen`). Only transient errors use it; Capture shows no `Toast`.
 - `EnqueueEnrichment(flashcardIds: List<String>)` — each id is passed to
@@ -261,9 +267,9 @@ live in `CaptureScreen.kt`; the other pieces name their file. Top to bottom:
   `isLoading = isSaving`.
 
 After a successful save in either mode, focus returns to the word field and
-the soft keyboard stays up. This is driven by the newest `RecentCapture` id,
-not by an effect; the id already present when the screen is composed (first
-visit or return from Card Detail) is remembered, so neither steals focus.
+the soft keyboard stays up. This is driven by `newestCaptureId`, not by an
+effect; the id already present when the screen is composed (first visit or
+return from Card Detail) is remembered, so neither steals focus.
 
 The input, mode row and recent list are top-anchored in the space
 between header and Save, so entering manual mode grows the block downward
@@ -278,9 +284,13 @@ scrolled into view together with the error text.
 
 Dictation uses `rememberSpeechToTextManager` with `Locale.US`. Tapping the mic
 stops if listening, starts if `RECORD_AUDIO` is granted, otherwise launches the
-permission request; a denial shows `mic_permission_denied` in a `SnackbarHost`
-at the bottom. STT errors and save errors other than the inline ones are
-shown in the same snackbar.
+permission request; a denial shows `mic_permission_denied` in the screen's own
+snackbar, directly above Save and so above the keyboard. STT errors and save
+errors other than the inline ones are shown in the same snackbar.
+
+The undo offer for a deleted card comes from the app root (`ARCHITECTURE.md`
+§Undo after a delete). It sits above Save, and above the screen's own snackbar
+when both are visible.
 
 All copy is English and comes from `capture_*` strings in
 `app/src/main/res/values/strings.xml`.

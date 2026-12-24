@@ -61,6 +61,16 @@
 - Decorators: `rememberSaveableStateHolderNavEntryDecorator` + `rememberViewModelStoreNavEntryDecorator`.
 - Startup gate: `NewRoot` observes `AppStartupViewModel` and shows loading/error before `AppNavigation`.
 
+## Undo after a delete
+
+One owner, at the root: `UndoOfferHost` in `app/src/main/kotlin/com/emm/hello/newfeatures/shared/` wraps every screen from `NewRoot`, so the offer appears on whatever screen the user lands on.
+
+- The screens that delete (`FlashcardDetailViewModel`, `EditFlashcardViewModel`, `NewDeckViewModel`) publish an `UndoEvent` to `UndoEventHolder`. No landing screen takes part.
+- `UndoOfferViewModel` is the only collector. It keeps the offers in order in `UndoOfferUiState.pendingOffers`, shows one at a time, and restores through `RestoreFlashcardUseCase` or `RestoreDeckUseCase`. A failed restore shows a `Toast`: `error_restore_card` or `error_restore_deck`.
+- The offer is a snackbar, "Card deleted" or "Deck \"X\" deleted" with "Undo", for 10 seconds (longer when the accessibility settings ask for it). It follows the user between screens. A rotation shows it again; a process death while it is on screen loses it.
+- After a process death, the host creates the ViewModel before the restored screen, so a delete made there is still offered.
+- Placement (`UndoOfferPlacement.kt`): the offer rests at the bottom of the window, above the keyboard. A screen marks what the offer must not cover with `Modifier.undoOfferStaysAbove()`, and the host places the offer directly above any marked area it would cover. Today, Study, Capture and Suggest mark their bottom actions; Library and Decks mark the buttons in their content; Capture and Settings mark their own snackbar.
+
 ## Current startup
 
 Current flow:

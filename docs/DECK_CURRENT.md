@@ -7,7 +7,7 @@
 | Scope | `Decks` and `New/Edit Deck` flows |
 | Source of Truth | No |
 | Read this when | You need to understand deck creation, editing and deletion |
-| Last verified | 2026-09-07 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
@@ -63,7 +63,6 @@ clears `isLoading`.
 - `DeckOpened(deckId)` → emits `OpenDeckForm(deckId)`
 - `CreateDeckRequested` → emits `OpenDeckForm(null)`
 - `StoreRequested` → emits `OpenStore`
-- `UndoDeleteDeck(deckId, deletedAt)` → `RestoreDeckUseCase`
 
 ### Effects
 
@@ -71,10 +70,6 @@ clears `isLoading`.
 
 - `OpenDeckForm(deckId?)` → `NewDeckRoute(deckId)`
 - `OpenStore` → `StoreRoute` (see `STORE_CURRENT.md`)
-- `ShowUndoDeckDeleted(deckName, deckId, deletedAt)` — produced when the
-  ViewModel receives `UndoEvent.DeckDeleted` from `UndoEventHolder`; raises
-  the "Deck \"X\" deleted" snackbar with an "Undo" action
-- `ShowMessage(messageRes)` — a Toast, used when a restore fails
 
 ### Layout
 
@@ -133,7 +128,8 @@ confirm in create mode never reaches the repository. Otherwise it calls
 `SoftDeleteDeckUseCase`, which throws `LastDeckDeletionException` when the
 deck is the only live one (surfaced as the generic delete error), emits `UndoEvent.DeckDeleted` to `UndoEventHolder`
 with the returned timestamp, and emits `DeckDeleted` so the route navigates
-back to Decks, where the undo snackbar is waiting.
+back to Decks. The app root shows the undo offer and restores the deck
+(`ARCHITECTURE.md` §Undo after a delete).
 
 `Deck.sq` cascades the soft delete to the deck's flashcards and their
 examples, so the deleted deck's cards leave Library and the study session

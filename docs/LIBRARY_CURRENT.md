@@ -118,7 +118,6 @@ review instant in `zone` is `DueToday` when `<= 0`, else `InDays`.
 - `FiltersCleared` — resets query and deck.
 - `CardOpened(card)` — emits `OpenCard`.
 - `CaptureRequested` — emits `OpenCapture`.
-- `UndoDeleteCard(flashcardId, deletedAt)` — calls `RestoreFlashcardUseCase`.
 
 The criteria flow is debounced 200 ms and de-duplicated before
 `flatMapLatest` re-subscribes the search.
@@ -129,14 +128,11 @@ The criteria flow is debounced 200 ms and de-duplicated before
 
 - `OpenCard(cardId, deckId)` → `CardDetailRoute`
 - `OpenCapture` → `CaptureRoute`
-- `ShowUndoCardDeleted(flashcardId, deletedAt)` — produced when the ViewModel
-  receives `UndoEvent.CardDeleted` from `UndoEventHolder`; raises the
-  "Card deleted" snackbar with an "Undo" action.
-- `ShowMessage(messageRes)` — a Toast, used when a restore fails.
 
 A card opened from Library lands back here when it is deleted, from its detail or
-from its edit screen, so Library owns the card-deleted undo that Deck Detail used
-to own.
+from its edit screen. Library takes no part in the undo: the app root shows the
+offer and restores the card (`ARCHITECTURE.md` §Undo after a delete), and the
+list refreshes from the database.
 
 ## Layout
 
@@ -160,4 +156,4 @@ no-results case are `HEmptyState`s whose CTAs are an `HButton`
 
 ## Persistence
 
-Read-only apart from the undo restore. Everything comes from `HelloDb`.
+Read-only. Everything comes from `HelloDb`.

@@ -7,7 +7,7 @@
 | Scope | `Card Detail` flow |
 | Source of Truth | No |
 | Read this when | You need to understand how an existing card is shown, retried and deleted |
-| Last verified | 2026-09-29 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
@@ -59,7 +59,7 @@ On `Load`, `observeFlashcard()` cancels any previous observation and combines `F
 - `BackClicked` (back icon in top bar) → emits `NavigateBack`
 - `EditFlashcard` ("Edit" text button in top bar) → emits `NavigateToEditFlashcard(flashcardId)`
 - `DeleteFlashcard` ("Delete" destructive item inside the "more" dropdown) → opens confirmation dialog (`isDeleteConfirmationVisible = true`)
-- `ConfirmDeleteFlashcard` → closes the dialog, runs `FlashcardRepository.softDeleteFlashcard`, emits `UndoEvent.CardDeleted(flashcardId, deletedAt)` to `UndoEventHolder` so `LibraryViewModel` can show an undo snackbar, then emits `FlashcardDeleted`; on error emits `ShowMessage("Couldn't delete the card")` (hard-coded literal)
+- `ConfirmDeleteFlashcard` → closes the dialog, runs `FlashcardRepository.softDeleteFlashcard`, emits `UndoEvent.CardDeleted(flashcardId, deletedAt)` to `UndoEventHolder` so the app root offers the undo (`ARCHITECTURE.md` §Undo after a delete), then emits `FlashcardDeleted`; on error emits `ShowMessage(R.string.error_delete_card)`
 - `DismissDeleteFlashcard` → closes dialog
 - `TryAgainClicked` ("Try again" under a failed status) → `RetryEnrichmentUseCase(flashcardId)`, which re-reads the card's cause and the stored credits, re-checks `canRetryAt`, and only then moves that one card to `PENDING` through `FlashcardEnrichmentRepository.markPending(listOf(id))` and returns `true`. On `true` emits `EnqueueEnrichment(flashcardId)`; on `false` emits nothing; on error emits `ShowMessage(R.string.card_detail_retry_error)`
 - "Write it myself" (the action for `AppCheckRejected` and a `WordProblem`) sends the same `EditFlashcard` intent as the top bar
