@@ -32,6 +32,7 @@ slot_file="$git_dir/hello-slot"
 if [ -f "$slot_file" ]; then
   serial="emulator-$((5618 + 2 * $(cat "$slot_file")))"
   if adb -s "$serial" get-state >/dev/null 2>&1; then
+    /usr/bin/timeout -k 1 20 adb -s "$serial" shell sync || echo "$serial did not sync; its latest writes may be lost" >&2
     adb -s "$serial" emu kill >/dev/null || true
   fi
 fi

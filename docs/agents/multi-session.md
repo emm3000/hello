@@ -52,7 +52,7 @@ Tickets come from the `ticket-writer` agent once the owner and the orchestrator 
 - After every debug install, run `scripts/appcheck-register <serial>`. It reads the app's debug secret with `run-as`, and when the AVD's secret is new it registers it through the App Check REST API (replacing that AVD's previous token), so no Gemini call fails with 403. It needs `gcloud auth login` done once on this machine by the owner; when gcloud is not authenticated, report it to the orchestrator and continue with work that needs no AI call.
 - `Medium_Phone*` AVDs and any other running emulator belong to the owner or other repos. Never install on them.
 - Local Supabase: `adb -s <serial> reverse tcp:54321 tcp:54321` after every boot; `10.0.2.2` does not reach Docker on this Mac.
-- `scripts/wave-close` shuts the slot's emulator down; the AVD stays.
+- Run `adb -s <serial> shell sync` before stopping an emulator that still answers. `scripts/wave-close` does it, then shuts the slot's emulator down; the AVD stays. _Why: `emu kill` is a power cut for the guest. On 2026-12-24 it left the app's database and preferences on `hello-1` at 0 bytes, App Check token included._
 
 ## Peer
 
