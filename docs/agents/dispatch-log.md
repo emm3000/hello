@@ -20,3 +20,4 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | refactor/18-split-library-and-today | 18 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | fix/20-undo-delete-from-edit | 20 | 4 | opus:high | MERGE |  |
 | 2026-12-24 | fix/19-capture-save-above-keyboard | 19 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | fix/21-one-undo-owner-at-the-root | 21 | 4 | opus:high | MERGE |  |
