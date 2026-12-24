@@ -7,7 +7,7 @@
 | Scope | `Capturar` flow (bare-word capture + background enrichment, plus the manual write-it-myself mode) |
 | Source of Truth | No |
 | Read this when | You need to understand how a word enters the app today and what happens to it after Save |
-| Last verified | 2026-09-29 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
@@ -33,6 +33,7 @@ own, so decks installed from the Store never surface it. Editing the result is
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureManualMode.kt` — the mode row and the manual fields
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureRecentList.kt` — the recent list and the highlight of a new capture
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureDeckPicker.kt` — the "Saving to" picker
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureFieldError.kt` — focuses and reveals the field whose inline error appears
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiState.kt`
@@ -206,8 +207,13 @@ live in `CaptureScreen.kt`; the other pieces name their file. Top to bottom:
 - **Header** — `capture_title` ("Add a word") uppercased in `schibsted` 13 sp
   with wide tracking, and a text `HButton` `capture_done` ("Done") that calls
   `navigator::goBack`.
+- **"Saving to" picker** (`CaptureDeckPicker.kt`) — rendered only when there is
+  a `targetDeck` and `decks` has more than one entry: the `capture_deck_label`
+  caption, the target deck's name and a down chevron. Tapping it opens a
+  dropdown with the candidate decks, the target one checked.
 - **Input row** (`CaptureWordField.kt`) — `HInput` (`HFieldVariant.Underline`, placeholder
-  `capture_placeholder`, inline error from `wordErrorRes`) plus a 44 dp
+  `capture_placeholder`, inline error from `wordErrorRes`; the field takes focus when that error
+  appears) plus a 44 dp
   `HIconButton` mic. Its IME action is `Send` (submits) in AI mode and `Next`
   (moves focus to the translation field) in manual mode. The mic icon is `Mic` while listening and `MicNone` otherwise.
 - **Mode row** (`CaptureManualMode.kt`) — always rendered, in both modes and in the same position, with
@@ -262,6 +268,13 @@ visit or return from Card Detail) is remembered, so neither steals focus.
 The input, mode row and recent list are top-anchored in the space
 between header and Save, so entering manual mode grows the block downward
 instead of shifting what is already on screen.
+
+With the keyboard open, the frame ends at the top of the keyboard, so Save
+sits right above it and can be tapped without closing it. The header, the
+"Saving to" picker and Save stay fixed; the block between them (input row, mode
+row, manual fields and recent list) scrolls when it does not fit. The focused
+field is scrolled into view, and a field whose inline error appears is
+scrolled into view together with the error text.
 
 Dictation uses `rememberSpeechToTextManager` with `Locale.US`. Tapping the mic
 stops if listening, starts if `RECORD_AUDIO` is granted, otherwise launches the

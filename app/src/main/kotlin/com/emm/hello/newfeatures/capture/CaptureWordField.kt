@@ -2,10 +2,13 @@ package com.emm.hello.newfeatures.capture
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -25,6 +28,14 @@ internal fun CaptureWordField(
     onMoveToTranslation: () -> Unit,
     onIntent: (CaptureUiIntent) -> Unit,
 ) {
+    val bringIntoViewRequester: BringIntoViewRequester = remember { BringIntoViewRequester() }
+
+    FocusFieldOnError(
+        errorRes = state.wordErrorRes,
+        focusRequester = wordFocusRequester,
+        bringIntoViewRequester = bringIntoViewRequester,
+    )
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
@@ -32,6 +43,7 @@ internal fun CaptureWordField(
         HInput(
             modifier = Modifier
                 .weight(1f)
+                .bringIntoViewRequester(bringIntoViewRequester)
                 .focusRequester(wordFocusRequester),
             value = state.word,
             onValueChange = { onIntent(CaptureUiIntent.WordChanged(it)) },
