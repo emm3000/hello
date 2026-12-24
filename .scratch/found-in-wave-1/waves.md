@@ -1,11 +1,13 @@
 # Found in wave 1: wave plan
 
-Goal: fix the two defects the readable screens wave found and left alone. Tickets: `.scratch/found-in-wave-1/issues/`.
+Goal: fix the two defects the readable screens wave found and left alone, and the missing undo on the Capture path found while ticketing them. Tickets: `.scratch/found-in-wave-1/issues/`.
 
 | Wave | Tickets | Why together or apart |
 | --- | --- | --- |
 | 1 | 19, 20 | Different feature packages (`capture`, `card`), no shared file or `core/ui` component. Only 20 touches a DI module (`di/NewModule.kt`) |
+| 2 | 21 | Alone, blocked by 19 and 20. It changes `NewRoot.kt`, `di/NewModule.kt` (shared with 20), `library` and `deck`, moves the `LibraryViewModelTest` cases 20 adds, and must fit the Capture layout 19 leaves |
+| 3 | 22 | Same package as 21 (`capture`), and small |
 
 Base: `main` at `f1e779cf` or later, which includes the ticket 18 split of the library screen. Ticket 20 changes only `LibraryViewModelTest` in that package.
 
-Not ticketed: a card opened from Today > Capture and then deleted, from the detail or from edit, gets no undo, because only `LibraryViewModel` collects `UndoEvent.CardDeleted`. Where that undo should appear is a product decision, and the fix would touch `newfeatures/capture/`, so it comes after 19.
+Undo has one owner at the app root (21) for cards and decks. A collector per landing screen was rejected; the reason is in the ticket.
