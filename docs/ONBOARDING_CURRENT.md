@@ -93,7 +93,7 @@ Onboarding installs no `BackHandler`. It is the only entry on the back stack, so
 
 ## Notification permission
 
-The reminder is ON by default (see `docs/NOTIFICATIONS_PLAN.md`), so gating the `POST_NOTIFICATIONS` prompt only behind the Settings toggle meant most users never saw it. Onboarding ties the request to a user action instead — tapping "Start" — and only once per install, since `markWelcomeSeen()` runs when "Start" is tapped, before the prompt appears.
+The reminder is ON by default (see `docs/NOTIFICATIONS_CURRENT.md`), so gating the `POST_NOTIFICATIONS` prompt only behind the Settings toggle meant most users never saw it. Onboarding ties the request to a user action instead — tapping "Start" — and only once per install, since `markWelcomeSeen()` runs when "Start" is tapped, before the prompt appears.
 
 A denial changes nothing persisted: no reminder preference is written by this flow. Settings shows the blocked row and offers the system-settings shortcut for the user to reconsider later — see `docs/SETTINGS_CURRENT.md`.
 

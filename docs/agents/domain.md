@@ -5,11 +5,13 @@ How the engineering skills consume this repo's domain documentation. Hello is a 
 ## Before exploring, read these
 
 - `GLOSSARY.md` at the repo root, when it exists.
-- `docs/adr/`, when it exists: the ADRs that touch the area.
+- `docs/adr/`: the ADRs that touch the area.
 - `ARCHITECTURE.md` and `LOCAL_FIRST.md`: module boundaries and how data behaves on one device.
 - The feature's `docs/<FEATURE>_CURRENT.md` (for example `docs/DECK_CURRENT.md`): what the feature does today. `docs/README.md` indexes them.
 
-`GLOSSARY.md` and `docs/adr/` do not exist yet. Proceed silently without them; `mattpocock-skills:domain-modeling` creates each lazily, the first time a term or a decision is resolved. Never create them upfront.
+`GLOSSARY.md` does not exist yet. Proceed silently without it; `mattpocock-skills:domain-modeling` creates it the first time a term is resolved. Never create it upfront.
+
+An ADR is one page at most: the decision, the reason and the rejected options. It holds no task list and no description of how the code works.
 
 ## Use the project's vocabulary
 

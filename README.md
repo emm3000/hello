@@ -19,7 +19,7 @@ Android app in Kotlin + Jetpack Compose for studying with decks and flashcards.
 ## Modules
 
 - `app`: UI, navigation, DI and startup
-- `data`: repositories, SQLDelight, local identity and Firebase AI
+- `data`: repositories, SQLDelight, local identity and the AI backend client
 - `domain`: JVM-only models and use cases
 
 ## Reading order

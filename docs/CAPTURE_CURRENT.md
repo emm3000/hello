@@ -14,7 +14,7 @@
 `Capturar` is the only card-creation path. The user types or dictates one
 English word, taps Save, and the card is written to `HelloDb` immediately with
 `EnrichmentStatus.PENDING` and empty meaning/phonetic. A WorkManager job then
-fills the card in from Firebase AI. A **manual mode** sits behind the mode row
+fills the card in through the AI backend. A **manual mode** sits behind the mode row
 under the word field, which names the active mode and offers the other one: the
 user writes the Spanish translation (required) and
 optionally an English meaning, and Save writes the card straight to `HelloDb`

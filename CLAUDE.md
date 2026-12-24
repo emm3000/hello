@@ -19,7 +19,7 @@ data -> domain
 ```
 
 - `:app` — UI, navigation, DI, startup
-- `:data` — repositories, SQLDelight, local identity, Firebase AI, Supabase backend transport
+- `:data` — repositories, SQLDelight, local identity, Supabase backend transport
 - `:domain` — **JVM-only** models and use cases. No Android, no DB, no network.
 
 ## Non-negotiable rules
@@ -124,9 +124,10 @@ For a handoff or compaction, preserve the user's scope and constraints, decision
 
 - `README.md` — setup and project overview
 - `ARCHITECTURE.md` and `LOCAL_FIRST.md` — boundaries and data behavior
-- `docs/README.md` — current feature documentation
+- `docs/README.md` — index of the docs, and which question each kind answers
 - `docs/DESIGN_BRIEF.md` — visual direction for UI changes
-- `docs/AI_BACKEND_PLAN.md` — backend context; verify historical plan entries against current code
+- `docs/AI_BACKEND_CURRENT.md` — the Supabase functions behind the AI
+- `docs/adr/` — why hard-to-reverse decisions were made; read the ones that touch your area
 
 ## Skill routing
 

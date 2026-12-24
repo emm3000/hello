@@ -21,7 +21,7 @@ AI writes most of this code; the owner reviews it by eye, with no AI at hand. Th
 
 Do not build for a requirement that does not exist yet. No extension points for hypothetical variants, no configuration nobody sets, no abstraction with one implementation. The module seam is the exception: a repository interface in `:domain` has one implementation and stays, because it keeps `:domain` JVM-only.
 
-This project's proven failure mode is overbuilding, not underbuilding. `docs/RESTRUCTURE_PLAN.md` records a seven-step creation wizard and a typed-answer flow, both built and then removed. Weigh every "we might need it later" against that history.
+This project's proven failure mode is overbuilding, not underbuilding. A seven-step creation wizard and a typed-answer flow were both built and then removed. Weigh every "we might need it later" against that history.
 
 ## 2. KISS
 

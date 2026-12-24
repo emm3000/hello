@@ -1,0 +1,8 @@
+title: Hello
+description: English flashcards with spaced repetition
+exclude:
+  - "*"
+include:
+  - index.md
+  - privacy-policy.md
+  - delete-account.md

@@ -66,7 +66,7 @@ session.
 - **Daily words notification** — `DailyWordsWorker` posts the batch
   `PrepareDailyWordsUseCase` prepared; tapping it opens `MainActivity` with
   `LaunchDestination.DailyWords`, which `NewRoot` resets to
-  `TodayRoute` → `SuggestRoute`. See `docs/NOTIFICATIONS_PLAN.md`.
+  `TodayRoute` → `SuggestRoute`. See `docs/NOTIFICATIONS_CURRENT.md`.
 
 All three entry points land on the same `SuggestRoute` destination.
 
@@ -236,7 +236,7 @@ repository so Suggest stays deterministic and offline while developing. Both
 word suggestions and Capture's card enrichment go through Supabase edge
 functions (`suggest-words` and `generate-note` respectively) over the same
 `functions-kt` transport, authenticated with a Firebase App Check token — see
-`docs/AI_BACKEND_PLAN.md`.
+`docs/AI_BACKEND_CURRENT.md`.
 
 On the backend, `buildWordSuggestionPrompt` in
 `supabase/functions/_shared/prompt.ts` asks for exactly 3 single words and

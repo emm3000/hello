@@ -31,6 +31,8 @@ Check every document in scope. If one cannot be checked, continue with the rest 
 | `newfeatures/onboarding/*` | `docs/ONBOARDING_CURRENT.md` |
 | `newfeatures/suggest/*` | `docs/SUGGEST_CURRENT.md` |
 | `newfeatures/store/*` | `docs/STORE_CURRENT.md` |
+| `notifications/*` | `docs/NOTIFICATIONS_CURRENT.md` |
+| `supabase/functions/*`, `data/.../remote/*` | `docs/AI_BACKEND_CURRENT.md` |
 
 For unmapped files (e.g. `NewRoot.kt`, `newfeatures/shared/*`, `core/`), report `no direct mapping` and continue with mapped files. Flag cross-feature effects for the main thread.
 
