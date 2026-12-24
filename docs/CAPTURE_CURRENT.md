@@ -28,7 +28,12 @@ own, so decks installed from the Store never surface it. Editing the result is
 ## Key files
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreen.kt` — the frame: header, order of the pieces, Save, snackbar
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureWordField.kt` — the word field and its mic
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureManualMode.kt` — the mode row and the manual fields
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureRecentList.kt` — the recent list and the highlight of a new capture
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureDeckPicker.kt` — the "Saving to" picker
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiIntent.kt`
@@ -195,16 +200,17 @@ see `EDIT_FLASHCARD_CURRENT.md`.
 
 ## Screen
 
-Full-screen `cardMint` surface, no scaffold. Top to bottom:
+Full-screen `cardMint` surface, no scaffold. The header and Save
+live in `CaptureScreen.kt`; the other pieces name their file. Top to bottom:
 
 - **Header** — `capture_title` ("Add a word") uppercased in `schibsted` 13 sp
   with wide tracking, and a text `HButton` `capture_done` ("Done") that calls
   `navigator::goBack`.
-- **Input row** — `HInput` (`HFieldVariant.Underline`, placeholder
+- **Input row** (`CaptureWordField.kt`) — `HInput` (`HFieldVariant.Underline`, placeholder
   `capture_placeholder`, inline error from `wordErrorRes`) plus a 44 dp
   `HIconButton` mic. Its IME action is `Send` (submits) in AI mode and `Next`
   (moves focus to the translation field) in manual mode. The mic icon is `Mic` while listening and `MicNone` otherwise.
-- **Mode row** — always rendered, in both modes and in the same position, with
+- **Mode row** (`CaptureManualMode.kt`) — always rendered, in both modes and in the same position, with
   two fixed roles. At the leading edge, a `bodySmall` `inkSoft` caption
   naming the active mode: `capture_mode_ai_label` ("AI completes it") while
   `isManual` is false, `capture_mode_manual_label` ("You write it") while it is
@@ -214,14 +220,14 @@ Full-screen `cardMint` surface, no scaffold. Top to bottom:
   `capture_mode_ai_action` ("Use AI") while it is true. Only the copy inside
   each role changes; the roles never swap. The action is disabled while
   `isSaving`.
-- **Manual fields** — rendered only while `isManual`: two single-line
+- **Manual fields** (`CaptureManualMode.kt`) — rendered only while `isManual`: two single-line
   underline `HInput`s, the required `capture_manual_translation_label`
   ("Spanish translation", `ImeAction.Next` to the meaning field, inline error
   from `translationErrorRes`; the field takes focus when that error appears)
   and the optional `capture_manual_meaning_label` ("Meaning in English
   (optional)", `ImeAction.Send`, submits). No text field is disabled while
   `isSaving`.
-- **Recent list** — rendered only when `recentCaptures` is non-empty: the
+- **Recent list** (`CaptureRecentList.kt`) — rendered only when `recentCaptures` is non-empty: the
   `capture_recent_label` ("Your last:") caption, then one row per capture:
   the word in `titleMedium`, taking the remaining width and wrapping, then the
   `bodySmall` status label and a `KeyboardArrowRight` chevron, which never
@@ -235,7 +241,7 @@ Full-screen `cardMint` surface, no scaffold. Top to bottom:
   `capture_status_waiting_for_connection` while offline; `ENRICHED` always
   reads `capture_status_ready` and `FAILED` always reads
   `capture_status_failed`. A `FAILED` row always renders a second line through
-  the private `CaptureFailureMessage` composable, from
+  the private `CaptureFailureMessage` composable in `CaptureRecentList.kt`, from
   `RecentCapture.failureReasonRes` (`EnrichmentFailureCause.captureReasonRes()`):
   `Technical` → `capture_failure_technical` ("Couldn't reach the AI."),
   `AppCheckRejected` → `capture_failure_app_check_rejected` ("AI isn't
