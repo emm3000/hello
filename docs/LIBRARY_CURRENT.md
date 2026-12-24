@@ -40,7 +40,9 @@ search criteria.
 ### App
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryScreen.kt` — the frame: top bar, search, deck chips, and the loading, empty and no-results states
+- `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryRow.kt` — one card in the list, with its marker
+- `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryUiIntent.kt`
