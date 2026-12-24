@@ -16,7 +16,10 @@
 ## Key files
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/CardDetailRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailScreen.kt` (the frame: hue, top bar with its menu, loading, delete dialog)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/card/CardBody.kt` (word, translation, example, reference line, captured input)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/card/EnrichmentNotice.kt` (preparing or failed, the cause, and its one action)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailUiIntent.kt`
@@ -84,7 +87,7 @@ Text-to-speech is wired at `CardDetailDestination`, not through MVI: it never tr
 
 ## Layout
 
-Type sizes, families and color tokens are not repeated here; `FlashcardDetailScreen.kt` and `core/theme/` are the only source for them.
+Type sizes, families and color tokens are not repeated here; `CardBody.kt`, `EnrichmentNotice.kt` and `core/theme/` are the only source for them.
 
 The whole screen is a `Surface` colored with `cardHueFor(flashcard.id.value)`. Inside, a `Column` with `safeDrawingPadding()` holds `HTopBar` and then an inner `Column` carrying `MaterialTheme.spacing.screenGutter` horizontal padding and 24.dp bottom padding. The top bar sits outside that gutter so its back arrow aligns with every other screen. The body is a `Column` inside a `verticalScroll`, blocks spaced by 20.dp. No `HSeparator`, `HSectionLabel` or `HCard` is used.
 
@@ -96,7 +99,7 @@ The whole screen is a `Surface` colored with `cardHueFor(flashcard.id.value)`. I
 | `ExampleBlock` | First example (`examples.firstOrNull()`): a `Row` with the example text (`Modifier.weight(1f)`, word underlined via `underlineFirstMatch`) and a smaller, muted `HSpeakerButton` that plays `example.text`; the translation renders below the row. | Skipped if there is no example or its `text` is blank; translation only if non-blank; translation has no speaker button (see TTS). |
 | `ReferenceLine` | `partOfSpeech` and `meaning` joined by ` · `. | Blank parts are dropped; line skipped if nothing remains. |
 | `CapturedInputLine` | `capturedInput` through `R.string.card_detail_captured_input` ("You typed: %1$s"). | Skipped when `capturedInput` is blank or equals `word` ignoring case. Enrichment overwrites `word` but never `capturedInput`, so this is what the user actually typed. |
-| `StatusLine` | `enrichmentStatus`: `PENDING` → "Preparing…" (`R.string.library_status_pending`), `FAILED` → "Failed" (`R.string.library_status_failed`, destructive ink), then one muted line for the cause and at most one primary `HButton`: `Technical` → `card_detail_failure_technical` + "Try again"; `AppCheckRejected` → `card_detail_failure_app_check_rejected` + "Write it myself"; a `WordProblem` → its `capture_failure_*` message + "Write it myself"; `CreditsExhausted` before the reset → `card_detail_failure_credits_until` with the reset as local `HH:mm` (as in Settings) and no button; at or after the reset, or with no stored reset → `card_detail_failure_credits_available` + "Try again". | `ENRICHED` renders nothing. The button disappears as soon as the retried card turns `PENDING`. |
+| `EnrichmentNotice` | `enrichmentStatus`: `PENDING` → "Preparing…" (`R.string.library_status_pending`), `FAILED` → "Failed" (`R.string.library_status_failed`, destructive ink), then one muted line for the cause and at most one primary `HButton`: `Technical` → `card_detail_failure_technical` + "Try again"; `AppCheckRejected` → `card_detail_failure_app_check_rejected` + "Write it myself"; a `WordProblem` → its `capture_failure_*` message + "Write it myself"; `CreditsExhausted` before the reset → `card_detail_failure_credits_until` with the reset as local `HH:mm` (as in Settings) and no button; at or after the reset, or with no stored reset → `card_detail_failure_credits_available` + "Try again". | `ENRICHED` renders nothing. The button disappears as soon as the retried card turns `PENDING`. |
 
 The delete confirmation is an `HAlertDialog` with `isDangerous = true`, title `R.string.delete_flashcard_title` ("Delete card"), description `R.string.delete_flashcard_description`, confirm `R.string.delete`, cancel `R.string.cancel`.
 
@@ -109,7 +112,7 @@ The delete confirmation is an `HAlertDialog` with `isDangerous = true`, title `R
 
 ## Strings
 
-Keys referenced by `FlashcardDetailScreen.kt` (`app/src/main/res/values/strings.xml`, English copy):
+Keys referenced by `FlashcardDetailScreen.kt`, `CardBody.kt` and `EnrichmentNotice.kt` (`app/src/main/res/values/strings.xml`, English copy):
 
 - `edit`, `delete`, `cancel`, `more_options`
 - `delete_flashcard_title`, `delete_flashcard_description`

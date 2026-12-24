@@ -22,12 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.emm.hello.R
-import com.emm.hello.core.theme.HelloTheme
 import com.emm.hello.core.theme.cardHueFor
 import com.emm.hello.core.theme.ink
 import com.emm.hello.core.theme.inkMuted
@@ -137,66 +135,11 @@ private fun FieldList(
             color = inkMuted,
         )
 
-        HInput(
-            value = state.word,
-            onValueChange = { onIntent(EditFlashcardUiIntent.WordChanged(it)) },
-            label = stringResource(R.string.word_label),
-            placeholder = stringResource(R.string.edit_flashcard_word_placeholder),
-            errorMessage = state.wordError?.let { stringResource(it) },
-            variant = HFieldVariant.Underline,
-        )
+        WordMeaningAndTranslationFields(state = state, onIntent = onIntent)
 
-        HInput(
-            value = state.meaning,
-            onValueChange = { onIntent(EditFlashcardUiIntent.MeaningChanged(it)) },
-            label = stringResource(R.string.meaning_label),
-            placeholder = stringResource(R.string.edit_flashcard_meaning_placeholder),
-            variant = HFieldVariant.Underline,
-            singleLine = false,
-            minLines = 2,
-        )
+        ExampleFields(state = state, onIntent = onIntent)
 
-        HInput(
-            value = state.translation,
-            onValueChange = { onIntent(EditFlashcardUiIntent.TranslationChanged(it)) },
-            label = stringResource(R.string.translation_label),
-            placeholder = stringResource(R.string.edit_flashcard_translation_placeholder),
-            variant = HFieldVariant.Underline,
-        )
-
-        HInput(
-            value = state.exampleText,
-            onValueChange = { onIntent(EditFlashcardUiIntent.ExampleTextChanged(it)) },
-            label = stringResource(R.string.example_sentence_label),
-            variant = HFieldVariant.Underline,
-            singleLine = false,
-            minLines = 2,
-        )
-
-        HInput(
-            value = state.exampleTranslation,
-            onValueChange = { onIntent(EditFlashcardUiIntent.ExampleTranslationChanged(it)) },
-            label = stringResource(R.string.example_translation_label),
-            variant = HFieldVariant.Underline,
-            singleLine = false,
-            minLines = 2,
-        )
-
-        HInput(
-            value = state.partOfSpeech,
-            onValueChange = { onIntent(EditFlashcardUiIntent.PartOfSpeechChanged(it)) },
-            label = stringResource(R.string.part_of_speech_label),
-            placeholder = stringResource(R.string.edit_flashcard_part_of_speech_placeholder),
-            variant = HFieldVariant.Underline,
-        )
-
-        HInput(
-            value = state.phonetic,
-            onValueChange = { onIntent(EditFlashcardUiIntent.PhoneticChanged(it)) },
-            label = stringResource(R.string.phonetics_label),
-            placeholder = stringResource(R.string.edit_flashcard_phonetic_placeholder),
-            variant = HFieldVariant.Underline,
-        )
+        PartOfSpeechAndPhoneticFields(state = state, onIntent = onIntent)
 
         Spacer(modifier = Modifier.heightIn(min = 8.dp))
 
@@ -210,31 +153,90 @@ private fun FieldList(
 }
 
 @Composable
+private fun WordMeaningAndTranslationFields(
+    state: EditFlashcardUiState,
+    onIntent: (EditFlashcardUiIntent) -> Unit,
+) {
+    HInput(
+        value = state.word,
+        onValueChange = { onIntent(EditFlashcardUiIntent.WordChanged(it)) },
+        label = stringResource(R.string.word_label),
+        placeholder = stringResource(R.string.edit_flashcard_word_placeholder),
+        errorMessage = state.wordError?.let { stringResource(it) },
+        variant = HFieldVariant.Underline,
+    )
+
+    HInput(
+        value = state.meaning,
+        onValueChange = { onIntent(EditFlashcardUiIntent.MeaningChanged(it)) },
+        label = stringResource(R.string.meaning_label),
+        placeholder = stringResource(R.string.edit_flashcard_meaning_placeholder),
+        variant = HFieldVariant.Underline,
+        singleLine = false,
+        minLines = 2,
+    )
+
+    HInput(
+        value = state.translation,
+        onValueChange = { onIntent(EditFlashcardUiIntent.TranslationChanged(it)) },
+        label = stringResource(R.string.translation_label),
+        placeholder = stringResource(R.string.edit_flashcard_translation_placeholder),
+        variant = HFieldVariant.Underline,
+    )
+}
+
+@Composable
+private fun ExampleFields(
+    state: EditFlashcardUiState,
+    onIntent: (EditFlashcardUiIntent) -> Unit,
+) {
+    HInput(
+        value = state.exampleText,
+        onValueChange = { onIntent(EditFlashcardUiIntent.ExampleTextChanged(it)) },
+        label = stringResource(R.string.example_sentence_label),
+        variant = HFieldVariant.Underline,
+        singleLine = false,
+        minLines = 2,
+    )
+
+    HInput(
+        value = state.exampleTranslation,
+        onValueChange = { onIntent(EditFlashcardUiIntent.ExampleTranslationChanged(it)) },
+        label = stringResource(R.string.example_translation_label),
+        variant = HFieldVariant.Underline,
+        singleLine = false,
+        minLines = 2,
+    )
+}
+
+@Composable
+private fun PartOfSpeechAndPhoneticFields(
+    state: EditFlashcardUiState,
+    onIntent: (EditFlashcardUiIntent) -> Unit,
+) {
+    HInput(
+        value = state.partOfSpeech,
+        onValueChange = { onIntent(EditFlashcardUiIntent.PartOfSpeechChanged(it)) },
+        label = stringResource(R.string.part_of_speech_label),
+        placeholder = stringResource(R.string.edit_flashcard_part_of_speech_placeholder),
+        variant = HFieldVariant.Underline,
+    )
+
+    HInput(
+        value = state.phonetic,
+        onValueChange = { onIntent(EditFlashcardUiIntent.PhoneticChanged(it)) },
+        label = stringResource(R.string.phonetics_label),
+        placeholder = stringResource(R.string.edit_flashcard_phonetic_placeholder),
+        variant = HFieldVariant.Underline,
+    )
+}
+
+@Composable
 private fun LoadingBody(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
         HLoadingSpinner(color = ink)
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun EditFlashcardScreenPreview() {
-    HelloTheme {
-        EditFlashcardScreen(
-            state = EditFlashcardUiState(
-                flashcardId = "card-1",
-                isLoading = false,
-                word = "aesthetic",
-                translation = "estético",
-                exampleText = "The building has a strong aesthetic.",
-                exampleTranslation = "El edificio tiene una estética marcada.",
-                partOfSpeech = "adjective",
-                phonetic = "/esˈθetɪk/",
-            ),
-            onIntent = {},
-        )
     }
 }

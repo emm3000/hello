@@ -17,6 +17,7 @@
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/EditFlashcardRoute.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/EditFlashcardScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/card/EditFlashcardScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/EditFlashcardViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/EditFlashcardUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/card/EditFlashcardUiIntent.kt`
@@ -103,7 +104,7 @@ The whole screen is a `Surface` colored with `cardHueFor(state.flashcardId)`. A 
 |---|---|---|
 | `EditTopBar` | `HIconButton` `Close` (`R.string.edit_flashcard_close_content_description`) dispatching `CloseClicked` · spacer · `HButton` text variant "Save" (`R.string.edit_flashcard_action_save`) dispatching `Submit`. | Save is enabled only when `isValid && !isSubmitting && !isLoading`. Plain `Row`, not `HTopBar`. |
 | `LoadingBody` | Centered `HLoadingSpinner`. | Shown while `isLoading`. |
-| `FieldList` | Uppercase caption "Edit card" (`R.string.edit_flashcard_title`), then seven `HInput` fields in `HFieldVariant.Underline`: word (`word_label`, error from `wordError`), meaning (`meaning_label`, multiline), translation (`translation_label`), example sentence (`example_sentence_label`, multiline), example translation (`example_translation_label`, multiline), part of speech (`part_of_speech_label`), phonetics (`phonetics_label`). | Placeholders come from `edit_flashcard_*_placeholder` / `meaning_label`'s own placeholder `edit_flashcard_meaning_placeholder`. Scrollable. |
+| `FieldList` | Uppercase caption "Edit card" (`R.string.edit_flashcard_title`), then seven `HInput` fields in `HFieldVariant.Underline`: word (`word_label`, error from `wordError`), meaning (`meaning_label`, multiline), translation (`translation_label`), example sentence (`example_sentence_label`, multiline), example translation (`example_translation_label`, multiline), part of speech (`part_of_speech_label`), phonetics (`phonetics_label`). | Grouped in `WordMeaningAndTranslationFields`, `ExampleFields` and `PartOfSpeechAndPhoneticFields`. Placeholders come from `edit_flashcard_*_placeholder` / `meaning_label`'s own placeholder `edit_flashcard_meaning_placeholder`. Scrollable. |
 | Delete | `HButton` text variant with `danger = true`, "Delete card" (`R.string.edit_flashcard_delete_action`), dispatching `DeleteFlashcard`. | Sits below the fields inside the scrollable column. |
 
 ## Persistence
