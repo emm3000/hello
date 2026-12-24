@@ -1,6 +1,7 @@
 package com.emm.hello.newfeatures
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -54,6 +56,7 @@ import com.emm.hello.newfeatures.onboarding.OnboardingDestination
 import com.emm.hello.newfeatures.onboarding.OnboardingRoute
 import com.emm.hello.newfeatures.settings.SettingsDestination
 import com.emm.hello.newfeatures.settings.SettingsRoute
+import com.emm.hello.newfeatures.shared.UndoOfferHost
 import com.emm.hello.newfeatures.store.StoreDestination
 import com.emm.hello.newfeatures.store.StoreRoute
 import com.emm.hello.newfeatures.study.StudyDestination
@@ -104,6 +107,13 @@ private fun AppNavigation(
         onLaunchDestinationConsumed()
     }
 
+    UndoOfferHost {
+        AppScreens(backStack = backStack, navigator = navigator)
+    }
+}
+
+@Composable
+private fun AppScreens(backStack: NavBackStack<NavKey>, navigator: Navigator) {
     NavDisplay(
         backStack = backStack,
         onBack = navigator::goBack,
@@ -118,26 +128,8 @@ private fun AppNavigation(
                     animationSpec = tween(NAV_TRANSITION_DURATION_MS),
                 )
         },
-        popTransitionSpec = {
-            slideInHorizontally(
-                initialOffsetX = { -it / 3 },
-                animationSpec = tween(NAV_TRANSITION_DURATION_MS),
-            ) togetherWith
-                slideOutHorizontally(
-                    targetOffsetX = { it },
-                    animationSpec = tween(NAV_TRANSITION_DURATION_MS),
-                )
-        },
-        predictivePopTransitionSpec = {
-            slideInHorizontally(
-                initialOffsetX = { -it / 3 },
-                animationSpec = tween(NAV_TRANSITION_DURATION_MS),
-            ) togetherWith
-                slideOutHorizontally(
-                    targetOffsetX = { it },
-                    animationSpec = tween(NAV_TRANSITION_DURATION_MS),
-                )
-        },
+        popTransitionSpec = { slideBack() },
+        predictivePopTransitionSpec = { slideBack() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -159,6 +151,16 @@ private fun AppNavigation(
         }
     )
 }
+
+private fun slideBack(): ContentTransform =
+    slideInHorizontally(
+        initialOffsetX = { -it / 3 },
+        animationSpec = tween(NAV_TRANSITION_DURATION_MS),
+    ) togetherWith
+        slideOutHorizontally(
+            targetOffsetX = { it },
+            animationSpec = tween(NAV_TRANSITION_DURATION_MS),
+        )
 
 @Composable
 private fun opaqueBackgroundNavEntryDecorator(): NavEntryDecorator<NavKey> {

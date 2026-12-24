@@ -15,10 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,62 +39,52 @@ import java.time.LocalDateTime
 fun DecksScreen(
     modifier: Modifier = Modifier,
     state: DecksUiState = DecksUiState(),
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBack: () -> Unit = {},
     onIntent: (DecksUiIntent) -> Unit = {},
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-        ) {
-            HTopBar(
-                onBack = onBack,
-                title = stringResource(R.string.decks_title),
-                actions = {
-                    HIconButton(
-                        icon = Icons.Outlined.Storefront,
-                        contentDescription = stringResource(R.string.decks_store_action),
-                        onClick = { onIntent(DecksUiIntent.StoreRequested) },
-                        iconSize = 20.dp,
-                        buttonSize = 44.dp,
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+    ) {
+        HTopBar(
+            onBack = onBack,
+            title = stringResource(R.string.decks_title),
+            actions = {
+                HIconButton(
+                    icon = Icons.Outlined.Storefront,
+                    contentDescription = stringResource(R.string.decks_store_action),
+                    onClick = { onIntent(DecksUiIntent.StoreRequested) },
+                    iconSize = 20.dp,
+                    buttonSize = 44.dp,
+                )
+            },
+        )
+
+        when {
+            state.isLoading -> LoadingContent(modifier = Modifier.weight(1f))
+
+            state.isEmpty -> HEmptyState(
+                modifier = Modifier.weight(1f),
+                headline = stringResource(R.string.decks_empty_headline),
+                body = stringResource(R.string.decks_empty_body),
+                primaryCta = {
+                    HButton(
+                        text = stringResource(R.string.decks_create_action),
+                        onClick = { onIntent(DecksUiIntent.CreateDeckRequested) },
+                        variant = HButtonVariant.Primary,
+                        icon = Icons.Default.Add,
                     )
                 },
             )
 
-            when {
-                state.isLoading -> LoadingContent(modifier = Modifier.weight(1f))
-
-                state.isEmpty -> HEmptyState(
-                    modifier = Modifier.weight(1f),
-                    headline = stringResource(R.string.decks_empty_headline),
-                    body = stringResource(R.string.decks_empty_body),
-                    primaryCta = {
-                        HButton(
-                            text = stringResource(R.string.decks_create_action),
-                            onClick = { onIntent(DecksUiIntent.CreateDeckRequested) },
-                            variant = HButtonVariant.Primary,
-                            icon = Icons.Default.Add,
-                        )
-                    },
-                )
-
-                else -> DeckList(
-                    modifier = Modifier.weight(1f),
-                    decks = state.decks,
-                    onDeckClick = { deckId -> onIntent(DecksUiIntent.DeckOpened(deckId)) },
-                    onCreateDeck = { onIntent(DecksUiIntent.CreateDeckRequested) },
-                )
-            }
+            else -> DeckList(
+                modifier = Modifier.weight(1f),
+                decks = state.decks,
+                onDeckClick = { deckId -> onIntent(DecksUiIntent.DeckOpened(deckId)) },
+                onCreateDeck = { onIntent(DecksUiIntent.CreateDeckRequested) },
+            )
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = MaterialTheme.spacing.xl),
-        )
     }
 }
 

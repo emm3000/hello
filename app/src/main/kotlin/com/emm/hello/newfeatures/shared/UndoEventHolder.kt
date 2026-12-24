@@ -4,20 +4,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
-/**
- * App-level coordination bus for undo events emitted after a soft-delete.
- *
- * Design: extraBufferCapacity = 1, replay = 0.
- * - Buffer guarantees the event is not dropped even if the landing ViewModel is
- *   alive in the backstack but its collector has not yet resumed after navigation.
- * - No replay (replay = 0) means a screen that re-enters later (e.g. back to
- *   the deck list a second time) does NOT see the stale event again — consume-once
- *   semantics come for free.
- * - DecksViewModel collects in init{} with viewModelScope,
- *   which survives on the Nav3 backstack, so the event is always caught.
- */
 class UndoEventHolder {
 
+    // No replay: an offer already shown must not come back. A delete is only caught because UndoOfferHost
+    // creates the one collector, UndoOfferViewModel, before any screen that can delete.
     private val _events = MutableSharedFlow<UndoEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<UndoEvent> = _events.asSharedFlow()
 

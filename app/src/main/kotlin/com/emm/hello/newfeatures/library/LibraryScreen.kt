@@ -15,11 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -48,32 +45,22 @@ import java.time.Instant
 fun LibraryScreen(
     modifier: Modifier = Modifier,
     state: LibraryUiState = LibraryUiState(),
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBack: () -> Unit = {},
     onIntent: (LibraryUiIntent) -> Unit = {},
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-        ) {
-            HTopBar(
-                onBack = onBack,
-                title = stringResource(R.string.library_title),
-                actions = { CardCounter(count = state.cards.size) },
-            )
-
-            SearchAndDeckFilter(state = state, onIntent = onIntent)
-            LibraryContent(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
-        }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = MaterialTheme.spacing.xl),
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+    ) {
+        HTopBar(
+            onBack = onBack,
+            title = stringResource(R.string.library_title),
+            actions = { CardCounter(count = state.cards.size) },
         )
+
+        SearchAndDeckFilter(state = state, onIntent = onIntent)
+        LibraryContent(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
     }
 }
 

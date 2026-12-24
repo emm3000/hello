@@ -119,6 +119,7 @@ import com.emm.hello.notifications.SystemNotificationPermission
 import com.emm.hello.newfeatures.card.EditFlashcardViewModel
 import com.emm.hello.newfeatures.onboarding.OnboardingViewModel
 import com.emm.hello.newfeatures.shared.UndoEventHolder
+import com.emm.hello.newfeatures.shared.UndoOfferViewModel
 import com.emm.hello.newfeatures.card.FlashcardDetailViewModel
 import com.emm.hello.newfeatures.capture.CaptureViewModel
 import com.emm.hello.newfeatures.today.TodayViewModel
@@ -317,6 +318,7 @@ fun Module.useCases() {
 
 fun Module.viewModels() {
     viewModel { AppStartupViewModel(get()) }
+    viewModel { UndoOfferViewModel(get(), get(), get()) }
     viewModel { params ->
         NewDeckViewModel(
             deckRepository = get(),
@@ -330,14 +332,12 @@ fun Module.viewModels() {
     viewModel { params ->
         LibraryViewModel(
             searchLibrary = get(),
-            restoreFlashcardUseCase = get(),
-            undoEventHolder = get(),
             getDecksUseCase = get(),
             clock = get(),
             initialDeckId = params.getOrNull(),
         )
     }
-    viewModel { DecksViewModel(get(), get(), get()) }
+    viewModel { DecksViewModel(get()) }
     viewModel { StoreViewModel(get(), get(), get()) }
     viewModel {
         StudyViewModel(
