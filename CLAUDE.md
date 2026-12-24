@@ -26,6 +26,7 @@ data -> domain
 
 These bind on every change, including a new file created before any Kotlin has been read.
 
+- **Readable by a human with no AI.** AI writes most of this code and the owner reviews it by eye. A name, a file's role or a placement that makes that reader hesitate is a defect; `.claude/rules/principles.md` holds the test.
 - **No comments.** No KDoc, no `//`, no banners, no commented-out code. The code explains itself or it gets renamed. Three narrow exceptions in `.claude/rules/kotlin-style.md`.
 - **Explicit types** on every property and local `val` / `var`, and the supertype when the abstraction is what matters. Exceptions for constructors, delegates and lambda parameters are in `.claude/rules/kotlin-style.md`.
 - **Use `core/ui/H*` controls** in feature screens. Layout primitives, theme access and a non-interactive `Surface` container are allowed; see `.claude/rules/ui-components.md`.
@@ -36,19 +37,19 @@ These bind on every change, including a new file created before any Kotlin has b
 
 ## Detailed rules
 
-Path-scoped, loaded when Kotlin files are touched:
+Path-scoped, loaded when matching files are touched, except `verification.md`, which always loads:
 
 | File | Covers |
 |---|---|
 | `.claude/rules/architecture.md` | Layer boundaries, dependency inversion, the MVI contract |
 | `.claude/rules/naming.md` | Uncle Bob, official Kotlin, naming patterns by layer |
-| `.claude/rules/kotlin-style.md` | Explicit types, comment policy, Kotlin idioms, detekt |
-| `.claude/rules/principles.md` | YAGNI, KISS, SOLID, DRY with its caveat, what is rejected |
+| `.claude/rules/kotlin-style.md` | Explicit types, comment policy, Kotlin idioms, failures, limits and their baselines |
+| `.claude/rules/principles.md` | The reader-first test, YAGNI, KISS, flat control flow, SOLID with its tests, DRY with its caveat, what is rejected |
 | `.claude/rules/ui-components.md` | The `core/ui` `H*` iron rule, theme tokens |
 | `.claude/rules/sqldelight.md` | Schema changes: the three artifacts a migration ships, the migration test |
-| `.claude/rules/verification.md` | Which checks each changed area requires, on top of the Gradle gate. Not path-scoped: read it when selecting checks |
+| `.claude/rules/verification.md` | Which checks each changed area requires, on top of the Gradle gate |
 
-That last one is scoped to `data/src/main/sqldelight/**` and `data/src/test/kotlin/com/emm/data/migration/**`, so it loads when a migration or its test is opened, never while you are only writing other Kotlin. **Read it before specifying any schema change**, not after — the spec is written before any of those files is opened, and a migration specified without it reaches the writer already missing its migration test. `checkSqlDelightSnapshots` catches a missing snapshot; nothing catches a missing test.
+`sqldelight.md` is scoped to `data/src/main/sqldelight/**` and `data/src/test/kotlin/com/emm/data/migration/**`, so it loads when a migration or its test is opened, never while you are only writing other Kotlin. **Read it before specifying any schema change**, not after — the spec is written before any of those files is opened, and a migration specified without it reaches the writer already missing its migration test. `checkSqlDelightSnapshots` catches a missing snapshot; nothing catches a missing test.
 
 ## Work protocol
 
@@ -113,7 +114,7 @@ Before creating a worktree, choose and record the intended base commit. Worktree
 
 ### Communication and completion
 
-Say what you are doing before the first tool call. During longer work, briefly report meaningful findings, blockers or a change of plan. Finish with what changed, the checks and their results, and any remaining limitation. Use plain language.
+Say what you are doing before the first tool call. During longer work, briefly report meaningful findings, blockers or a change of plan. Finish with what changed and the order to read it in, the checks and their results, and any remaining limitation. Use plain language.
 
 Commit only when requested or already authorized; use a conventional message without AI attribution, written in plain English prose like the existing history. When the personal `git-commit` skill is linked, use it rather than a compressed-message generator such as caveman-commit. Push only when authorized. Check the exact staged diff before committing and run the required checks against the final content. Passing checks does not itself authorize a commit, push or release.
 

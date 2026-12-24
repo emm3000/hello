@@ -23,7 +23,7 @@ Copy each template from `${CLAUDE_SKILL_DIR}/templates/<file>` into the new feat
 | `__Feature__` | the PascalCase name **$ARGUMENTS** |
 | `__feature__` | the same name lowercased, used as the package segment |
 
-The templates are the minimal shape: one state field, one intent, one effect. Grow them to fit the feature — extra `val`s on the state, extra intents in the `sealed interface`, extra effects — without changing the idioms they encode (`MviViewModel` base, `state`/`effect` exposure, `onIntent` as the single entry point, `koinViewModel()` in the route, `@PreviewLightDark` in the screen).
+The templates are the minimal shape: one state field, one intent, one effect. Grow them to fit the feature — extra `val`s on the state, extra intents in the `sealed interface`, extra effects — without changing the idioms they encode (`MviViewModel` base, `state`/`effect` exposure, `onIntent` as the single entry point, `koinViewModel()` in the route, `@PreviewLightDark` in the preview file).
 
 Placeholder copy in the screen is a literal string. Move it to `values/strings.xml` and `values-es/strings.xml` and read it with `stringResource` before the feature ships.
 
@@ -35,6 +35,7 @@ Placeholder copy in the screen is a literal string. Move it to `values/strings.x
 - `templates/__Feature__ViewModel.kt.template` — exposes `state: StateFlow<UiState>`, `effect: Flow<UiEffect>`, public entry point `onIntent(intent: UiIntent)`. Injectable via Koin.
 - `templates/__Feature__Route.kt.template` — Compose entry that wires the ViewModel, observes state, dispatches intents, consumes effects.
 - `templates/__Feature__Screen.kt.template` — stateless `@Composable` that receives state + lambda for intent dispatch.
+- `templates/__Feature__ScreenPreview.kt.template` — the screen's `private` previews, one per state.
 
 ## Wiring
 
@@ -45,7 +46,7 @@ Placeholder copy in the screen is a literal string. Move it to `values/strings.x
 
 - Use `core/ui/H*` controls; layout primitives, theme access and non-interactive `Surface` containers are allowed. Follow `ui-components.md`.
 - `domain` stays JVM-only — this feature lives in `:app`.
-- Nesting ≤ 3, no nested `also/apply/run/let`, ≤ 5 returns per function.
-- Include `@PreviewLightDark` in `Screen.kt`.
+- Flat control flow and one level of abstraction per function (`principles.md`); an expected failure is a sealed result (`kotlin-style.md`, Failures).
+- One preview per screen state in `ScreenPreview.kt`.
 
 After wiring the files, run `./gradlew :app:compileDebugKotlin` and the applicable checks in `.claude/rules/verification.md`. Report commands and results; do not commit automatically.

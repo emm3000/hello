@@ -13,8 +13,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.emm.hello.core.theme.HelloTheme
 import com.emm.hello.core.theme.ink
 import com.emm.hello.core.theme.pageBackground
 import com.emm.hello.core.theme.spacing
@@ -64,27 +62,5 @@ fun __Feature__Screen(
                 )
             }
         }
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun __Feature__ScreenPreview() {
-    HelloTheme {
-        __Feature__Screen(
-            state = __Feature__UiState(isLoading = false),
-            onIntent = {},
-        )
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun __Feature__ScreenLoadingPreview() {
-    HelloTheme {
-        __Feature__Screen(
-            state = __Feature__UiState(isLoading = true),
-            onIntent = {},
-        )
     }
 }

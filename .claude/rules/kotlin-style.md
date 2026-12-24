@@ -52,16 +52,24 @@ When you delete code, delete it. Git has the history.
 - Prefer `sealed interface` over `enum` when the variants carry data.
 - Use `require` / `check` in `init` to reject invalid state at construction — see `principles.md`, fail fast.
 
-## detekt
+## Failures
 
-Config lives in `config/detekt/detekt.yml`, the only source of thresholds. `./gradlew detekt` must be green before every commit. The two rules that shape code the most:
+- **An expected failure is a value.** When the caller has to react to it, the use case or repository returns a `sealed interface` that names each outcome, and the ViewModel matches it with an exhaustive `when`. `EnrichmentFailureCause` shows the shape.
+- **A broken invariant throws**, through `require` or `check`.
+- **`:data` translates technical exceptions once**, catching each by its specific type.
+- **A catch-all belongs to a boundary**: a worker, the transport, startup. It rethrows `CancellationException` first, then carries `@Suppress("TooGenericExceptionCaught")`. `runCatching` swallows cancellation, so it stays in non-suspending code.
 
-- `CyclomaticComplexMethod` at threshold 10, with `also` / `apply` / `run` / `let` / `use` / `with` counted as nesting. Those scope functions are what produces callback hell. Chains like `also { apply { run { ... } } }` get refactored into named intermediate functions or an early return.
-- `ReturnCount` at max 5, labeled returns excluded, `@Composable` ignored. Early returns in guard clauses are encouraged. Labeled returns inside lambdas (`return@mapNotNull null`) do not count. More than five real returns means the function should be split.
+ViewModels that still wrap each call in `try` / `catch` are converted in their own change. New code starts from the shape above.
 
-### Check before committing
+## Limits
 
-1. More than 3 levels of nesting? Extract a function.
-2. A chain of `else if`? Use `when`, or extract functions.
-3. A function doing several things? Split it — see `principles.md`, SLAP.
-4. Nested `also` / `apply` / `run` / `let`? Refactor into named steps.
+`config/detekt/detekt.yml` is the only source of thresholds, the same for every module, and `scripts/file-length` owns the limit on a production file's lines; this file copies no number. `scripts/check` runs both. The scope functions `also` / `apply` / `run` / `let` / `use` / `with` count as nesting, because chaining them is what produces callback hell here.
+
+A finding is fixed by shape (`principles.md`, SLAP and flat control flow). A new `@Suppress` states its reason on the line above.
+
+Two baselines hold what predates the limits, and entries only leave them:
+
+- `<module>/detekt-baseline.xml`: delete the entry in the change that fixes its function. Regenerating the file to get a green gate hides the new finding.
+- `config/file-length-baseline.txt`: a listed file may only shrink. Run `scripts/file-length --tighten` when it does.
+
+detekt stays silent when a baselined function grows, and when a class already listed for `TooGenericExceptionCaught` gains another catch-all. Those two are the reviewer's to catch.

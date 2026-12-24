@@ -32,6 +32,7 @@ Don't launch reviewer sub-agents or start extra rounds of review or hardening on
 
 Finish with:
 1. `git status --short`
-2. the checks you ran and their result
-3. assumptions you made
-4. follow-ups you noticed but did not act on
+2. the reading order: the changed files in the order a human should open them, one line each on what the file is for
+3. the checks you ran and their result, with the failing assertion each new test printed before its implementation
+4. assumptions you made
+5. follow-ups you noticed but did not act on

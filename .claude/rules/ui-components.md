@@ -11,7 +11,7 @@ Every shared component lives in `app/src/main/kotlin/com/emm/hello/core/ui/`. Th
 
 ## The iron rule
 
-Feature screens use `core/ui/H*` controls, never raw Material3 controls such as `Button`, `OutlinedTextField`, `TextField`, `Card` or `IconButton`. Compose layout primitives, theme access and non-interactive `Surface` containers are allowed. Material3 may be wrapped inside `core/ui/`.
+Feature screens use `core/ui/H*` controls, never raw Material3 controls such as `Button`, `OutlinedTextField`, `TextField`, `Card` or `IconButton`. Compose layout primitives, `Text`, `Icon`, the snackbar host, theme access and non-interactive `Surface` containers are allowed. Material3 may be wrapped inside `core/ui/`.
 
 A custom component written inside a screen never replaces a `core/ui` component that exists for that purpose. If the `core/ui` one does not fit, extend or modify it first.
 
@@ -26,6 +26,10 @@ A custom component written inside a screen never replaces a `core/ui` component 
 1. **Check `core/ui/` first.** If it exists, use it. No exceptions.
 2. **Decide the scope.** Used by a single screen, it belongs to the feature package (`newfeatures/<Feature>/`). Used app-wide, it belongs in `core/ui/`.
 3. **If it must be created**, template on `Input.kt` + `FieldShell.kt` — animated border, transparent background, 48dp minimum touch target — and include a `@PreviewLightDark` preview.
+
+## Previews
+
+A `core/ui` component keeps its `private` previews in its own file. A new screen's previews live in `<Feature>ScreenPreview.kt` beside it, so the screen's file holds only the screen. A preview is fed fixed values: a `UiState` built by hand and `onIntent = {}`.
 
 ## Theme tokens are the style guide
 

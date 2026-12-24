@@ -36,6 +36,10 @@ Reference implementation already in the repo: `AppCheckTokenProvider` is an inte
 
 Repository interfaces live in `:domain`. Implementations live in `:data`.
 
+## When a use case exists
+
+A use case holds a rule: a decision, a validation, an order of steps across repositories. `SoftDeleteDeckUseCase` refuses to delete the last deck. A plain read or write is a repository call from the ViewModel; a use case that only forwards it is one more file to open.
+
 ## Each layer owns its own model
 
 A database entity, a network or AI DTO, a domain model and a `UiState` are four different things even when their fields match. Mappers convert between them — see `FlashcardMappers.kt`, `DeckMappers.kt`.

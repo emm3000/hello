@@ -9,6 +9,8 @@ Review the scope in `$ARGUMENTS` against `CLAUDE.md`, the applicable `.claude/ru
 
 ## Checklist
 
+0. **Readability**, first and on its own pass: read each changed file as `principles.md`, The reader comes first, describes. Name every line where you hesitated and what you first took it to mean.
+
 1. **Module boundaries**
    - Any file in `:domain/` importing Android, SQLDelight, Firebase, or network?
    - Any file in `:data/` importing `:app`?
@@ -22,10 +24,10 @@ Review the scope in `$ARGUMENTS` against `CLAUDE.md`, the applicable `.claude/ru
    - Raw Material3 controls in feature screens? Layout primitives, theme access and non-interactive `Surface` containers are allowed; internals of `core/ui/` may wrap Material3.
    - New shared components use the `H` prefix and live in `core/ui/`?
 
-4. **Detekt (config/detekt/detekt.yml)**
-   - Nesting ≤ 3?
-   - No nested `also/apply/run/let`?
-   - ≤ 5 returns per function (excluding labeled returns)?
+4. **Shape and failures**
+   - Flat control flow, one level of abstraction per function (`principles.md`)?
+   - Expected failures as sealed results, catch-alls only at a boundary (`kotlin-style.md`)?
+   - An entry added to a detekt baseline or to `config/file-length-baseline.txt`, or a baselined function that grew?
 
 5. **Local-first**
    - Any code assuming remote sync, pairing, remote bootstrap, or multi-device?
