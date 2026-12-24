@@ -7,19 +7,29 @@
 | Scope | `Settings` flow (backup export/import, new cards per day, daily study reminder, daily new words notification, Google account linking) |
 | Source of Truth | No |
 | Read this when | You need to understand exporting/importing local data, the daily study reminder, or linking a Google account |
-| Last verified | 2026-11-02 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
 `Settings` lets you export local state to a file and restore the database from a backup, using the Storage Access Framework (SAF), and configure the daily study reminder (on/off, time). It's the only feature that interacts with OS `Uri`s. Enabling the reminder also gates the `POST_NOTIFICATIONS` runtime permission (Android 13+): turning it on requests the permission if not already granted, and a blocked state is surfaced directly on the reminder row. It also lets you link the local, lazily-created anonymous Supabase account to a Google account, so AI credits and study history survive a reinstall.
 
-Layout: an `HTopBar` with only a back arrow, then a `metadata` eyebrow, a `displayMedium` headline and a subtitle; an "Organization" section whose "Decks" row opens deck management; a "Study" section with a single row for the number of new cards per day; a "Reminders" section with a single row for the daily study reminder; a "New words" section with the daily words switch, time and weekday rows; an "Account" section with a row for linking a Google account and an inert row showing the remaining AI generations; a "Your data" section with the export and import rows separated by an `HSeparator`; and a footer with a tagline plus a `metadata` meta line in `inkFaint`. All sections are `surface` panels shaped with `helloShapes.control`, labelled via `HSectionLabel`; each row shows `titleSmall` title, `bodySmall` subtitle and a chevron, a trailing control, or an `HLoadingSpinner` while busy. The import row's subtitle ("Replaces everything you have now.") is rendered in `destructiveInk` to signal the destructive nature of the action.
+Layout: an `HTopBar` with only a back arrow, then a `metadata` eyebrow, a `displayMedium` headline and a subtitle; an "Organization" section whose "Decks" row opens deck management; a "Study" section with a single row for the number of new cards per day; a "Reminders" section with a single row for the daily study reminder; a "New words" section with the daily words switch, time and weekday rows; an "Account" section with a row for linking a Google account and an inert row showing the remaining AI generations; a "Your data" section with the export and import rows separated by an `HSeparator`; an "About" section with a single row that shows the app build and copies it; and a footer with a tagline plus a `metadata` meta line in `inkFaint`. All sections are `surface` panels shaped with `helloShapes.control`, labelled via `HSectionLabel`; each row shows `titleSmall` title, `bodySmall` subtitle and a chevron, a trailing control, or an `HLoadingSpinner` while busy. The import row's subtitle ("Replaces everything you have now.") is rendered in `destructiveInk` to signal the destructive nature of the action.
 
 ## Key files
 
-- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsRoute.kt` (wires the ViewModel to the screen; the file pickers, the permission prompt and the effects are one named function each)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsScreen.kt` (the frame, the header, the order of the sections, the footer, and which dialog is open)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/OrganizationSection.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/StudySection.kt` (new cards per day and its menu)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/RemindersSection.kt` (daily study reminder and its time picker)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/DailyWordsSection.kt` ("New words": switch, time and weekday rows, and the time picker)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/AccountSection.kt` (Google account and AI generations rows)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/DataSection.kt` ("Your data": export and import rows, and the restore confirmation dialog)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/AboutSection.kt` (build info row)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsSectionParts.kt` (what every section is built from: `SettingsSection`, `SettingsRow`, the separator, the chevron, and `toHourMinute`, which writes a time as `HH:mm`)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsViewModel.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsOutcomeMessages.kt` (which message a linked account or a failed restore shows)
 - `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsUiIntent.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsUiEffect.kt`
@@ -71,6 +81,7 @@ Layout: an `HTopBar` with only a back arrow, then a `metadata` eyebrow, a `displ
 - `isDailyWordsTimePickerVisible: Boolean`
 - `pendingNotificationPermission: NotificationPermissionTarget?` — which switch asked for the permission prompt still open; `null` otherwise
 - `account: Account?` — default `null`; loaded asynchronously in `init` — see "Account flow"
+- `isAccountLinked: Boolean` — computed from `account`: `true` only when it is loaded and not anonymous
 - `isLinkingAccount: Boolean` — default `false`
 - `generationCredits: GenerationCredits?` — default `null`; the last reading the backend reported, or `null` once its `resetAt` has passed — see "AI generations row"
 - `buildInfo: BuildInfo` — injected, never mutated
@@ -95,6 +106,7 @@ Layout: an `HTopBar` with only a back arrow, then a `metadata` eyebrow, a `displ
 - `RefreshNotificationPermission` → re-reads `NotificationPermission.isGranted()` and updates state; sent by the `Route` on `ON_RESUME`
 - `OpenNotificationSettings` → emits `OpenNotificationSettings`
 - `LinkGoogleAccount` → starts the Google sign-in flow — see "Account flow"
+- `CopyBuildInfo` → emits `CopyToClipboard` with `buildInfo.label`
 
 ## Export flow
 
@@ -116,7 +128,7 @@ Layout: an `HTopBar` with only a back arrow, then a `metadata` eyebrow, a `displ
 4. User confirms:
    - `ConfirmImport` → closes the dialog, `isImporting = true`, `BackupImporter.import(uri)`
      - `onSuccess` → `ShowSuccess("Backup restored")`
-     - `onFailure` → `ShowError(humanizeImportError(error))` + log; `humanizeImportError` returns a fixed string — `IncompatibleSchemaException` (or a cause of it) maps to "This backup was created with another version of the app. Update the app and try again.", all other errors map to "Couldn't restore the backup.". Raw `error.message` is never surfaced to the UI.
+     - `onFailure` → `ShowError(importErrorMessage(error))` + log; `importErrorMessage` returns a fixed string resource — `IncompatibleSchemaException` (or a cause of it) maps to "This backup was created with another version of the app. Update the app and try again.", all other errors map to "Couldn't restore the backup.". Raw `error.message` is never surfaced to the UI.
      - then `isImporting = false`, `pendingImportUri = null`
    - `CancelImport` → clears `pendingImportUri` and closes the dialog
 
@@ -130,7 +142,7 @@ A "Study" section sits between "Organization" and "Reminders": one row with a `S
 
 ## Reminder flow
 
-A "Reminders" section sits between "Study" and "Account": one row with a bell icon, title "Daily study reminder", a trailing `HSwitch`, and a subtitle that depends on `isNotificationPermissionGranted`:
+A "Reminders" section sits between "Study" and "New words": one row with a bell icon, title "Daily study reminder", a trailing `HSwitch`, and a subtitle that depends on `isNotificationPermissionGranted`:
 
 - **Granted:** subtitle "Every day at HH:mm" (the current `reminderTime`, 24h format), muted tone. Tapping the row (outside the switch) opens `HTimePickerDialog`.
 - **Blocked:** subtitle `settings_notifications_blocked` ("Notifications are blocked. Tap to allow them in system settings."), rendered in `destructiveInk`. Tapping the row calls `OpenNotificationSettings` instead of opening the time picker.
@@ -153,7 +165,7 @@ The switch itself always toggles the reminder, independent of the row tap target
 - **Sync contract:** `SyncStudyReminderUseCase` reads `StudyReminderSettingsRepository.get()` and calls `StudyReminderScheduler.schedule(time)` when enabled, or `StudyReminderScheduler.cancel()` when not. A change in Settings always moves the reminder to the next occurrence. On every process start, `App.onCreate()` runs `SyncStudyReminderOnStartUseCase` instead, which does the same but keeps a run that is late — see `docs/NOTIFICATIONS_CURRENT.md` for the scheduler mechanics.
 - **Persistence:** `DataStoreStudyReminderSettingsRepository` (`:data`) stores the flag and the hour/minute as three separate `SharedPreferences` entries through the `DataStore` wrapper (`STUDY_REMINDER_ENABLED`, `STUDY_REMINDER_HOUR`, `STUDY_REMINDER_MINUTE`), not a serialized `LocalTime`.
 - **Permission port:** `NotificationPermission.isGranted()` (`com.emm.hello.notifications`) is implemented by `SystemNotificationPermission` over `NotificationManagerCompat.from(context).areNotificationsEnabled()`, and wired as a Koin `single` in `NewModule.kt`.
-- **Tests:** `SettingsViewModelTest` has 8 tests covering this flow (31 total in the file).
+- **Tests:** `SettingsViewModelTest` covers this flow.
 
 ## Daily words flow
 
@@ -175,10 +187,10 @@ While the switch is off the time row and the chips are disabled and drawn in `in
 
 An "Account" section sits between "New words" and "Your data": one row with an `AccountCircle` icon, title "Google account" (`settings_google_account_title`), and a subtitle that depends on the loaded `account`:
 
-- **Anonymous, or not loaded yet** (`account == null` or `account.isAnonymous`): subtitle `settings_google_account_not_linked` ("Not linked — your daily AI allowance is tied to this install").
-- **Linked** (`account.isAnonymous == false`): subtitle is `account.email` when present, otherwise the fallback `settings_google_account_linked` ("Linked").
+- **Anonymous, or not loaded yet** (`isAccountLinked == false`): subtitle `settings_google_account_not_linked` ("Not linked — your daily AI allowance is tied to this install").
+- **Linked** (`isAccountLinked == true`): subtitle is `account.email` when present, otherwise the fallback `settings_google_account_linked` ("Linked").
 
-While the account is not linked the row shows a `ChevronTrailing`. Once linked, the row is disabled and has no chevron, so a tap does nothing. While `isLinkingAccount` is `true` it shows an `HLoadingSpinner` instead of the trailing icon and the row is disabled (`clickable(enabled = !isBusy)`), the same mechanism the export/import rows use for `isExporting` / `isImporting`.
+While the account is not linked the row shows a `ChevronTrailing`. Once linked, the row is disabled and has no chevron, so a tap does nothing. While `isLinkingAccount` is `true` it shows an `HLoadingSpinner` instead of the trailing icon and the row is disabled (`clickable(enabled = enabled && !isBusy)`), the same mechanism the export/import rows use for `isExporting` / `isImporting`.
 
 `SettingsViewModel.init` calls `loadAccount()` in `viewModelScope`, which reads `GetAccountUseCase()` and sets `account`. `SupabaseAccountRepository.currentAccount()` calls `auth.awaitInitialization()` before `auth.currentUserOrNull()`, so the read waits for session restoration to finish first — without that wait, a cold start could read no session yet and report an already-linked account as "not linked".
 
@@ -191,10 +203,10 @@ While the account is not linked the row shows a `ChevronTrailing`. Once linked, 
     - On success: `account` is updated, `isLinkingAccount = false`, `ShowSuccess("Google account linked")`, or "Signed in as `<email>`" after the fallback.
     - On any other exception (`CancellationException` is rethrown): logged, `isLinkingAccount = false`, `ShowError("Couldn't link your Google account")`.
   - `GoogleSignInResult.Cancelled` (user dismissed the credential sheet) → `isLinkingAccount = false`, no effect.
-  - `GoogleSignInResult.NoCredentials` → `isLinkingAccount = false`, `ShowError(noGoogleAccountMessage)` = "No Google account on this device" (`settings_google_no_credentials`).
-  - `GoogleSignInResult.Failure` (includes "no foreground `Activity`") → `isLinkingAccount = false`, `ShowError(googleLinkFailedMessage)` = "Couldn't link your Google account" (`settings_google_link_failed`).
-- **DI:** `googleServerClientId` comes from `R.string.default_web_client_id`, emitted into `google-services.json` because the CI fixture now declares a web OAuth client too; `noGoogleAccountMessage` and `googleLinkFailedMessage` are read from string resources and injected as plain `String`s so the ViewModel stays free of `Context` / `R`. Wired in `NewModule.kt`.
-- **Tests:** `SettingsViewModelTest` has 7 tests covering this flow (37 total in the file).
+  - `GoogleSignInResult.NoCredentials` → `isLinkingAccount = false`, `ShowError(R.string.settings_google_no_credentials)` ("No Google account on this device").
+  - `GoogleSignInResult.Failure` (includes "no foreground `Activity`") → `isLinkingAccount = false`, `ShowError(R.string.settings_google_link_failed)` ("Couldn't link your Google account").
+- **DI:** `googleServerClientId` comes from `R.string.default_web_client_id`, emitted into `google-services.json` because the CI fixture now declares a web OAuth client too. Wired in `NewModule.kt`. Messages are not injected: the ViewModel sends string resource ids in its effects and the `Route` resolves them.
+- **Tests:** `SettingsViewModelTest` covers this flow; `SettingsOutcomeMessagesTest` covers signing in to an account without an email.
 
 ## AI generations row
 
@@ -212,13 +224,14 @@ Freshness is one comparison, `now < resetAt` (`GenerationCredits.isFreshAt`), wi
 
 `SettingsUiEffect`:
 
-- `ShowSuccess(message)` — snackbar
-- `ShowError(message)` — snackbar
+- `ShowSuccess(messageRes, formatArg)` — snackbar; `formatArg` is optional and fills the placeholder in the message
+- `ShowError(messageRes)` — snackbar
 - `LaunchExportPicker` — the `Route` opens the SAF create-document picker
 - `LaunchImportPicker` — the `Route` opens the SAF open-document picker
 - `RequestNotificationPermission` — the `Route` launches the system `POST_NOTIFICATIONS` prompt
 - `OpenNotificationSettings` — the `Route` opens `Settings.ACTION_APP_NOTIFICATION_SETTINGS` for the app
+- `CopyToClipboard(text)` — the `Route` copies the text; below Android 13 it also shows a "Copied" snackbar, because newer versions announce the copy themselves
 
 ## MVI notes
 
-`SettingsViewModel` follows the pure `onIntent(intent)` contract. The SAF pickers are side effects: the VM asks for them through `LaunchExportPicker` / `LaunchImportPicker`, and the `Route` feeds the resulting `Uri` back as `ExportUriReceived` / `ImportUriReceived` intents. `EditReminderTime`, `DismissReminderTimePicker` and `SetReminderTime` never emit an effect — they only call a use case and/or update state directly. `SetReminderEnabled` conditionally emits `RequestNotificationPermission` (turning on while blocked); `OpenNotificationSettings` (intent) always emits `OpenNotificationSettings` (effect); `NotificationPermissionSettled` and `RefreshNotificationPermission` never emit an effect, they only re-read the port and update state. The permission round trip follows the same effect-in / intent-back shape as the SAF pickers: the VM asks for the system dialog, the `Route` shows it and reports back once it's settled, and the VM never touches `Context` directly. `SettingsViewModel` takes four extra constructor dependencies for this (`GetStudyReminderSettingsUseCase`, `SetStudyReminderEnabledUseCase`, `SetStudyReminderTimeUseCase`, `NotificationPermission`) and loads the initial reminder settings and permission state in `init`. It takes four more for daily words (`GetDailyWordsSettingsUseCase`, `SetDailyWordsEnabledUseCase`, `SetDailyWordsTimeUseCase`, `ToggleDailyWordsDayUseCase`) and seeds them synchronously in `init` as well. It takes six more for the account flow (`GetAccountUseCase`, `LinkGoogleAccountUseCase`, `GoogleSignInLauncher`, the server client id and two failure-message strings) and loads the account asynchronously in `init` too, via `viewModelScope`. `LinkGoogleAccount` breaks the effect-in/intent-back pattern used by the SAF pickers and the permission prompt: the `GoogleSignInLauncher` port runs the whole credential exchange itself (it needs a foreground `Activity`, supplied by `CurrentActivityHolder` rather than the `Route`) and returns a typed `GoogleSignInResult` straight to the ViewModel, so `SettingsRoute` has no involvement beyond forwarding the `LinkGoogleAccount` intent. There are no extra VM entry points.
+`SettingsViewModel` follows the pure `onIntent(intent)` contract. The SAF pickers are side effects: the VM asks for them through `LaunchExportPicker` / `LaunchImportPicker`, and the `Route` feeds the resulting `Uri` back as `ExportUriReceived` / `ImportUriReceived` intents. `EditReminderTime`, `DismissReminderTimePicker` and `SetReminderTime` never emit an effect — they only call a use case and/or update state directly. `SetReminderEnabled` conditionally emits `RequestNotificationPermission` (turning on while blocked); `OpenNotificationSettings` (intent) always emits `OpenNotificationSettings` (effect); `NotificationPermissionSettled` and `RefreshNotificationPermission` never emit an effect, they only re-read the port and update state. The permission round trip follows the same effect-in / intent-back shape as the SAF pickers: the VM asks for the system dialog, the `Route` shows it and reports back once it's settled, and the VM never touches `Context` directly. `SettingsViewModel` takes four extra constructor dependencies for this (`GetStudyReminderSettingsUseCase`, `SetStudyReminderEnabledUseCase`, `SetStudyReminderTimeUseCase`, `NotificationPermission`) and loads the initial reminder settings and permission state in `init`. It takes four more for daily words (`GetDailyWordsSettingsUseCase`, `SetDailyWordsEnabledUseCase`, `SetDailyWordsTimeUseCase`, `ToggleDailyWordsDayUseCase`) and seeds them synchronously in `init` as well. It takes four more for the account flow (`GetAccountUseCase`, `LinkGoogleAccountUseCase`, `GoogleSignInLauncher` and the server client id) and loads the account asynchronously in `init` too, via `viewModelScope`. `LinkGoogleAccount` breaks the effect-in/intent-back pattern used by the SAF pickers and the permission prompt: the `GoogleSignInLauncher` port runs the whole credential exchange itself (it needs a foreground `Activity`, supplied by `CurrentActivityHolder` rather than the `Route`) and returns a typed `GoogleSignInResult` straight to the ViewModel, so `SettingsRoute` has no involvement beyond forwarding the `LinkGoogleAccount` intent. There are no extra VM entry points.

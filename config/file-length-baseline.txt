@@ -1,4 +1,3 @@
-721 app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsScreen.kt
 601 app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreen.kt
 458 app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailScreen.kt
 439 data/src/main/kotlin/com/emm/data/flashcard/FlashcardRowMapping.kt
@@ -6,6 +5,5 @@
 419 app/src/main/kotlin/com/emm/hello/di/NewModule.kt
 390 app/src/main/kotlin/com/emm/hello/newfeatures/library/LibraryScreen.kt
 319 data/src/main/kotlin/com/emm/data/flashcard/DefaultFlashcardRepository.kt
-312 app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsViewModel.kt
 311 data/src/main/kotlin/com/emm/data/curated/CuratedSpecs.kt
 302 app/src/main/kotlin/com/emm/hello/core/ui/Input.kt

@@ -29,4 +29,6 @@ data class SettingsUiState(
     val isLinkingAccount: Boolean = false,
     val generationCredits: GenerationCredits? = null,
     val buildInfo: BuildInfo = BuildInfo(versionName = "", versionCode = 0, commit = ""),
-) : MviState
+) : MviState {
+    val isAccountLinked: Boolean get() = account?.isAnonymous == false
+}

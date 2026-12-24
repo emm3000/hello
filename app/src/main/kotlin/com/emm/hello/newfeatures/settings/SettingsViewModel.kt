@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import com.emm.data.export.BackupExporter
 import com.emm.data.export.BackupImporter
-import com.emm.data.export.IncompatibleSchemaException
 import com.emm.domain.account.Account
 import com.emm.domain.account.AccountLinkResult
 import com.emm.domain.account.GetAccountUseCase
@@ -130,7 +129,7 @@ class SettingsViewModel(
     }
 
     private fun requestGoogleSignIn() {
-        if (isAccountLinked()) return
+        if (currentState.isAccountLinked) return
         setState { copy(isLinkingAccount = true) }
         viewModelScope.launch {
             when (val result: GoogleSignInResult = googleSignInLauncher.signIn(googleServerClientId)) {
@@ -157,20 +156,6 @@ class SettingsViewModel(
             }
         }
     }
-
-    private fun isAccountLinked(): Boolean = currentState.account?.isAnonymous == false
-
-    private fun linkSuccessEffect(result: AccountLinkResult): SettingsUiEffect.ShowSuccess = when (result) {
-        is AccountLinkResult.Linked -> SettingsUiEffect.ShowSuccess(R.string.settings_google_link_success)
-        is AccountLinkResult.SwitchedToExisting -> signedInEffect(result.account.email)
-    }
-
-    private fun signedInEffect(email: String?): SettingsUiEffect.ShowSuccess =
-        if (email == null) {
-            SettingsUiEffect.ShowSuccess(R.string.settings_google_link_success)
-        } else {
-            SettingsUiEffect.ShowSuccess(R.string.settings_google_signed_in_as, email)
-        }
 
     private fun googleLinkFailed(@StringRes messageRes: Int) {
         setState { copy(isLinkingAccount = false) }
@@ -292,21 +277,5 @@ class SettingsViewModel(
 
     private fun cancelImport() {
         setState { copy(isConfirmDialogVisible = false, pendingImportUri = null) }
-    }
-
-    @StringRes
-    private fun importErrorMessage(error: Throwable): Int = when {
-        error is IncompatibleSchemaException || hasCause<IncompatibleSchemaException>(error) ->
-            R.string.settings_backup_incompatible
-        else -> R.string.settings_backup_restore_failed
-    }
-
-    private inline fun <reified T : Throwable> hasCause(error: Throwable): Boolean {
-        var current: Throwable? = error.cause
-        while (current != null && current !== error) {
-            if (current is T) return true
-            current = current.cause
-        }
-        return false
     }
 }
