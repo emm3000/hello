@@ -116,7 +116,11 @@ Before creating a worktree, choose and record the intended base commit. Worktree
 
 Say what you are doing before the first tool call. During longer work, briefly report meaningful findings, blockers or a change of plan. Finish with what changed and the order to read it in, the checks and their results, and any remaining limitation. Use plain language.
 
-Commit only when requested or already authorized; use a conventional message without AI attribution, written in plain English prose like the existing history. When the personal `git-commit` skill is linked, use it rather than a compressed-message generator such as caveman-commit. Push only when authorized. Check the exact staged diff before committing and run the required checks against the final content. Passing checks does not itself authorize a commit, push or release.
+A request for a change authorizes finishing it: installing on the `hello-1` to `hello-3` emulators, committing once `scripts/check` is green, and one push of `main` when the work is done. Report the push afterwards. An assessment or a question authorizes none of this.
+
+Ask first, every time, for a `v*` tag or anything in Play Console, a Supabase deploy or migration on the hosted project, deleting data, rewriting history already on `main`, and any product or design decision.
+
+Use a conventional message without AI attribution, written in plain English prose like the existing history. When the personal `git-commit` skill is linked, use it rather than a compressed-message generator such as caveman-commit. Check the exact staged diff before committing, keep unrelated changes of the owner out of it, and run the required checks against the final content.
 
 For a handoff or compaction, preserve the user's scope and constraints, decisions, changed paths, completed checks, unresolved failures and next required action. Keep memory to durable facts; avoid archiving routine transcripts or treating old environment failures as permanent facts.
 
