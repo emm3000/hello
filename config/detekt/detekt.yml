@@ -15,12 +15,14 @@ config:
 complexity:
   active: true
   LongMethod:
-    active: false
-    threshold: 60
+    active: true
+    threshold: 50
+    ignoreAnnotated:
+      - 'Test'
   LongParameterList:
     active: true
-    functionThreshold: 12
-    constructorThreshold: 10
+    functionThreshold: 8
+    constructorThreshold: 8
     ignoreDataClasses: true
     ignoreDefaultParameters: true
     ignoreAnnotatedParameter:
@@ -28,6 +30,9 @@ complexity:
   ComplexCondition:
     active: true
     threshold: 4
+  CognitiveComplexMethod:
+    active: true
+    threshold: 15
   CyclomaticComplexMethod:
     active: true
     threshold: 10
@@ -40,21 +45,33 @@ complexity:
       - 'let'
       - 'use'
       - 'with'
+  NestedBlockDepth:
+    active: true
+    threshold: 4
   TooManyFunctions:
     active: true
-    thresholdInFiles: 40
-    thresholdInClasses: 35
-    thresholdInInterfaces: 20
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+    thresholdInInterfaces: 10
     thresholdInObjects: 20
-    thresholdInEnums: 20
+    thresholdInEnums: 10
     ignoreDeprecated: true
     ignorePrivate: false
     ignoreOverridden: false
     ignoreAnnotatedFunctions:
       - 'Preview'
 
+exceptions:
+  active: true
+  TooGenericExceptionCaught:
+    active: true
+  TooGenericExceptionThrown:
+    active: true
+
 naming:
   active: true
+  MatchingDeclarationName:
+    active: false
   FunctionNaming:
     active: true
     functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
@@ -71,8 +88,9 @@ style:
   active: true
   ReturnCount:
     active: true
-    max: 5
+    max: 3
     excludeLabeled: true
+    excludeGuardClauses: true
     excludedFunctions:
       - 'equals'
     ignoreAnnotated:

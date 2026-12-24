@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "usage: scripts/file-length [--tighten]" >&2
+  exit 64
+}
+
+tighten=false
+case "$#:${1:-}" in
+  0:) ;;
+  1:--tighten) tighten=true ;;
+  *) usage ;;
+esac
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+cd "$repo_root"
+
+limit=300
+baseline=config/file-length-baseline.txt
+[ -f "$baseline" ] || { echo "$baseline is missing" >&2; exit 1; }
+
+production_files() {
+  git ls-files -z --cached --others --exclude-standard -- \
+    'app/src/main/*.kt' 'data/src/main/*.kt' 'domain/src/main/*.kt' |
+    while IFS= read -r -d '' file; do
+      if [ -f "$file" ]; then printf '%s\0' "$file"; fi
+    done
+}
+
+lengths=$(production_files | xargs -0 wc -l | awk '$2 != "total" { print $1, $2 }')
+
+if [ "$tighten" = true ]; then
+  tightened=$(awk -v limit="$limit" -v baseline="$baseline" '
+    FILENAME == baseline { recorded[$2] = $1; next }
+    ($2 in recorded) && $1 > limit { print ($1 < recorded[$2] ? $1 : recorded[$2]), $2 }
+  ' "$baseline" - <<<"$lengths" | sort -k1,1nr -k2,2)
+  printf '%s\n' "$tightened" >"$baseline"
+  echo "tightened $baseline"
+  exit 0
+fi
+
+awk -v limit="$limit" -v baseline="$baseline" '
+  FILENAME == baseline { recorded[$2] = $1; next }
+  !($2 in recorded) && $1 > limit {
+    printf "%s: %d lines, the limit is %d. Split it by responsibility.\n", $2, $1, limit
+    failed = 1
+  }
+  ($2 in recorded) && $1 > recorded[$2] {
+    printf "%s: %d lines, it was %d and may only shrink. Extract what you are adding.\n", $2, $1, recorded[$2]
+    failed = 1
+  }
+  ($2 in recorded) && $1 < recorded[$2] {
+    printf "%s: shrank from %d to %d lines. Run scripts/file-length --tighten.\n", $2, recorded[$2], $1
+  }
+  END { exit failed }
+' "$baseline" - <<<"$lengths"

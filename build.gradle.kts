@@ -13,13 +13,7 @@ subprojects {
     apply(plugin = "io.gitlab.arturbosch.detekt")
 
     detekt {
-        val moduleConfig = file("$rootDir/config/detekt/${project.name}.yml")
-        config.setFrom(
-            files(
-                "$rootDir/config/detekt/detekt.yml",
-                moduleConfig.takeIf { it.exists() }
-            )
-        )
+        config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
         baseline = file("$projectDir/detekt-baseline.xml")
         buildUponDefaultConfig = true
         parallel = true
