@@ -18,3 +18,5 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | refactor/16-split-capture-screen | 16 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/17-split-card-screens | 17 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/18-split-library-and-today | 18 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | fix/20-undo-delete-from-edit | 20 | 4 | opus:high | MERGE |  |
+| 2026-12-24 | fix/19-capture-save-above-keyboard | 19 | 2 | opus:medium | MERGE |  |
