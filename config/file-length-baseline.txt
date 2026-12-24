@@ -1,4 +1,3 @@
-760 app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyScreen.kt
 721 app/src/main/kotlin/com/emm/hello/newfeatures/settings/SettingsScreen.kt
 601 app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureScreen.kt
 458 app/src/main/kotlin/com/emm/hello/newfeatures/card/FlashcardDetailScreen.kt

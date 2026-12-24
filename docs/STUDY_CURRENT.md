@@ -17,7 +17,12 @@ The study session shows every due flashcard exactly once. Each `StudyFlashcard` 
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyRoute.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyViewModel.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyScreen.kt` (the frame: background, header, card face state, haptics, back handling)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyStage.kt` (the stages and the rule that picks one)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyCanvas.kt` (what fills the middle in each stage)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyCard.kt` (the card, its animation and its two faces)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyActionDock.kt` (the bottom actions of each stage and the grade buttons)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyScreenPreview.kt` (previews)
 - `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyTop.kt` (private chrome)
 - `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/study/StudyUiIntent.kt`
@@ -112,7 +117,7 @@ When there is no next card and the session had at least one card, `sessionFinish
 
 ## Visual stages
 
-`StudyScreen` uses a private `StudyStage` enum, resolved in this order:
+`StudyUiState.stageOn(cardFace)` in `StudyStage.kt` resolves the `StudyStage` enum in this order:
 
 1. `Loading` — `state.isLoading`
 2. `Error` — `state.loadError != null`
@@ -143,9 +148,9 @@ The face is local `StudyScreen` state, reset to `Front` whenever `currentItem` c
 
 ## TTS
 
-`StudyScreen` supplies an `HSpeakerButton` (the shared component in `app/src/main/kotlin/com/emm/hello/core/ui/HSpeakerButton.kt`, also used by `Card Detail`; the former private `TtsFloatingButton` is gone) into `StudyTop`'s `actions` slot only when the word is revealed: `sessionStage` is `Recall` or `Grade` and `currentItem.revealsWordOn(cardFace)` is true. In practice: any face for `RECOGNITION`, only `Back` for `PRODUCTION`. `StudyTop` renders it next to the X. It plays `currentItem.word` with utterance id `"study_word"` (a private const in `StudyScreen.kt`) through `TextToSpeechManager`, toggles to a stop icon while `audioState.isSpeaking("study_word")` is true, and is disabled until `audioState.isTtsReady`.
+`StudyScreen` supplies an `HSpeakerButton` (the shared component in `app/src/main/kotlin/com/emm/hello/core/ui/HSpeakerButton.kt`, also used by `Card Detail`; the former private `TtsFloatingButton` is gone) into `StudyTop`'s `actions` slot only when the word is revealed: the stage is `Recall` or `Grade` and `currentItem.revealsWordOn(cardFace)` is true. In practice: any face for `RECOGNITION`, only `Back` for `PRODUCTION`. `StudyTop` renders it next to the X. It plays `currentItem.word` with utterance id `"study_word"` (a private const in `StudyScreen.kt`) through `TextToSpeechManager`, toggles to a stop icon while `audioState.isSpeaking("study_word")` is true, and is disabled until `audioState.isTtsReady`.
 
-A `LaunchedEffect(wordRevealed)` calls `onStopSpeech()` whenever the word stops being revealed: the face flips back to `Front` on a `PRODUCTION` card, the item changes, or the session leaves the card (`Done`, `Empty`, `Error`, `Loading`). Speech never outlives the word it belongs to.
+A `LaunchedEffect(revealedWord)` calls `onStopSpeech()` whenever the word stops being revealed: the face flips back to `Front` on a `PRODUCTION` card, the item changes, or the session leaves the card (`Done`, `Empty`, `Error`, `Loading`). Speech never outlives the word it belongs to.
 
 ## Action dock
 
@@ -155,14 +160,14 @@ A `LaunchedEffect(wordRevealed)` calls `onStopSpeech()` whenever the word stops 
 - `Error` — full-width `HButton` Primary `study_error_retry` ("Retry") → `RetryLoad`
 - `Empty` — full-width `HButton` Secondary `study_empty_create_card_cta` ("Add a word") → `CreateCardClicked`, preceded by a Primary `study_more_cta` ("Study N more") → `StudyMoreClicked` only when `moreNewCards > 0`
 - `Recall` — full-width `HButton` Primary `study_recall_cta_reveal` ("Show answer") flips to `Back`, plus the muted hint `study_recall_hint` ("Try to recall it first.")
-- `Grade` — `AnswerButtons`
+- `Grade` — `GradeActions`
 - `Done` — full-width `HButton`s stacked: Primary `study_done_get_new_words` ("Get new words") → `GetNewWordsClicked`; then, only when `moreNewCards > 0`, Secondary `study_more_cta` ("Study N more") → `StudyMoreClicked`; Secondary `study_done_add_word` ("Add a word") → `CreateCardClicked`; Text `study_done_back` ("Back to Today") → `ExitClicked`
 
 `StudyMoreButton(count, onClick, variant)` is the private composable behind both `study_more_cta` buttons; it formats the label with `count`, never with the constant.
 
 ### Grade buttons
 
-`AnswerButtons` renders two buttons of equal width. Their anatomy is fixed by `.claude/rules/ui-components.md`, not chosen per screen.
+`GradeActions` renders two buttons of equal width. Their anatomy is fixed by `.claude/rules/ui-components.md`, not chosen per screen.
 
 - `GradeForgotButton` (`study_grade_forgot`, "Forgot") is transparent with a hairline `outline` border and fires `AGAIN`.
 - `GradeKnewButton` (`study_grade_knew`, "Knew it") is filled with `ink` and fires `GOOD`; a long press fires `EASY` with `HapticFeedbackType.LongPress`.

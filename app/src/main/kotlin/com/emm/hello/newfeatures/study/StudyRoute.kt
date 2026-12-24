@@ -39,7 +39,7 @@ fun StudyDestination(navigator: Navigator, deckId: String?, extraNewCards: Int) 
     val vm: StudyViewModel = koinViewModel(
         parameters = { parametersOf(deckId ?: StudyRoute.ALL_DUE_DECKS, extraNewCards) }
     )
-    val uiState = vm.state.collectAsStateWithLifecycle()
+    val uiState: StudyUiState by vm.state.collectAsStateWithLifecycle()
     val textToSpeech: TextToSpeechManager = koinInject()
     val speakingUtteranceId: String? by textToSpeech.speakingUtteranceId.collectAsStateWithLifecycle()
     val isTtsReady: Boolean by textToSpeech.isReady.collectAsStateWithLifecycle()
@@ -60,22 +60,10 @@ fun StudyDestination(navigator: Navigator, deckId: String?, extraNewCards: Int) 
     }
 
     StudyScreen(
-        onExit = { vm.onIntent(StudyUiIntent.ExitClicked) },
-        onReviewAnswer = { item, reviewGrade ->
-            vm.onIntent(
-                StudyUiIntent.ReviewAnswered(
-                    item = item,
-                    reviewGrade = reviewGrade,
-                )
-            )
-        },
-        onCreateCard = { vm.onIntent(StudyUiIntent.CreateCardClicked) },
-        onGetNewWords = { vm.onIntent(StudyUiIntent.GetNewWordsClicked) },
-        onStudyMore = { vm.onIntent(StudyUiIntent.StudyMoreClicked) },
-        onRetryLoad = { vm.onIntent(StudyUiIntent.RetryLoad) },
+        state = uiState,
+        audioState = AudioState(speakingUtteranceId = speakingUtteranceId, isTtsReady = isTtsReady),
+        onIntent = vm::onIntent,
         onSpeak = textToSpeech::speak,
         onStopSpeech = textToSpeech::stop,
-        audioState = AudioState(speakingUtteranceId = speakingUtteranceId, isTtsReady = isTtsReady),
-        state = uiState.value,
     )
 }
