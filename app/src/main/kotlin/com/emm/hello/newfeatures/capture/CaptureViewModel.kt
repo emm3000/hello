@@ -46,7 +46,7 @@ class CaptureViewModel(
             .launchIn(viewModelScope)
 
         libraryRepository.observeLibrary()
-            .onEach { cards -> setState { copy(recentCaptures = recentCaptures.refreshedFrom(cards)) } }
+            .onEach { cards -> setState { copy(savedCaptures = savedCaptures.refreshedFrom(cards)) } }
             .launchIn(viewModelScope)
 
         connectivityRepository.observeOnline()
@@ -151,7 +151,7 @@ class CaptureViewModel(
             word = current.word.trim(),
             status = EnrichmentStatus.PENDING,
         )
-        setState { copy(word = "", isSaving = false, recentCaptures = listOf(captured) + recentCaptures) }
+        setState { copy(word = "", isSaving = false, savedCaptures = listOf(captured) + savedCaptures) }
         sendEffect(CaptureUiEffect.EnqueueEnrichment(listOf(flashcardId.value)))
     }
 
@@ -175,7 +175,7 @@ class CaptureViewModel(
                 translation = "",
                 meaning = "",
                 isSaving = false,
-                recentCaptures = listOf(captured) + recentCaptures,
+                savedCaptures = listOf(captured) + savedCaptures,
             )
         }
     }
@@ -186,7 +186,12 @@ private const val TAG = "CaptureViewModel"
 private fun List<RecentCapture>.refreshedFrom(cards: List<LibraryFlashcard>): List<RecentCapture> {
     val cardsById: Map<FlashcardId, LibraryFlashcard> = cards.associateBy { it.id }
     return map { capture ->
-        val card: LibraryFlashcard = cardsById[capture.flashcardId] ?: return@map capture
-        capture.copy(deckId = card.deckId, status = card.enrichmentStatus, failure = card.enrichmentFailure)
+        val card: LibraryFlashcard = cardsById[capture.flashcardId] ?: return@map capture.copy(isDeleted = true)
+        capture.copy(
+            deckId = card.deckId,
+            status = card.enrichmentStatus,
+            failure = card.enrichmentFailure,
+            isDeleted = false,
+        )
     }
 }

@@ -39,6 +39,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -252,6 +253,48 @@ class CaptureViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.recentCaptures.first().status).isEqualTo(EnrichmentStatus.ENRICHED)
+    }
+
+    @Test
+    fun `a deleted card leaves the recent captures and undo brings it back in its place`() = runTest {
+        val libraryRepository = FakeLibraryRepository()
+        val viewModel = viewModelWithTwoCaptures(libraryRepository)
+
+        libraryRepository.emit(olderCard)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.recentCaptures.map { it.flashcardId }).containsExactly(olderCard.id)
+
+        libraryRepository.emit(olderCard, newerCard)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.recentCaptures.map { it.flashcardId })
+            .containsExactly(newerCard.id, olderCard.id).inOrder()
+    }
+
+    @Test
+    fun `deleting the newest capture does not announce an older one as new`() = runTest {
+        val libraryRepository = FakeLibraryRepository()
+        val viewModel = viewModelWithTwoCaptures(libraryRepository)
+
+        libraryRepository.emit(olderCard)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.newestCaptureId).isEqualTo(newerCard.id)
+    }
+
+    @Test
+    fun `clicking a capture whose card was deleted opens nothing`() = runTest {
+        val libraryRepository = FakeLibraryRepository()
+        val viewModel = viewModelWithTwoCaptures(libraryRepository)
+        libraryRepository.emit(olderCard)
+        advanceUntilIdle()
+
+        viewModel.effect.test {
+            skipItems(2)
+            viewModel.onIntent(CaptureUiIntent.RecentCaptureClicked(newerCard.id))
+            expectNoEvents()
+        }
     }
 
     @Test
@@ -624,6 +667,24 @@ class CaptureViewModelTest {
 
         assertThat(viewModel.state.value.decks.map { it.id }).containsExactly(DECK_ID)
         assertThat(viewModel.state.value.targetDeck?.id).isEqualTo(DECK_ID)
+    }
+
+    private val olderCard: LibraryFlashcard = libraryFlashcard(id = CARD_ID, status = EnrichmentStatus.ENRICHED)
+    private val newerCard: LibraryFlashcard = olderCard.copy(id = "card-2".toFlashcardId())
+
+    private fun TestScope.viewModelWithTwoCaptures(libraryRepository: FakeLibraryRepository): CaptureViewModel {
+        val captureFlashcard = mockk<CaptureFlashcardUseCase>()
+        coEvery { captureFlashcard(any(), any()) } returnsMany listOf(olderCard.id, newerCard.id)
+        val viewModel = buildViewModel(captureFlashcard = captureFlashcard, libraryRepository = libraryRepository)
+
+        repeat(2) {
+            viewModel.onIntent(CaptureUiIntent.WordChanged("borrow"))
+            viewModel.onIntent(CaptureUiIntent.Submit)
+            advanceUntilIdle()
+        }
+        libraryRepository.emit(olderCard, newerCard)
+        advanceUntilIdle()
+        return viewModel
     }
 
     private fun buildViewModel(

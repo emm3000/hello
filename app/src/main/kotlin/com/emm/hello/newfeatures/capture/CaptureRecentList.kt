@@ -163,7 +163,7 @@ private fun CaptureRecentRow(
     }
 }
 
-private fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurable, constraints ->
+internal fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurable, constraints ->
     val bleedPx: Int = bleed.roundToPx()
     val widened: Constraints = if (constraints.hasBoundedWidth) {
         constraints.copy(maxWidth = constraints.maxWidth + bleedPx * 2)

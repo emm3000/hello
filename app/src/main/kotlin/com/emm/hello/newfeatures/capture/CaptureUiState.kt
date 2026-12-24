@@ -15,7 +15,7 @@ data class CaptureUiState(
     val decks: List<Deck> = emptyList(),
     val isDeckPickerOpen: Boolean = false,
     val isSaving: Boolean = false,
-    val recentCaptures: List<RecentCapture> = emptyList(),
+    val savedCaptures: List<RecentCapture> = emptyList(),
     val isOnline: Boolean = true,
     val isManual: Boolean = false,
     val translation: String = "",
@@ -23,6 +23,12 @@ data class CaptureUiState(
     @StringRes val wordErrorRes: Int? = null,
     @StringRes val translationErrorRes: Int? = null,
 ) : MviState {
+
+    val recentCaptures: List<RecentCapture>
+        get() = savedCaptures.filterNot { capture -> capture.isDeleted }
+
+    val newestCaptureId: FlashcardId?
+        get() = savedCaptures.firstOrNull()?.flashcardId
 
     val canSubmit: Boolean
         get() = word.isNotBlank() &&
@@ -37,6 +43,7 @@ data class RecentCapture(
     val word: String,
     val status: EnrichmentStatus,
     val failure: EnrichmentFailure? = null,
+    val isDeleted: Boolean = false,
 ) {
 
     @get:StringRes

@@ -72,21 +72,13 @@ fun CaptureScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = cardMint) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            CaptureContent(
-                state = state,
-                dictation = dictation,
-                onNavigateBack = onNavigateBack,
-                onIntent = onIntent,
-            )
-
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = MaterialTheme.spacing.xl),
-            )
-        }
+        CaptureContent(
+            state = state,
+            dictation = dictation,
+            snackbarHostState = snackbarHostState,
+            onNavigateBack = onNavigateBack,
+            onIntent = onIntent,
+        )
     }
 }
 
@@ -94,51 +86,71 @@ fun CaptureScreen(
 private fun CaptureContent(
     state: CaptureUiState,
     dictation: DictationState,
+    snackbarHostState: SnackbarHostState,
     onNavigateBack: () -> Unit,
+    onIntent: (CaptureUiIntent) -> Unit,
+) {
+    CaptureFrame {
+        CaptureHeader(onNavigateBack = onNavigateBack)
+        CaptureDeckPicker(state = state, onIntent = onIntent)
+
+        Box(modifier = Modifier.weight(1f)) {
+            CaptureScrollingBlock(state = state, dictation = dictation, onIntent = onIntent)
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .bleedHorizontally(MaterialTheme.spacing.xl)
+                    .undoOfferStaysAbove(),
+            )
+        }
+
+        CaptureSaveButton(state = state, onIntent = onIntent)
+    }
+}
+
+@Composable
+private fun CaptureScrollingBlock(
+    state: CaptureUiState,
+    dictation: DictationState,
     onIntent: (CaptureUiIntent) -> Unit,
 ) {
     val wordFocusRequester: FocusRequester = remember { FocusRequester() }
     val translationFocusRequester: FocusRequester = remember { FocusRequester() }
     val keyboardController: SoftwareKeyboardController? = LocalSoftwareKeyboardController.current
     val newCaptureHighlight: () -> Float = rememberNewCaptureHighlight(
-        newestCaptureId = state.recentCaptures.firstOrNull()?.flashcardId,
+        newestCaptureId = state.newestCaptureId,
         onNewCapture = {
             wordFocusRequester.requestFocus()
             keyboardController?.show()
         },
     )
 
-    CaptureFrame {
-        CaptureHeader(onNavigateBack = onNavigateBack)
-        CaptureDeckPicker(state = state, onIntent = onIntent)
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xl),
-        ) {
-            CaptureWordField(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xl),
+    ) {
+        CaptureWordField(
+            state = state,
+            dictation = dictation,
+            wordFocusRequester = wordFocusRequester,
+            onMoveToTranslation = { translationFocusRequester.requestFocus() },
+            onIntent = onIntent,
+        )
+        CaptureModeRow(state = state, onIntent = onIntent)
+        if (state.isManual) {
+            CaptureManualFields(
                 state = state,
-                dictation = dictation,
-                wordFocusRequester = wordFocusRequester,
-                onMoveToTranslation = { translationFocusRequester.requestFocus() },
+                translationFocusRequester = translationFocusRequester,
                 onIntent = onIntent,
             )
-            CaptureModeRow(state = state, onIntent = onIntent)
-            if (state.isManual) {
-                CaptureManualFields(
-                    state = state,
-                    translationFocusRequester = translationFocusRequester,
-                    onIntent = onIntent,
-                )
-            }
-            if (state.recentCaptures.isNotEmpty()) {
-                CaptureRecentList(state = state, newCaptureHighlight = newCaptureHighlight, onIntent = onIntent)
-            }
         }
-
-        CaptureSaveButton(state = state, onIntent = onIntent)
+        if (state.recentCaptures.isNotEmpty()) {
+            CaptureRecentList(state = state, newCaptureHighlight = newCaptureHighlight, onIntent = onIntent)
+        }
     }
 }
 

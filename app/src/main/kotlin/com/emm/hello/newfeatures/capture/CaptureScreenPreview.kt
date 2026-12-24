@@ -23,7 +23,7 @@ private fun CaptureScreenPreview() {
                 word = "compelling",
                 targetDeck = previewStarterDeck,
                 decks = listOf(previewStarterDeck, previewInterviewDeck),
-                recentCaptures = listOf(
+                savedCaptures = listOf(
                     RecentCapture(
                         flashcardId = "1".toFlashcardId(),
                         deckId = previewStarterDeck.id,
