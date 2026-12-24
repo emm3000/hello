@@ -359,13 +359,7 @@ fun Module.viewModels() {
             undoEventHolder = get(),
         )
     }
-    viewModel {
-        EditFlashcardViewModel(
-            flashcardId = it.get(),
-            flashcardRepository = get(),
-            updateFlashcardUseCase = get(),
-        )
-    }
+    viewModel { EditFlashcardViewModel(it.get(), get(), get(), get()) }
     viewModel { CaptureViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SuggestViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     single {

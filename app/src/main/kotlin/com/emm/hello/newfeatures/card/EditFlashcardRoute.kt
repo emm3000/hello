@@ -18,7 +18,7 @@ import org.koin.core.parameter.parametersOf
 data class EditFlashcardRoute(val cardId: String, val deckId: String) : NavKey
 
 @Composable
-fun EditFlashcardDestination(navigator: Navigator, cardId: String) {
+fun EditFlashcardDestination(navigator: Navigator, cardId: String, deckId: String) {
     val vm: EditFlashcardViewModel = koinViewModel(
         parameters = { parametersOf(cardId) }
     )
@@ -31,7 +31,9 @@ fun EditFlashcardDestination(navigator: Navigator, cardId: String) {
         vm.effect.collect { effect ->
             when (effect) {
                 EditFlashcardUiEffect.NavigateBack -> navigator.goBack()
-                EditFlashcardUiEffect.FlashcardDeleted -> navigator.goBack()
+                EditFlashcardUiEffect.FlashcardDeleted -> {
+                    navigator.goBackPast(CardDetailRoute(cardId = cardId, deckId = deckId))
+                }
                 is EditFlashcardUiEffect.ShowMessage -> {
                     Toast.makeText(context, resources.getString(effect.messageRes), Toast.LENGTH_LONG).show()
                 }

@@ -152,7 +152,7 @@ private fun AppNavigation(
             entry<LibraryRoute> { key -> LibraryDestination(navigator, key.initialDeckId) }
             entry<NewDeckRoute> { key -> NewDeckDestination(navigator, key.deckId) }
             entry<CardDetailRoute> { key -> CardDetailDestination(navigator, key.cardId, key.deckId) }
-            entry<EditFlashcardRoute> { key -> EditFlashcardDestination(navigator, key.cardId) }
+            entry<EditFlashcardRoute> { key -> EditFlashcardDestination(navigator, key.cardId, key.deckId) }
             entry<SettingsRoute> { SettingsDestination(navigator) }
             entry<DecksRoute> { DecksDestination(navigator) }
             entry<StoreRoute> { StoreDestination(navigator) }

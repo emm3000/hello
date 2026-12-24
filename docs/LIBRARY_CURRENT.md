@@ -7,7 +7,7 @@
 | Scope | `Library` flow (all cards, content search) |
 | Source of Truth | No |
 | Read this when | You need to understand how cards are listed, searched and filtered |
-| Last verified | 2026-09-09 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
@@ -134,8 +134,9 @@ The criteria flow is debounced 200 ms and de-duplicated before
   "Card deleted" snackbar with an "Undo" action.
 - `ShowMessage(messageRes)` — a Toast, used when a restore fails.
 
-Library is where a card deletion lands after `FlashcardDetailViewModel`
-navigates back, so it owns the card-deleted undo that Deck Detail used to own.
+A card opened from Library lands back here when it is deleted, from its detail or
+from its edit screen, so Library owns the card-deleted undo that Deck Detail used
+to own.
 
 ## Layout
 

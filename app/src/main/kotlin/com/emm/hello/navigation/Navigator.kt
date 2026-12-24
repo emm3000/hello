@@ -14,6 +14,10 @@ class Navigator(
         backStack.removeLastOrNull()
     }
 
+    fun goBackPast(destination: NavKey) {
+        while (destination in backStack) goBack()
+    }
+
     fun replaceAll(destination: NavKey) {
         backStack.clear()
         backStack.add(destination)

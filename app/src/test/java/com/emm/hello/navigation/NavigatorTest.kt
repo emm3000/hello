@@ -49,6 +49,30 @@ class NavigatorTest {
     }
 
     @Test
+    fun `goBackPast removes the destination and everything above it`() {
+        val backStack: SnapshotStateList<NavKey> = mutableListOf<NavKey>(
+            RouteA,
+            RouteB("1"),
+            RouteB("2"),
+        ).toMutableStateList()
+        val navigator = Navigator(backStack)
+
+        navigator.goBackPast(RouteB("1"))
+
+        assertEquals(listOf(RouteA), backStack)
+    }
+
+    @Test
+    fun `goBackPast a destination that is not in the back stack does nothing`() {
+        val backStack: SnapshotStateList<NavKey> = mutableListOf<NavKey>(RouteA, RouteB("1")).toMutableStateList()
+        val navigator = Navigator(backStack)
+
+        navigator.goBackPast(RouteB("2"))
+
+        assertEquals(listOf(RouteA, RouteB("1")), backStack)
+    }
+
+    @Test
     fun `multiple navigateTo calls append in order`() {
         val backStack: SnapshotStateList<NavKey> = mutableListOf<NavKey>(RouteA).toMutableStateList()
         val navigator = Navigator(backStack)

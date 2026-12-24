@@ -7,11 +7,11 @@
 | Scope | `Edit Flashcard` flow |
 | Source of Truth | No |
 | Read this when | You need to understand how an existing card's fields are edited |
-| Last verified | 2026-09-07 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
-`Edit Flashcard` loads an existing card, lets you edit seven fields (word, meaning, translation, first example sentence, its translation, part of speech, phonetic) on the card's own hue, validates the word live, and persists the change via `UpdateFlashcardUseCase`. It also exposes an in-screen "Delete card" text button that soft-deletes the card via `FlashcardRepository.softDeleteFlashcard` after a confirmation dialog. Opened from `Card Detail` (`EditFlashcardRoute(cardId, deckId)`; only `cardId` reaches the destination).
+`Edit Flashcard` loads an existing card, lets you edit seven fields (word, meaning, translation, first example sentence, its translation, part of speech, phonetic) on the card's own hue, validates the word live, and persists the change via `UpdateFlashcardUseCase`. It also exposes an in-screen "Delete card" text button that soft-deletes the card via `FlashcardRepository.softDeleteFlashcard` after a confirmation dialog. Opened from `Card Detail` (`EditFlashcardRoute(cardId, deckId)`; both reach the destination, `deckId` only to name the `CardDetailRoute` to leave after a delete).
 
 ## Key files
 
@@ -59,7 +59,7 @@ Supported intents:
 - `CloseClicked` — emits `NavigateBack` without saving
 - `Submit` — short-circuits if `!isValid || isSubmitting`
 - `DeleteFlashcard` — opens the soft-delete confirmation dialog (sets `isDeleteConfirmationVisible = true`)
-- `ConfirmDeleteFlashcard` — runs `FlashcardRepository.softDeleteFlashcard` and emits `FlashcardDeleted` on success
+- `ConfirmDeleteFlashcard` — runs `FlashcardRepository.softDeleteFlashcard`, publishes the undo event and emits `FlashcardDeleted` on success
 - `DismissDeleteFlashcard` — closes the confirmation dialog
 
 ## Submit
@@ -78,7 +78,7 @@ Supported intents:
 `EditFlashcardUiEffect`:
 
 - `NavigateBack` — `navigator.goBack()`
-- `FlashcardDeleted` — `navigator.goBack()`
+- `FlashcardDeleted` — `navigator.goBackPast(CardDetailRoute(cardId, deckId))`: leaves both the edit screen and the detail of the deleted card, and lands on the screen the card was opened from (Library or Capture)
 - `ShowMessage(@StringRes messageRes)` — resolved with `context.getString` and shown as a `Toast`
 
 ## Delete
@@ -87,10 +87,10 @@ Supported intents:
 
 - clears `isDeleteConfirmationVisible`
 - calls `FlashcardRepository.softDeleteFlashcard(flashcardId)`
-- on success: emits `FlashcardDeleted`
-- on error: `ShowMessage(R.string.error_delete_card)`
+- on success: emits `UndoEvent.CardDeleted(flashcardId, deletedAt)` to `UndoEventHolder` with the `deletedAt` the repository returned, then emits `FlashcardDeleted`
+- on error: `ShowMessage(R.string.error_delete_card)`; no undo event, no navigation, and the typed fields stay
 
-`EditFlashcardViewModel` does **not** emit to `UndoEventHolder`. Undo for card deletion is only wired in `FlashcardDetailViewModel`; deleting from the edit screen navigates away immediately without an undo opportunity.
+This matches a delete from `FlashcardDetailViewModel`. `LibraryViewModel` is the only collector of `CardDeleted`: a card opened from Library gets the "Card deleted" / "Undo" snackbar there, and a card opened from Capture gets no undo offer, whichever screen deletes it. Undo restores the card as last saved; edits typed but not saved before the delete are lost.
 
 Confirmation uses `HAlertDialog` with `isDangerous = true`, title `R.string.delete_flashcard_title` ("Delete card"), description `R.string.delete_flashcard_description`, confirm `R.string.delete`, cancel `R.string.cancel`.
 

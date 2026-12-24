@@ -16,9 +16,14 @@ import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.SystemClock
 import com.emm.hello.MainDispatcherRule
 import com.emm.hello.R
+import com.emm.hello.newfeatures.shared.UndoEvent
+import com.emm.hello.newfeatures.shared.UndoEventHolder
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -146,21 +151,50 @@ class EditFlashcardViewModelTest {
     }
 
     @Test
-    fun `confirmed delete emits FlashcardDeleted`() = runTest {
-        val viewModel = buildViewModel(FakeFlashcardRepo(detail = detailOf(enrichedCard())))
+    fun `a confirmed delete offers undo and then leaves the card`() = runTest {
+        val undoEventHolder = UndoEventHolder()
+        val viewModel = buildViewModel(FakeFlashcardRepo(detail = detailOf(enrichedCard())), undoEventHolder)
+        val emissions: MutableList<Any> = mutableListOf()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { undoEventHolder.events.toList(emissions) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effect.toList(emissions) }
 
-        viewModel.effect.test {
-            viewModel.onIntent(EditFlashcardUiIntent.DeleteFlashcard)
-            viewModel.onIntent(EditFlashcardUiIntent.ConfirmDeleteFlashcard)
-            assertThat(awaitItem()).isEqualTo(EditFlashcardUiEffect.FlashcardDeleted)
-        }
+        viewModel.onIntent(EditFlashcardUiIntent.DeleteFlashcard)
+        viewModel.onIntent(EditFlashcardUiIntent.ConfirmDeleteFlashcard)
+
+        assertThat(emissions).containsExactly(
+            UndoEvent.CardDeleted(flashcardId = "card-1", deletedAt = DELETED_AT),
+            EditFlashcardUiEffect.FlashcardDeleted,
+        ).inOrder()
     }
 
-    private fun buildViewModel(repo: FakeFlashcardRepo): EditFlashcardViewModel {
+    @Test
+    fun `a failed delete reports the error, offers no undo and keeps the typed fields`() = runTest {
+        val undoEventHolder = UndoEventHolder()
+        val repo = FakeFlashcardRepo(detail = detailOf(enrichedCard()), deleteFails = true)
+        val viewModel = buildViewModel(repo, undoEventHolder)
+        val emissions: MutableList<Any> = mutableListOf()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { undoEventHolder.events.toList(emissions) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effect.toList(emissions) }
+        viewModel.onIntent(EditFlashcardUiIntent.WordChanged("typed word"))
+        viewModel.onIntent(EditFlashcardUiIntent.MeaningChanged("typed meaning"))
+        val typed: EditFlashcardUiState = viewModel.state.value
+
+        viewModel.onIntent(EditFlashcardUiIntent.DeleteFlashcard)
+        viewModel.onIntent(EditFlashcardUiIntent.ConfirmDeleteFlashcard)
+
+        assertThat(emissions).containsExactly(EditFlashcardUiEffect.ShowMessage(R.string.error_delete_card))
+        assertThat(viewModel.state.value).isEqualTo(typed)
+    }
+
+    private fun buildViewModel(
+        repo: FakeFlashcardRepo,
+        undoEventHolder: UndoEventHolder = UndoEventHolder(),
+    ): EditFlashcardViewModel {
         return EditFlashcardViewModel(
             flashcardId = "card-1",
             flashcardRepository = repo,
             updateFlashcardUseCase = UpdateFlashcardUseCase(repo),
+            undoEventHolder = undoEventHolder,
         )
     }
 
@@ -199,6 +233,7 @@ class EditFlashcardViewModelTest {
 private class FakeFlashcardRepo(
     private val detail: FlashcardDetail,
     private val updateFails: Boolean = false,
+    private val deleteFails: Boolean = false,
 ) : FlashcardRepository {
 
     val updated: MutableList<UpdateFlashcardInput> = mutableListOf()
@@ -220,10 +255,16 @@ private class FakeFlashcardRepo(
         failure: EnrichmentFailure?,
     ) = Unit
     override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) = Unit
-    override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
+    override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long {
+        if (deleteFails) error("delete failed")
+        return DELETED_AT
+    }
+
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit
     override suspend fun countDueFlashcards(nowMillis: Long): Long = 0L
     override suspend fun fetchRecentWords(limit: Int): List<String> = emptyList()
     override suspend fun fetchAllWords(): List<String> = emptyList()
 }
+
+private const val DELETED_AT: Long = 1_700_000_000_000L

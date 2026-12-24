@@ -10,6 +10,8 @@ import com.emm.domain.ids.toFlashcardId
 import com.emm.hello.R
 import com.emm.hello.core.mvi.MviViewModel
 import com.emm.hello.logging.logError
+import com.emm.hello.newfeatures.shared.UndoEvent
+import com.emm.hello.newfeatures.shared.UndoEventHolder
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
@@ -17,6 +19,7 @@ class EditFlashcardViewModel(
     private val flashcardId: String,
     private val flashcardRepository: FlashcardRepository,
     private val updateFlashcardUseCase: UpdateFlashcardUseCase,
+    private val undoEventHolder: UndoEventHolder,
 ) : MviViewModel<EditFlashcardUiState, EditFlashcardUiIntent, EditFlashcardUiEffect>(
     initialState = EditFlashcardUiState(flashcardId = flashcardId),
 ) {
@@ -128,7 +131,10 @@ class EditFlashcardViewModel(
     private fun handleDelete() = viewModelScope.launch {
         setState { copy(isDeleteConfirmationVisible = false) }
         try {
-            flashcardRepository.softDeleteFlashcard(flashcardId.toFlashcardId())
+            val deletedAt: Long = flashcardRepository.softDeleteFlashcard(flashcardId.toFlashcardId())
+            undoEventHolder.tryEmit(
+                UndoEvent.CardDeleted(flashcardId = flashcardId, deletedAt = deletedAt)
+            )
             sendEffect(EditFlashcardUiEffect.FlashcardDeleted)
         } catch (e: CancellationException) {
             throw e
