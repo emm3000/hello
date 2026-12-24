@@ -25,6 +25,7 @@ Tickets come from the `ticket-writer` agent once the owner and the orchestrator 
 
 - **Owner** approves the first wave of a session, checks `/model` in each peer pane (a session cannot see its own effort), and runs `gcloud auth login` once on the machine, so `scripts/appcheck-register` can register App Check debug tokens (§Devices).
 - **Orchestrator** routes, reviews through agents and lands. It stays thin: investigation and anything that produces an artifact (tickets, specs, docs) goes to a subagent; inline work is routing state (`git status`, `git worktree list`, the board query, `ListAgents`) and at most 1-3 files. It reports to the owner in 1-2 lines and only decisions that are the owner's; landing a clean branch is routine. A peer's reply is a claim: verify it before acting on it.
+- **Every message to a peer** (dispatch, FIX FIRST, rebase request) is a `SendMessage` with `notify_when_idle: true`. The notice arrives once, so each message subscribes again. A notice with no `scripts/ready` line means the peer stopped early: read its branch, then ask what blocks it. A notice that the subscription expired means it may be hung: check its row in `ListAgents` and its pane, and tell the owner. The orchestrator never polls a peer with "are you done?".
 - **Peer** carries one ticket in its own worktree (§Peer).
 - **Reviewer** is the `reviewer` agent, or `reviewer-light`, fresh per branch and read-only.
 - Refer to sessions with an `@` prefix in chat (`@capture`), so a session is never confused with a feature or ticket of the same name.

@@ -48,7 +48,7 @@ Every row is a bet until the dispatch log says otherwise. A row with two first-r
 2. Classify each ticket with the table; a deviation carries a one-line reason. Tell the owner the plan, one line per ticket: `@<name> <NN>-<slug> <model>:<effort>`. The first wave of a session waits for the owner's go; later waves start on their own.
 3. Run `scripts/wave <name>:<model>:<effort>:<NN> ...` once with every ticket. Slots follow argument order (first ticket slot 1). Pass `--terminal manual` when the owner is not in herdr, and give them the printed lines.
 4. Poll `ListAgents` until every peer name appears, at most 90 seconds.
-5. Send each peer one dispatch: the ticket path, its row and the row's extra instruction, the docs to read, "the ticket's acceptance criteria are the contract and win over any file list here", and "report the `scripts/ready` line to the session that sent this message, with SendMessage". The rest of the peer's duties are in `docs/agents/multi-session.md` §Peer, which its system prompt already points at.
+5. Send each peer one dispatch, with `notify_when_idle: true` so a peer that stops without reporting is noticed: the ticket path, its row and the row's extra instruction, the docs to read, "the ticket's acceptance criteria are the contract and win over any file list here", and "report the `scripts/ready` line to the session that sent this message, with SendMessage". The rest of the peer's duties are in `docs/agents/multi-session.md` §Peer, which its system prompt already points at.
 6. Report to the owner in one or two lines: peers booted, tickets dispatched.
 
 ## Output
