@@ -34,3 +34,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | refactor/31-one-review-mapping | 31 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/33-one-answer-for-the-capture-deck | 33 | 3 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/29-shorten-shared-controls | 29 | 3 | opus:medium | MERGE |  |
+| 2026-12-24 | fix/41-empty-library-headline-cut | 41 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/34-smaller-flashcard-repository | 34 | 3 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/30-split-new-deck-screen | 30 | 2 | opus:medium | MERGE |  |
