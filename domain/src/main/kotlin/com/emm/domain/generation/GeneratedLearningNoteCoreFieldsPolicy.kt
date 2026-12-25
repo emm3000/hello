@@ -7,9 +7,6 @@ class GeneratedLearningNoteCoreFieldsPolicy {
 
     fun collectIssues(note: GeneratedLearningNote): List<ValidationIssue.Error> = listOfNotNull(
         errorIfBlank(note.noteId, IssueCode.MissingNoteId, field = "noteId"),
-        errorIfBlank(note.expression.value, IssueCode.MissingExpression, field = "expression"),
-        errorIfBlank(note.intendedMeaningEs.value, IssueCode.MissingIntendedMeaning, field = "intendedMeaningEs"),
-        errorIfBlank(note.simpleDefinitionEn.value, IssueCode.MissingDefinition, field = "simpleDefinitionEn"),
         errorIfBlank(note.whyUseful, IssueCode.MissingWhyUseful, field = "whyUseful"),
         errorIfBlank(note.exampleSentence, IssueCode.MissingExampleSentence, field = "exampleSentence"),
         errorIfBlank(note.exampleTranslation, IssueCode.MissingExampleTranslation, field = "exampleTranslation"),

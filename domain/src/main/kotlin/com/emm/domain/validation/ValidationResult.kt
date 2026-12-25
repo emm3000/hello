@@ -6,9 +6,6 @@ sealed interface IssueCode {
     data object EmptyUserText : IssueCode { override val value: String = "empty_user_text" }
     data object EmptyTranslation : IssueCode { override val value: String = "empty_translation" }
     data object MissingNoteId : IssueCode { override val value: String = "missing_note_id" }
-    data object MissingExpression : IssueCode { override val value: String = "missing_expression" }
-    data object MissingIntendedMeaning : IssueCode { override val value: String = "missing_intended_meaning" }
-    data object MissingDefinition : IssueCode { override val value: String = "missing_definition" }
     data object MissingWhyUseful : IssueCode { override val value: String = "missing_why_useful" }
     data object MissingExampleSentence : IssueCode { override val value: String = "missing_example_sentence" }
     data object ExampleDoesNotUseExpression : IssueCode {
@@ -43,9 +40,6 @@ sealed interface IssueCode {
             EmptyUserText,
             EmptyTranslation,
             MissingNoteId,
-            MissingExpression,
-            MissingIntendedMeaning,
-            MissingDefinition,
             MissingWhyUseful,
             MissingExampleSentence,
             ExampleDoesNotUseExpression,

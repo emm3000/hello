@@ -1,8 +1,5 @@
 package com.emm.domain.generation
 
-import com.emm.domain.flashcard.DefinitionEn
-import com.emm.domain.flashcard.Expression
-import com.emm.domain.flashcard.IntendedMeaningEs
 import com.emm.domain.flashcard.toDefinitionEn
 import com.emm.domain.flashcard.toExpression
 import com.emm.domain.flashcard.toIntendedMeaningEs
@@ -45,9 +42,6 @@ class GeneratedLearningNoteCoreFieldsPolicyTest {
         val issues = policy.collectIssues(
             sampleWordNote().copy(
                 noteId = " ",
-                expression = blankExpression(),
-                intendedMeaningEs = blankIntendedMeaningEs(),
-                simpleDefinitionEn = blankDefinitionEn(),
                 whyUseful = " ",
                 exampleSentence = " ",
                 exampleTranslation = " ",
@@ -59,9 +53,6 @@ class GeneratedLearningNoteCoreFieldsPolicyTest {
         assertEquals(
             listOf(
                 ValidationIssue.Error(IssueCode.MissingNoteId, "noteId"),
-                ValidationIssue.Error(IssueCode.MissingExpression, "expression"),
-                ValidationIssue.Error(IssueCode.MissingIntendedMeaning, "intendedMeaningEs"),
-                ValidationIssue.Error(IssueCode.MissingDefinition, "simpleDefinitionEn"),
                 ValidationIssue.Error(IssueCode.MissingWhyUseful, "whyUseful"),
                 ValidationIssue.Error(IssueCode.MissingExampleSentence, "exampleSentence"),
                 ValidationIssue.Error(IssueCode.MissingExampleTranslation, "exampleTranslation"),
@@ -71,16 +62,6 @@ class GeneratedLearningNoteCoreFieldsPolicyTest {
             issues,
         )
     }
-
-    // The factories of these three types reject blank text, so only their boxing function can build a blank one.
-    private fun blankExpression(): Expression = boxBlank(Expression::class.java)
-
-    private fun blankIntendedMeaningEs(): IntendedMeaningEs = boxBlank(IntendedMeaningEs::class.java)
-
-    private fun blankDefinitionEn(): DefinitionEn = boxBlank(DefinitionEn::class.java)
-
-    private fun <T> boxBlank(valueClass: Class<T>): T =
-        valueClass.cast(valueClass.getMethod("box-impl", String::class.java).invoke(null, " "))
 
     private fun sampleWordNote(): GeneratedLearningNote {
         return GeneratedLearningNote(

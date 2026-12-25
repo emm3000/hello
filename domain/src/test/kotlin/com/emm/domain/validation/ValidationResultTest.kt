@@ -32,7 +32,7 @@ class ValidationResultTest {
             field = "userText",
         )
         val warning = ValidationIssue.Warning(
-            code = IssueCode.MissingExpression,
+            code = IssueCode.MissingNoteId,
             field = "userText",
         )
 
