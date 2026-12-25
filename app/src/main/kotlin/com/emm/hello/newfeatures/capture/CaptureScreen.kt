@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -29,9 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -46,6 +49,8 @@ import com.emm.hello.core.ui.HButtonVariant
 import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+private val shortWindowLimit: Dp = 480.dp
 
 @Composable
 fun CaptureScreen(
@@ -90,12 +95,28 @@ private fun CaptureContent(
     onNavigateBack: () -> Unit,
     onIntent: (CaptureUiIntent) -> Unit,
 ) {
+    val isWindowShort: Boolean = LocalWindowInfo.current.containerDpSize.height < shortWindowLimit
+
     CaptureFrame {
-        CaptureHeader(onNavigateBack = onNavigateBack)
-        CaptureDeckPicker(state = state, onIntent = onIntent)
+        if (!isWindowShort) {
+            CaptureTop(state = state, onNavigateBack = onNavigateBack, onIntent = onIntent)
+        }
 
         Box(modifier = Modifier.weight(1f)) {
-            CaptureScrollingBlock(state = state, dictation = dictation, onIntent = onIntent)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (isWindowShort) {
+                    CaptureTop(state = state, onNavigateBack = onNavigateBack, onIntent = onIntent)
+                }
+                CaptureInputsAndRecents(state = state, dictation = dictation, onIntent = onIntent)
+                if (isWindowShort) {
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xl))
+                    CaptureSaveButton(state = state, onIntent = onIntent)
+                }
+            }
 
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -106,12 +127,14 @@ private fun CaptureContent(
             )
         }
 
-        CaptureSaveButton(state = state, onIntent = onIntent)
+        if (!isWindowShort) {
+            CaptureSaveButton(state = state, onIntent = onIntent)
+        }
     }
 }
 
 @Composable
-private fun CaptureScrollingBlock(
+private fun CaptureInputsAndRecents(
     state: CaptureUiState,
     dictation: DictationState,
     onIntent: (CaptureUiIntent) -> Unit,
@@ -127,12 +150,7 @@ private fun CaptureScrollingBlock(
         },
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xl),
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xl)) {
         CaptureWordField(
             state = state,
             dictation = dictation,
@@ -166,6 +184,18 @@ private fun CaptureFrame(content: @Composable ColumnScope.() -> Unit) {
             .padding(top = MaterialTheme.spacing.sm, bottom = MaterialTheme.spacing.xl),
         content = content,
     )
+}
+
+@Composable
+private fun CaptureTop(
+    state: CaptureUiState,
+    onNavigateBack: () -> Unit,
+    onIntent: (CaptureUiIntent) -> Unit,
+) {
+    Column {
+        CaptureHeader(onNavigateBack = onNavigateBack)
+        CaptureDeckPicker(state = state, onIntent = onIntent)
+    }
 }
 
 @Composable

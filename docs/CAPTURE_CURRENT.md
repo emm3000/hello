@@ -302,8 +302,12 @@ view together with its error text, every time, even when the same error was
 already there. Coming back to the screen with an error still showing (from Card
 Detail, for example) moves neither the focus nor the keyboard.
 
-In landscape on a phone the keyboard leaves no height for the scrolling block:
-only the header and Save are visible, and the field being typed in is not.
+When the window is shorter than 480 dp, as on a phone in landscape, nothing
+stays fixed: the header, the "Saving to" picker and Save scroll together with the
+block, in the same order. That leaves the height above the keyboard to the
+focused field and its error, and Save is reached by scrolling or with the
+keyboard's Send key. The rule reads the window height, not the orientation, and
+the keyboard does not change it.
 
 Dictation uses `rememberSpeechToTextManager` with `Locale.US`. Tapping the mic
 stops if listening, starts if `RECORD_AUDIO` is granted, otherwise launches the
