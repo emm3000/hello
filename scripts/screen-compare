@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ "$#" -eq 2 ] || { echo "usage: scripts/screen-compare <before> <after>, two names given to scripts/screen-capture" >&2; exit 64; }
+[ "$1" != "$2" ] || { echo "before and after are the same capture: $1" >&2; exit 64; }
+command -v magick >/dev/null || { echo "magick is missing: run scripts/setup" >&2; exit 69; }
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+before="$repo_root/.evidence/$1"
+after="$repo_root/.evidence/$2"
+for file in "$before".f{1..5}.png "$before.xml" "$after".f{1..5}.png "$after.xml"; do
+  [ -s "$file" ] || { echo "missing $file: run scripts/screen-capture" >&2; exit 66; }
+done
+
+has_identical_pair() {
+  local old new
+  for old in "$before".f{1..5}.png; do
+    for new in "$after".f{1..5}.png; do
+      cmp -s "$old" "$new" && return 0
+    done
+  done
+  return 1
+}
+
+differing_boxes() {
+  local old new
+  for old in "$before".f{1..5}.png; do
+    for new in "$after".f{1..5}.png; do
+      magick "$old" "$new" -alpha off -compose difference -composite -format '%@\n' info:
+    done
+  done | sort -u
+}
+
+status=0
+
+if has_identical_pair; then
+  echo "frames: one pair is identical"
+else
+  echo "frames: every pair differs, in these boxes (width x height + left + top):"
+  differing_boxes
+  status=1
+fi
+
+if cmp -s "$before.xml" "$after.xml"; then
+  echo "tree: equal"
+else
+  echo "tree: differs, see: diff $before.xml $after.xml"
+  status=1
+fi
+
+exit "$status"

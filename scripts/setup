@@ -7,5 +7,6 @@ repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 for tool in shellcheck jq; do
   command -v "$tool" >/dev/null || brew install "$tool"
 done
+command -v magick >/dev/null || brew install imagemagick
 
 echo "hooks: .githooks, gate: scripts/check"

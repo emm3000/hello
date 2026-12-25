@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ "$#" -eq 2 ] || { echo "usage: scripts/screen-capture <serial> <name>" >&2; exit 64; }
+serial=$1
+name=$2
+[[ "$serial" =~ ^emulator-562[024]$ ]] || { echo "serial must be emulator-5620, emulator-5622 or emulator-5624: $serial" >&2; exit 64; }
+[[ "$name" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "name takes letters, digits, - and _: $name" >&2; exit 64; }
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+capture="$repo_root/.evidence/$name"
+mkdir -p "$repo_root/.evidence"
+rm -f "$capture".f[1-5].png "$capture.xml"
+
+device() {
+  /usr/bin/timeout -k 1 30 adb -s "$serial" "$@" </dev/null || { echo "adb failed on $serial: $*" >&2; return 1; }
+}
+
+status_bar() {
+  device shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null
+}
+
+[ "$(device get-state 2>/dev/null)" = device ] || { echo "$serial is not running: scripts/host scripts/emulator <slot>" >&2; exit 69; }
+demo_allowed=$(device shell settings get global sysui_demo_allowed)
+
+restore_status_bar() {
+  status_bar exit || true
+  if [ "$demo_allowed" = null ]; then
+    device shell settings delete global sysui_demo_allowed >/dev/null
+  else
+    device shell settings put global sysui_demo_allowed "$demo_allowed"
+  fi
+}
+trap restore_status_bar EXIT
+trap 'exit 130' INT
+
+device shell settings put global sysui_demo_allowed 1
+status_bar enter
+status_bar clock -e hhmm 1200
+status_bar battery -e level 100 -e plugged false
+status_bar network -e wifi show -e level 4 -e fully true -e mobile hide
+status_bar notifications -e visible false
+sleep 1
+
+for frame in 1 2 3 4 5; do
+  png="$capture.f$frame.png"
+  device exec-out screencap -p >"$png"
+  [ "$(tail -c 8 "$png" | head -c 4)" = IEND ] || { echo "screencap gave no whole PNG: $(head -c 200 "$png" | tr -cd '[:print:]')" >&2; exit 1; }
+done
+
+dump=$(device exec-out uiautomator dump /dev/tty)
+[[ "$dump" == *"</hierarchy>"* ]] || { echo "uiautomator gave no tree: $dump" >&2; exit 1; }
+awk '{ gsub(/></, ">\n<") } 1' <<<"${dump%UI hier*}" >"$capture.xml"
+
+echo "captured $capture.f1.png to .f5.png and $capture.xml"
