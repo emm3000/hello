@@ -10,6 +10,7 @@ Blocked by: None
 - It says that the notification permission is used only for the daily study reminder. The daily words notification uses it too, and preparing it can ask `suggest-words` for a new batch.
 
 ## Acceptance
-- [ ] The owner approved the exact text
-- [ ] The text matches the code, and the Play Data safety form was compared with it
+- [x] The owner approved the exact text
+- [x] The text about suggestions and daily words matches the code
+- [ ] The owner compared the Play Data safety form with it
 - [ ] It is live before the release that sends this data

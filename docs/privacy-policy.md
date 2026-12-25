@@ -2,28 +2,29 @@
 
 **App:** Hello (`com.emm.hello`)
 **Contact:** edgardo.emm20@gmail.com
-**Last updated: 2026-10-05**
+**Last updated: 2026-12-25**
 
 ## 1. Summary
 
 Hello is a local-first flashcard app for learning English. Your decks, flashcards, study history and settings are stored in a database on your device.
 
-Data that stays on your device: every deck, flashcard, example, tag, review event and scheduling record, your reminder settings, your default deck, and a locally generated device identifier. None of it is uploaded by the app.
+Data that stays on your device: your decks, flashcards, examples, tags, review events, scheduling records and settings, and a locally generated device identifier. The app does not upload them, except for the card words described below.
 
-Data that leaves your device: only the text you submit when you ask the app to generate a flashcard, the generation parameters you choose, and the list of your most recent card words when you ask for word suggestions. That text is sent to our backend, which forwards it to a third-party AI provider and returns the generated note. Crash reports and basic app measurement data, including an approximate location that Firebase derives from your IP address, are also sent to Firebase.
+Data that leaves your device: the text you submit to generate a flashcard, with the generation parameters you choose; and, when the app requests word suggestions, the words from your most recent cards and the situations and words it already suggested. The app requests suggestions when you use that feature and also automatically, to prepare the daily new words notification, which is on by default. This data is sent to our backend, which forwards it to a third-party AI provider and returns the result. Crash reports and basic app measurement data, including an approximate location that Firebase derives from your IP address, are also sent to Firebase.
 
 Data we never collect: your name, your postal address, your precise location, your contacts, your photos, your financial information, and any password. The app has no sign-up flow and no password. An email address becomes visible to us only if you choose to link a Google account from Settings.
 
 ## 2. Data stored only on your device
 
-The following is written to the app's local database and to the app's private preferences, and is not transmitted anywhere by Hello:
+The following is written to the app's local database and to the app's private preferences, and is not transmitted anywhere by Hello, except for the words and situations described in section 3.2:
 
 - Decks, flashcards, card examples, tags and deck-to-tag links.
 - Study history: every review event you record and the scheduling state derived from it (the FSRS interval, stability, difficulty, lapses, next review date).
-- Settings: your default deck, whether the study reminder is on, and the reminder time.
+- Settings: your default deck, and whether each daily notification is on, its time and, for new words, its days.
+- Word suggestions: the latest set, and a history of situations and words already suggested. Entries older than 60 days are deleted the next time the app requests suggestions.
 - A local device identifier and install identifier, both random UUIDs generated on first launch. They exist to scope local records and are not sent to any server.
 
-This data leaves your device only if you choose to export a backup. In Settings, "Export data" writes a JSON file containing your decks, flashcards, examples, tags, deck tags, review events and scheduling records to a location you pick through the Android file picker. You decide where that file goes. Hello does not upload it anywhere. "Restore from backup" reads a JSON file you select and writes its contents into the local database.
+Apart from that exception, this data leaves your device only if you choose to export a backup. In Settings, "Export data" writes a JSON file containing your decks, flashcards, examples, tags, deck tags, review events and scheduling records to a location you pick through the Android file picker. You decide where that file goes. Hello does not upload it anywhere. "Restore from backup" reads a JSON file you select and writes its contents into the local database.
 
 If you uninstall the app, the local database and preferences are removed with it.
 
@@ -33,7 +34,7 @@ Our backend runs on Supabase (hosted by Supabase). It consists of two functions,
 
 ### 3.1 Anonymous account
 
-The first time you use an AI feature, the app creates an anonymous account with Supabase Auth. This account has no email address, no name and no password. It is identified only by a randomly assigned user id. It is created lazily, so if you never use an AI feature, no account is created.
+The app creates an anonymous account with Supabase Auth the first time it uses an AI feature, including when it prepares the daily new words notification, or when you link a Google account. This account has no email address, no name and no password. It is identified only by a randomly assigned user id. If none of these happens, no account is created.
 
 You may optionally link a Google account from Settings, under "Account". If you do, the email address of that Google account becomes attached to your Supabase account and is displayed in Settings. Linking is entirely optional; the app works without it.
 
@@ -45,7 +46,7 @@ When you ask Hello to generate a flashcard, the app sends to `generate-note`:
 - the input type, the learning goal, the level band, the register and the domain you selected,
 - when the app retries after a failed validation, the codes and field names of the previous validation issues.
 
-When you ask Hello for word suggestions, the app sends to `suggest-words` a short list of the words from your most recently created cards. No other card content is sent.
+When the app requests word suggestions, it sends to `suggest-words` up to 20 words from your most recently created cards, and up to 30 situations and 120 words it already suggested, so that they are not repeated. No other card content is sent. This happens when you use word suggestions and new ones are needed, and automatically at the time set for the daily new words notification, if notifications are allowed. If you have not yet seen the previous set, no new request is made. You can stop the automatic requests by turning off "Daily new words" in Settings.
 
 Each request also carries the session token of your anonymous account and a Firebase App Check token, which are used to confirm the request comes from a genuine installation of the app.
 
@@ -75,7 +76,7 @@ Our backend forwards your submitted text and the generation parameters to third-
 | Google Gemini API | generativelanguage.googleapis.com | Same, when the first provider is unavailable | <https://ai.google.dev/gemini-api/terms> and <https://policies.google.com/privacy> |
 | OpenRouter | openrouter.ai | Same, when the previous providers are unavailable | <https://openrouter.ai/privacy> |
 
-Only the text you submitted and the generation parameters are forwarded, inside a prompt. Your local database is never forwarded. Your account id, your device identifier and your study history are never forwarded. Each provider processes that text under its own terms, linked above.
+Only the text, words, situations and generation parameters described in section 3.2 are forwarded, inside a prompt. The rest of your local database is never forwarded. Your account id, your device identifier and your study history are never forwarded. Each provider processes that text under its own terms, linked above.
 
 ## 5. Firebase services
 
@@ -93,7 +94,7 @@ Hello declares these Android permissions and no others.
 
 - **Internet** and **Network state.** Required to reach our backend for flashcard generation and word suggestions, to send crash and analytics data, and to check whether a connection is available before attempting a request.
 - **Microphone (RECORD_AUDIO).** Used only when you tap the microphone control to dictate a word or phrase. Recognition is performed by the Android system speech recognition service through the platform speech recognizer. Hello receives only the recognized text; it never records, stores or transmits audio itself. The system speech recognition service on your device is provided by Android or by the recognizer app you have installed, and it may process the audio on the device or on its own provider's servers according to that provider's policy.
-- **Notifications (POST_NOTIFICATIONS, Android 13 and above).** Used only for the daily study reminder. The reminder is scheduled on your device and counts your due cards from the local database. No notification content leaves the device.
+- **Notifications (POST_NOTIFICATIONS, Android 13 and above).** Used for two daily notifications: the study reminder and the daily new words. Both are scheduled on your device and can be turned off in Settings. The study reminder counts your due cards from the local database and sends nothing. Preparing the daily new words can send the request described in section 3.2.
 - **Read and write external storage (Android 12 and below only).** Present for compatibility with older Android versions when reading a backup file you select and writing a backup file you export. On current Android versions the app uses the system file picker and does not need these permissions.
 
 The app also queries the device for a text-to-speech service and a speech recognition service so it can read cards aloud and accept dictation. Text you ask the app to pronounce is passed to the text-to-speech engine installed on your device.

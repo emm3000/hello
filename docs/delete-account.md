@@ -2,9 +2,9 @@
 
 **App:** Hello (`com.emm.hello`)
 **Developer:** Edgardo Muñoz
-**Last updated: 2026-09-08**
+**Last updated: 2026-12-25**
 
-Hello stores your decks, flashcards and study history on your device. An anonymous backend account is created only the first time you use an AI feature, and you may optionally link a Google account to it from Settings.
+Hello stores your decks, flashcards and study history on your device. An anonymous backend account is created only the first time the app uses an AI feature, including to prepare the daily new words notification, or when you link a Google account. Linking is optional and is done from Settings.
 
 ## How to request deletion
 
