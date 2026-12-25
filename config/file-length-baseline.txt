@@ -1,2 +1,1 @@
-347 data/src/main/kotlin/com/emm/data/flashcard/FlashcardRowMapping.kt
 318 data/src/main/kotlin/com/emm/data/flashcard/DefaultFlashcardRepository.kt
