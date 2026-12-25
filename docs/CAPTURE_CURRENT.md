@@ -312,12 +312,13 @@ the keyboard does not change it.
 Dictation uses `rememberSpeechToTextManager` with `Locale.US`. Tapping the mic
 stops if listening, starts if `RECORD_AUDIO` is granted, otherwise launches the
 permission request; a denial shows `mic_permission_denied` in the screen's own
-snackbar, directly above Save and so above the keyboard. STT errors and save
+snackbar, directly above Save and so above the keyboard; in a short window it
+sits at the bottom of the scrolling area instead. STT errors and save
 errors other than the inline ones are shown in the same snackbar.
 
 The undo offer for a deleted card comes from the app root (`ARCHITECTURE.md`
-§Undo after a delete). It sits above Save, and above the screen's own snackbar
-when both are visible.
+§Undo after a delete). It sits above Save while Save is on
+screen, and above the screen's own snackbar when both are visible.
 
 All copy is English and comes from `capture_*` strings in
 `app/src/main/res/values/strings.xml`.
