@@ -98,45 +98,6 @@ internal fun toDomainSummary(
     )
 }
 
-internal fun toDomainSummary(
-    entity: com.emm.data.FlashcardsWithReview,
-    review: FsrsCard,
-    json: Json,
-): Flashcard {
-    return Flashcard(
-        id = entity.id.toFlashcardId(),
-        word = entity.word,
-        meaning = entity.meaning,
-        translation = entity.translation.orEmpty(),
-        phonetic = entity.phonetic.orEmpty(),
-        examples = emptyList(),
-        review = review,
-        partOfSpeech = entity.partOfSpeech.orEmpty(),
-        noteType = entity.type.orEmpty(),
-        noteSummary = entity.note.orEmpty(),
-        register = entity.register.orEmpty(),
-        levelBand = entity.levelBand.orEmpty(),
-        learningDomain = entity.domain.orEmpty(),
-        lemma = entity.lemma.orEmpty(),
-        whyUseful = entity.whyUseful.orEmpty(),
-        usagePattern = entity.usagePattern.orEmpty(),
-        irregularForms = decodeStringList(entity.irregularFormsJson, json),
-        collocations = decodeStringList(entity.collocationsJson, json),
-        commonMistake = entity.commonMistake.orEmpty(),
-        confusableWith = decodeStringList(entity.confusableWithJson, json),
-        clozeSentence = entity.clozeSentence.orEmpty(),
-        sourceContext = entity.sourceContext.orEmpty(),
-        capturedInput = entity.capturedInput.orEmpty(),
-        warnings = decodeStringList(entity.warningsJson, json),
-        enrichmentStatus = toEnrichmentStatus(entity.enrichmentStatus),
-        enrichmentFailureCause = enrichmentFailureCauseOf(
-            toEnrichmentStatus(entity.enrichmentStatus),
-            entity.enrichmentFailureCode,
-        ),
-        promptVersion = entity.promptVersion.toInt(),
-    )
-}
-
 internal fun toDomainDetail(
     entity: FlashcardWithExamples,
     examples: List<Example>,
@@ -225,30 +186,6 @@ internal fun toStudyFlashcard(
     )
 }
 
-internal fun toStudyFlashcard(
-    entity: com.emm.data.FlashcardsWithReview,
-    review: FsrsCard,
-    json: Json,
-): StudyFlashcard {
-    return StudyFlashcard(
-        flashcardId = entity.id.toFlashcardId(),
-        word = entity.word,
-        phonetic = entity.phonetic.orEmpty(),
-        meaning = entity.meaning,
-        translation = entity.translation.orEmpty(),
-        review = review,
-        studyCards = decodeStudyCards(entity.studyCardsJson, json),
-        usagePattern = entity.usagePattern.orEmpty(),
-        whyUseful = entity.whyUseful.orEmpty(),
-        sourceContext = entity.sourceContext.orEmpty(),
-        irregularForms = decodeStringList(entity.irregularFormsJson, json),
-        partOfSpeech = entity.partOfSpeech.orEmpty(),
-        example = entity.exampleText.orEmpty(),
-        exampleTranslation = entity.exampleTranslation.orEmpty(),
-        enrichmentStatus = toEnrichmentStatus(entity.enrichmentStatus),
-    )
-}
-
 internal fun toExampleOrNull(item: FlashcardWithExamples): Example? {
     val hasMissingField = listOf(
         item.exampleId,
@@ -300,35 +237,6 @@ internal fun mapFsrsCard(deck: FlashcardsToReviewByDeck): FsrsCard {
 }
 
 internal fun mapFsrsCard(deck: FlashcardsToReviewAllDecks): FsrsCard {
-    val hasMissingField = listOf(
-        deck.flashcardId,
-        deck.lastReviewedAt,
-        deck.nextReviewAt,
-        deck.interval,
-        deck.repetitions,
-        deck.lapses,
-        deck.state,
-        deck.stability,
-        deck.difficulty,
-    ).any { it == null }
-
-    if (hasMissingField) return FsrsCard.new((deck.flashcardId ?: "empty-flashcard").toFlashcardId(), SystemClock)
-
-    return FsrsCard(
-        flashcardId = deck.flashcardId.orEmpty().toFlashcardId(),
-        state = enumValueOrDefault(deck.state.orEmpty(), FsrsState.NEW),
-        stability = deck.stability ?: 0.0,
-        difficulty = deck.difficulty ?: 0.0,
-        lastReviewedAt = deck.lastReviewedAt ?: 0L,
-        nextReviewAt = deck.nextReviewAt ?: 0L,
-        interval = deck.interval ?: 0L,
-        reps = deck.repetitions ?: 0L,
-        lapses = deck.lapses ?: 0L,
-        productionSince = deck.productionSince,
-    )
-}
-
-internal fun mapFsrsCard(deck: com.emm.data.FlashcardsWithReview): FsrsCard {
     val hasMissingField = listOf(
         deck.flashcardId,
         deck.lastReviewedAt,

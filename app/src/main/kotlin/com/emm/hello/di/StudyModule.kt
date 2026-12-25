@@ -5,7 +5,6 @@ import com.emm.data.flashcard.DefaultStudySessionRepository
 import com.emm.domain.flashcard.FlashcardReviewRepository
 import com.emm.domain.flashcard.FsrsParameters
 import com.emm.domain.study.GetStudySessionUseCase
-import com.emm.domain.study.ObserveFlashcardsWithReviewUseCase
 import com.emm.domain.study.ScheduleFlashcardReviewUseCase
 import com.emm.domain.study.StudySessionRepository
 import com.emm.hello.newfeatures.study.StudyViewModel
@@ -24,7 +23,6 @@ val studyModule: Module = module {
     factoryOf(::DefaultFlashcardReviewRepository) bind FlashcardReviewRepository::class
     factory { GetStudySessionUseCase(get(), get(), get(), get()) }
     factoryOf(::ScheduleFlashcardReviewUseCase)
-    factoryOf(::ObserveFlashcardsWithReviewUseCase)
     viewModel {
         StudyViewModel(
             deckId = it.get(),

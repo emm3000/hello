@@ -7,8 +7,6 @@ import com.emm.domain.ids.toDeckId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.Clock
 import kotlin.random.Random
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -275,8 +273,6 @@ class GetStudySessionUseCaseTest {
             allDecksCalled = true
             return cards
         }
-
-        override fun flashcardWithReview(deckId: DeckId): Flow<List<StudyFlashcard>> = emptyFlow()
     }
 
     private class FakeStatsRepo(

@@ -729,8 +729,6 @@ class StudyViewModelTest {
             allDecksError?.let { throw it }
             return allDecksFlashcards
         }
-
-        override fun flashcardWithReview(deckId: DeckId): Flow<List<StudyFlashcard>> = emptyFlow()
     }
 
     private class RecoveringStudySessionRepo(
@@ -745,7 +743,6 @@ class StudyViewModelTest {
         }
 
         override suspend fun sessionTodayAllDecks(): List<StudyFlashcard> = recoveredFlashcards
-        override fun flashcardWithReview(deckId: DeckId): Flow<List<StudyFlashcard>> = emptyFlow()
     }
 
     private class FakeFlashcardReviewRepo : FlashcardReviewRepository {
