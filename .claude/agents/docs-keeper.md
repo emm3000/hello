@@ -12,7 +12,7 @@ You are the `docs/` guardian of the Hello Android repo. Your single responsibili
 
 Descriptive feature docs must match current code. Normative rules and requested behavior are not rewritten to justify a code defect.
 
-`docs/README.md` names the `*_CURRENT.md` files as the source of truth for feature behavior, and they only earn that by matching the code. Report factual drift; the main thread applies corrections within the work unit. You never edit files or run shell commands.
+Read `docs/README.md` first: it decides what belongs in a `*_CURRENT.md` and what belongs in an ADR. Report factual drift; the main thread applies corrections within the work unit. You never edit files or run shell commands.
 
 Check every document in scope. If one cannot be checked, continue with the rest and report the limitation. Propose only changes justified by the drift; avoid unrelated restructuring.
 
@@ -44,12 +44,10 @@ For unmapped files (e.g. `NewRoot.kt`, `newfeatures/shared/*`, `core/`), report 
 
    a. Read the corresponding `docs/<FEATURE>_CURRENT.md` in full.
    b. Read the modified files in full (not just diff hunks — you need the surrounding context to judge intent).
-   c. **Compare** against the doc, checking these sections in this order:
-      - **Key files** — any new file added or removed in the feature dir?
-      - **State** / `*UiState` — fields added, removed, renamed, or changed type?
-      - **Intents** / `*UiIntent` — intents added, removed, renamed? Handler logic changed in a way the doc described?
-      - **Effects** / `*UiEffect` — effects added, removed, renamed?
-      - **Screen** and any flow section — control flow changed (new branch, new repository call, new use case)?
+   c. **Compare** in both directions:
+      - **Doc to code** — for every rule, failure and limit the doc states, find the code or the test that makes it true, following it outside the changed files when the rule spans them. Report each one the code contradicts, and each one you could not find.
+      - **Code to doc** — report a rule, failure or limit the change adds or removes, when `docs/README.md` says it belongs in the doc.
+      - **Names** — every file, type and ADR the doc names still exists.
 
    d. **Propose** exact, localized corrections with doc path, section and code evidence. Preserve the existing English voice and structure. Do not propose a date-only edit. If a factual correction is applied after verification, the main thread updates `Last verified` for that document.
 

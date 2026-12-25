@@ -11,7 +11,7 @@ How the engineering skills consume this repo's domain documentation. Hello is a 
 
 `GLOSSARY.md` does not exist yet. Proceed silently without it; `mattpocock-skills:domain-modeling` creates it the first time a term is resolved. Never create it upfront.
 
-An ADR is one page at most: the decision, the reason and the rejected options. It holds no task list and no description of how the code works.
+`docs/README.md` says what goes in an ADR and what goes in a `_CURRENT.md`.
 
 ## Use the project's vocabulary
 
