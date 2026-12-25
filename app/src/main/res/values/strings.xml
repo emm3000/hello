@@ -254,7 +254,7 @@
     <string name="library_chip_all">All</string>
     <string name="library_status_pending">Preparing…</string>
     <string name="library_status_failed">Failed</string>
-    <string name="library_empty_headline">You have no</string>
+    <string name="library_empty_headline">You have no cards yet.</string>
     <string name="library_empty_accent_word">cards yet.</string>
     <string name="library_empty_body">Add a word and it will appear here, ready to study.</string>
     <string name="library_empty_cta">Add a word</string>

@@ -153,6 +153,10 @@ not by cards.
 Loading shows a centered `HLoadingSpinner`; the empty library and the
 no-results case are `HEmptyState`s whose CTAs are an `HButton`
 ("Add a word" → `CaptureRequested`, "Clear filters" → `FiltersCleared`).
+The empty library reads "You have no cards yet." with "cards yet." underlined.
+`HEmptyState` underlines the accent word only where the headline contains it,
+so `library_empty_headline` holds the whole sentence in each language;
+`EmptyLibraryHeadlineTest` checks it.
 
 ## Persistence
 

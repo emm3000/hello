@@ -261,7 +261,7 @@
     <string name="library_chip_all">Todas</string>
     <string name="library_status_pending">Preparando…</string>
     <string name="library_status_failed">Falló</string>
-    <string name="library_empty_headline">Todavía no tienes</string>
+    <string name="library_empty_headline">Todavía no tienes tarjetas.</string>
     <string name="library_empty_accent_word">tarjetas.</string>
     <string name="library_empty_body">Agrega una palabra y aparecerá aquí, lista para estudiar.</string>
     <string name="library_empty_cta">Agregar palabra</string>

@@ -78,6 +78,13 @@ kotlin {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    // EmptyLibraryHeadlineTest reads these files. Undeclared, Gradle skips the test when only a string changes.
+    inputs.files(fileTree("src/main/res") { include("values*/strings.xml") })
+        .withPropertyName("stringResources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
 
     implementation(project(":data"))
