@@ -42,6 +42,7 @@ Every row is a bet until the dispatch log says otherwise. A row with two first-r
 - Inherited bet (pichanga, cabildo, myGame): row 2 starts at opus:medium, because a Sonnet row-2 run elsewhere shipped code the compiler accepted and the rules rejected.
 - Inherited bet: a sweep that needs judgment per line (which duplicate is real, which comment survives) is row 3.
 - Owner, 2026-12-24: row 3 and `reviewer` went from opus:high to opus:medium, following myGame, whose log shows no fewer judgment errors at high (13 % at both efforts; the work and the model versions differ, so it is a hint, not proof). Row 4 stays at opus:high: the user's data lives only on the phone, so a loss has no server copy to restore. Applies to tickets from 26 on.
+- Owner, 2026-12-24: row 3 stays at opus:medium although 5 of its 11 tickets there (36, 40, 47, 48, 49) came back once for `judgment`. The reviewer caught each one and the corrections were short, and opus:high was sent back too (24, 46), so nothing shows that high avoids this kind of error. The rule above counts again from ticket 50.
 
 ## Steps
 
