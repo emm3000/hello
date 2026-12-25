@@ -7,7 +7,7 @@
 | Scope | First-run onboarding (welcome screen + starter deck) |
 | Source of Truth | No |
 | Read this when | You need to understand what a fresh install sees before Today |
-| Last verified | 2026-10-05 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
@@ -56,13 +56,20 @@ if (hasSeenWelcome) TodayRoute else OnboardingRoute
 `DefaultSeedDataInitializer.ensureSeeded()` is flag-gated in every branch:
 
 1. `dataStore.hasSeededStarterDeck` already `true` → return, do nothing.
-2. Flag unset but decks already exist → existing user; do **not** seed, just set the flag.
-3. Flag unset and no decks → new install; create the deck plus the starter cards, then set the flag.
+2. Flag unset but decks already exist → do **not** seed. If there is only one deck, make it the default deck. Then set the flag.
+3. Flag unset and no decks → new install; save the starter deck, make it the default deck, then set the flag.
+
+The deck, its 8 cards and their examples are saved in one transaction, so a start that stops early leaves one of two states:
+
+- Stopped while saving (a failure, the 5-second startup limit, the app killed): nothing is stored, and the next start seeds from scratch.
+- Stopped after saving and before the flag: the deck is whole. The next start finds it as the only deck, makes it the default and sets the flag, with no second copy.
+
+A starter deck that an older version left short stays as it is: nothing stored tells it apart from a deck whose cards the user deleted.
 
 Details:
 
 - The deck name comes from the app layer (`R.string.onboarding_seed_deck_name`, "First words"), injected as a `deckName` string in `di/shared/StartupModule.kt`, so `:data` stays free of Android resource lookups.
-- Cards are inserted through `FlashcardRepository.create` — the same path the UI uses — so they land in FSRS `NEW` state via the existing `ReviewProjection` defaults. Each card then gets one `main` example through `FlashcardRepository.upsertExamples`.
+- The cards are written by `insertCardsWithExamples` (`FlashcardInsert.kt`), which the Store install also uses. It checks for cancellation before each card and stamps each card one millisecond after the previous one, because Library orders by creation time. Each card gets one `main` example and no `ReviewProjection`, so it starts in FSRS `NEW` state.
 - The starter cards are English front / Spanish back with an English gloss, IPA, part of speech and an example sentence with its Spanish translation. They are deliberately not localized: the product targets Spanish speakers learning English.
 
 ## Screen

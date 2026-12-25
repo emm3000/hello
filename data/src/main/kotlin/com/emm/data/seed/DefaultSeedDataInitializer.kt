@@ -1,26 +1,36 @@
 package com.emm.data.seed
 
+import com.emm.data.HelloDb
+import com.emm.data.deck.insertDeck
+import com.emm.data.flashcard.insertCardsWithExamples
+import com.emm.data.localfirst.LocalFirstWrite
 import com.emm.data.remote.DataStore
-import com.emm.domain.deck.CreateDeckInput
+import com.emm.domain.deck.Deck
 import com.emm.domain.deck.DeckRepository
 import com.emm.domain.deck.DefaultDeckSelectionRepository
 import com.emm.domain.flashcard.CreateFlashcardInput
+import com.emm.domain.flashcard.CreateFlashcardWithExamplesInput
 import com.emm.domain.flashcard.Example
-import com.emm.domain.flashcard.FlashcardRepository
+import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toDeckId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.seed.SeedDataInitializer
-import kotlinx.coroutines.flow.first
+import java.time.Instant
 import java.util.UUID
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
-// Guard order, flag-gated in every branch: flag set means done; flag unset but decks exist
-// means an existing user who must not be seeded, only flagged; flag unset and no decks is the
-// only path that seeds. The deck name arrives from the app layer so this module needs no
-// Android resource lookup.
+// Order matters: the flag goes last, so a start that stops earlier is finished by the next one. The
+// deck name arrives from the app layer so this module needs no Android resource lookup.
+@LocalFirstWrite
 class DefaultSeedDataInitializer(
+    private val db: HelloDb,
+    private val json: Json,
+    private val ioDispatcher: CoroutineDispatcher,
     private val deckRepository: DeckRepository,
-    private val flashcardRepository: FlashcardRepository,
     private val dataStore: DataStore,
     private val deckSelectionRepository: DefaultDeckSelectionRepository,
     private val deckName: String,
@@ -29,48 +39,43 @@ class DefaultSeedDataInitializer(
     override suspend fun ensureSeeded() {
         if (dataStore.hasSeededStarterDeck) return
 
-        val hasExistingDecks = deckRepository.fetchAll().first().isNotEmpty()
-        if (!hasExistingDecks) {
-            seedStarterDeck()
+        val existingDecks: List<Deck> = deckRepository.fetchAll().first()
+        if (existingDecks.isEmpty()) {
+            deckSelectionRepository.setDefaultDeckId(saveStarterDeck())
+        } else {
+            chooseOnlyDeckAsDefault(existingDecks)
         }
         dataStore.hasSeededStarterDeck = true
     }
 
-    private suspend fun seedStarterDeck() {
-        val deckId = UUID.randomUUID().toString().toDeckId()
-        deckRepository.create(
-            CreateDeckInput(
+    private suspend fun saveStarterDeck(): DeckId = withContext(ioDispatcher) {
+        val deckId: DeckId = UUID.randomUUID().toString().toDeckId()
+        val seededAt: Long = Instant.now().toEpochMilli()
+
+        db.transaction {
+            db.insertDeck(
+                deckId = deckId.value,
                 name = deckName,
                 description = "",
-                id = deckId,
-            ),
-        )
-        deckSelectionRepository.setDefaultDeckId(deckId)
-        STARTER_CARDS.forEach { card ->
-            val flashcardId: FlashcardId = UUID.randomUUID().toString().toFlashcardId()
-            flashcardRepository.create(
-                CreateFlashcardInput(
-                    id = flashcardId,
-                    deckId = deckId,
-                    word = card.word,
-                    meaning = card.meaning,
-                    translation = card.translation,
-                    phonetic = card.phonetic,
-                    partOfSpeech = card.partOfSpeech,
-                ),
+                tags = emptyList(),
+                now = seededAt,
             )
-            flashcardRepository.upsertExamples(
-                examples = listOf(
-                    Example(
-                        exampleId = flashcardId.value,
-                        text = card.example,
-                        translation = card.exampleTranslation,
-                        type = "main",
-                    ),
-                ),
-                flashcardId = flashcardId,
+            db.insertCardsWithExamples(
+                cards = STARTER_CARDS.map { card -> card.toCreateInput(deckId) },
+                json = json,
+                firstCreatedAt = seededAt,
+                coroutineContext = coroutineContext,
             )
         }
+        deckId
+    }
+
+    // The starter deck may have been saved by a start that stopped before choosing it, so a single deck
+    // becomes the default.
+    private fun chooseOnlyDeckAsDefault(existingDecks: List<Deck>) {
+        val onlyDeck: Deck = existingDecks.singleOrNull() ?: return
+
+        deckSelectionRepository.setDefaultDeckId(onlyDeck.id)
     }
 
     private companion object {
@@ -160,4 +165,28 @@ private data class StarterCard(
     val partOfSpeech: String,
     val example: String,
     val exampleTranslation: String,
-)
+) {
+
+    fun toCreateInput(deckId: DeckId): CreateFlashcardWithExamplesInput {
+        val flashcardId: FlashcardId = UUID.randomUUID().toString().toFlashcardId()
+        return CreateFlashcardWithExamplesInput(
+            flashcard = CreateFlashcardInput(
+                id = flashcardId,
+                deckId = deckId,
+                word = word,
+                meaning = meaning,
+                translation = translation,
+                phonetic = phonetic,
+                partOfSpeech = partOfSpeech,
+            ),
+            examples = listOf(
+                Example(
+                    exampleId = flashcardId.value,
+                    text = example,
+                    translation = exampleTranslation,
+                    type = "main",
+                ),
+            ),
+        )
+    }
+}

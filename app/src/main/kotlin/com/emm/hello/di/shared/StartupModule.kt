@@ -11,6 +11,7 @@ import com.emm.hello.core.activity.CurrentActivityHolder
 import com.emm.hello.enrichment.FlashcardEnrichmentScheduler
 import com.emm.hello.startup.AppStartupCoordinator
 import com.emm.hello.startup.AppStartupViewModel
+import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -24,8 +25,10 @@ val startupModule: Module = module {
     factoryOf(::DefaultLocalIdentityInitializer) bind LocalIdentityInitializer::class
     single<SeedDataInitializer> {
         DefaultSeedDataInitializer(
+            db = get(),
+            json = get(),
+            ioDispatcher = Dispatchers.IO,
             deckRepository = get(),
-            flashcardRepository = get(),
             dataStore = get(),
             deckSelectionRepository = get(),
             deckName = androidContext().getString(R.string.onboarding_seed_deck_name),
