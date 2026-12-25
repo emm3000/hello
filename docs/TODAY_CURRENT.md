@@ -1,127 +1,44 @@
 # Current Today
 
-| Field | Value |
-|---|---|
-| Status | Active |
-| Role | Factual feature reference |
-| Scope | `Today` flow (session-first home) |
-| Source of Truth | No |
-| Read this when | You need to understand what the home screen shows and what it does not |
-| Last verified | 2026-09-10 |
+Last verified: 2026-12-24
 
-## Summary
+## What it is for
 
-`Today` is the app's start destination. It answers one question — is there a
-session to run right now — and enters it in one tap. It holds no list, no
-search and no filter: browsing cards is `Library` (`LIBRARY_CURRENT.md`)
-and managing decks is Settings → Decks (`DECK_CURRENT.md`).
+The home screen. It says if there are cards to study now, and one tap starts the session. It has no list and no search: the cards are in Library, and the decks are managed from Settings.
 
-## Key files
+## Start here
 
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayScreen.kt` — the frame and the top bar
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayCardStack.kt` — the three stacked panels and their copy
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayActions.kt` — the buttons at the bottom
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayScreenPreview.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayViewModel.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayUiState.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayUiIntent.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/today/TodayUiEffect.kt`
+- `GetDashboardStatsUseCase.kt`: where every number comes from.
+- `TodayUiState.kt`: what the screen works out from those numbers.
+- `TodayActions.kt`: which buttons appear in each case.
 
-The progress ring is `core/ui/HRing`, shared, not a feature-local file.
+## Rules
 
-## State
+### The count
 
-`TodayUiState` holds two fields:
+- The count is the reviews due now plus the new cards still allowed today (ADR 0013). Study applies the same `NewCardBudget`, so the session has as many cards as Today says, unless a card changes or comes due in between, or midnight passes and the daily limit starts again.
+- The count covers every deck, so Start always opens the session of all decks.
+- A day is a calendar day in the phone's time zone, for the limit, the ring and the streak.
 
-- `isLoading` — true until the first `GetDashboardStatsUseCase` result arrives
-- `stats: DashboardStats?` — cards studied today, cards due today, current
-  streak, cards due this week, `nextDue: NextDueBatch?`, and
-  `heldBackNewCards`. `cardsDueToday` is due reviews plus the new cards still
-  allowed today (`NewCardBudget`, 10 per local calendar day), so it matches
-  the session `GetStudySessionUseCase` will actually build.
-  `heldBackNewCards` is the other side of that budget: never-reviewed cards
-  that exist and are ready but were not admitted today. Both come from one
-  budget computed once in `GetDashboardStatsUseCase`, so they can never
-  disagree
+### With nothing due
 
-Eight values are computed from `stats`, not stored:
+- If the limit held new cards back, "Study N more" appears. N is the number of cards held back, 10 at most. The request for more travels in `StudyRoute`, so the session opens with those cards already in it.
+- The text above the buttons shows that same number, 10 at most, even when more new cards wait. If none wait, it says when the next review is, and how many cards are due that day.
+- Only one button is the main one: "Study N more" when it appears, and "Get new words" when it does not.
 
-- `cardsDueToday`
-- `cardsStudiedToday`
-- `hasSessionReady` — `cardsDueToday > 0`
-- `nextDue` — non-null only when nothing is due today
-- `moreNewCards` — `min(heldBackNewCards, EXTRA_NEW_CARDS_PER_REQUEST)`; the
-  number the "Study N more" CTA promises and the number the session it opens
-  will deliver. `0` while loading and whenever nothing is held back
-- `estimatedSessionMinutes` — `cardsDueToday × 15 s`, rounded up, floor 1 min;
-  `0` when nothing is due
-- `ringProgress` — `cardsStudiedToday / (cardsStudiedToday + cardsDueToday)`,
-  clamped to `0f..1f`; `0f` when both are zero
-- `dayNumber` — `currentStreak` (floor 1) once something was studied today,
-  otherwise `currentStreak + 1`
+### Ring and day
 
-## Intents
+- The ring is the cards studied today, out of those plus the cards still due.
+- "Day N" is the streak: the days in a row with at least one review. Before the first review of the day, it already counts today.
+- The streak is not lost until a whole day passes without a review.
+- The count of due cards is text, never the button. `DESIGN_BRIEF.md` §Today says why.
 
-- `ScreenVisible` — loads stats and clears `isLoading`.
-- `StudyClicked` — emits `NavigateToStudy(StudyRoute.ALL_DUE_DECKS)`. The CTA
-  keys off `stats.cardsDueToday` across every deck, so the session must study
-  all of them; `StudyViewModel` resolves the sentinel to the all-decks session.
-- `StudyMoreClicked` — emits
-  `NavigateToStudy(StudyRoute.ALL_DUE_DECKS, EXTRA_NEW_CARDS_PER_REQUEST)`.
-  It is the only way into a session when the daily cap is spent and nothing is
-  due, so the CTA that fires it is what keeps Today from being a dead end.
+## Failures
 
-Capture, Library, Settings and Suggest are not intents: `TodayDestination`
-navigates to `CaptureRoute`, `LibraryRoute`, `SettingsRoute` and
-`SuggestRoute` directly from the screen callbacks, without touching the
-ViewModel.
+- If the numbers cannot be read, nothing handles the error and the app closes.
 
-## Effects
+## Limits
 
-`TodayUiEffect`:
-
-- `NavigateToStudy(deckId, extraNewCards = 0)` — collected in
-  `TodayDestination`, navigates to `StudyRoute(deckId, extraNewCards)`. The
-  extra travels in the route key, so `StudyViewModel` applies it to its very
-  first load instead of making the user press a second button on arrival.
-
-## Layout
-
-A top bar, a centered card stack that fills the remaining height, then the
-action column pinned to the bottom. Nothing renders in the stack or the
-actions while `isLoading`.
-
-- **Top bar** — the `today_label` ("Today") uppercased in `metadata` and
-  `inkMuted`, a settings `HIconButton`, and — once loaded — an `HRing` fed by
-  `ringProgress` (content description "Today's progress, N percent") followed
-  by `today_day_number` ("Day N") in `titleSmall`.
-- **Card stack** — three rotated `cardHues` panels, max width 300 dp, aspect
-  ratio 300:220. The front panel carries the copy bottom-left:
-  - Session ready — the `today_word_count` plural ("8 words") in
-    `displaySmall`, then `today_estimate` ("about 2 min") in muted.
-  - Nothing due — "Nothing due" in `displaySmall`, then `nothingDueCopy`.
-    With `moreNewCards > 0` that is the `today_new_waiting` plural
-    ("10 new words are waiting"); otherwise it falls through to `nextDueCopy`:
-    "N words later today" / "N words tomorrow" / "N words in D days", or
-    "Nothing scheduled yet" when `nextDue` is null. A truly empty library
-    lands here too: no separate empty state exists.
-- **Actions, session ready** — a full-width `Primary` "Start" (`onStudy`),
-  then one row with two `Secondary` half-width buttons: "Add a word" (`Add`
-  icon, `onCapture`) and "Library" (`List` icon, `onLibrary`).
-- **Actions, nothing due** — three full-width stacked buttons: `Primary`
-  "Get new words" (`AutoAwesome` icon, navigates to `SuggestRoute`), then
-  `Secondary` "Add a word" (`onCapture`), then `Text` "Library" (`onLibrary`).
-- **Actions, nothing due but new cards held back** (`moreNewCards > 0`) — a
-  `Primary` `study_more_cta` ("Study N more", `onStudyMore`) is inserted
-  first and "Get new words" drops to `Secondary`, keeping its icon. "Add a
-  word" and "Library" are unchanged. The accent stays on exactly one button,
-  as `.claude/rules/ui-components.md` requires.
-
-There is no metrics section and no FAB on this screen. `docs/DESIGN_BRIEF.md`
-rejects a large metric as the hero, so the count lives on the stack as
-supporting context and never as the tappable element.
-
-## Persistence
-
-Read-only. All numbers come from `GetDashboardStatsUseCase` over `HelloDb`.
+- The numbers are read when the screen opens, and again when the user comes back from another screen. If the app stays open on Today, they do not change, even after midnight.
+- "Study N more" does not appear while something is due. The end of the session offers it.
+- A library with no cards has no screen of its own. It says "Nothing due" and "Nothing scheduled yet".
