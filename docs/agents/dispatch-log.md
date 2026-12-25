@@ -40,3 +40,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | fix/42-dialog-icon-almost-invisible | 42 | 3 | opus:medium | MERGE |  |
 | 2026-12-24 | fix/39-letter-lost-while-typing | 39 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/35-readable-deck-and-review-writes | 35 | 4 | opus:high | MERGE |  |
+| 2026-12-24 | chore/40-shared-screen-comparison | 40 | 3 | opus:medium | FIX FIRST | judgment |
+| 2026-12-24 | refactor/36-give-each-catch-all-a-reason | 36 | 3 | opus:medium | FIX FIRST | judgment |
+| 2026-12-24 | fix/38-enrichment-overwrites-a-hand-edit | 38 | 4 | opus:high | MERGE |  |
