@@ -22,9 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.hello.core.theme.HelloTheme
 import com.emm.hello.core.theme.ink
-import com.emm.hello.core.theme.inkFaint
 import com.emm.hello.core.theme.inkMuted
-import com.emm.hello.core.theme.metadata
 import com.emm.hello.core.theme.pageBackground
 import com.emm.hello.core.theme.spacing
 
@@ -34,7 +32,6 @@ fun HEmptyState(
     modifier: Modifier = Modifier,
     accentWord: String? = null,
     body: String? = null,
-    footnote: String? = null,
     primaryCta: @Composable (() -> Unit)? = null,
     ghostCta: @Composable (() -> Unit)? = null,
 ) {
@@ -45,36 +42,11 @@ fun HEmptyState(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        val headlineText: AnnotatedString = accentWord
-            ?.takeIf { it.isNotEmpty() && headline.contains(it) }
-            ?.let { word ->
-                val before: String = headline.substringBefore(word)
-                val after: String = headline.substringAfter(word)
-                buildAnnotatedString {
-                    append(before)
-                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                        append(word)
-                    }
-                    append(after)
-                }
-            }
-            ?: AnnotatedString(headline)
-
-        Text(
-            text = headlineText,
-            style = MaterialTheme.typography.headlineLarge,
-            color = ink,
-            textAlign = TextAlign.Start,
-        )
+        EmptyStateHeadline(headline = headline, accentWord = accentWord)
 
         if (body != null) {
             Spacer(Modifier.height(MaterialTheme.spacing.md))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = inkMuted,
-                textAlign = TextAlign.Start,
-            )
+            EmptyStateBody(body = body)
         }
 
         if (primaryCta != null) {
@@ -86,17 +58,39 @@ fun HEmptyState(
             Spacer(Modifier.height(MaterialTheme.spacing.sm))
             ghostCta()
         }
-
-        if (footnote != null) {
-            Spacer(Modifier.weight(1f, fill = true))
-            Text(
-                text = footnote.uppercase(),
-                style = MaterialTheme.typography.metadata,
-                color = inkFaint,
-                textAlign = TextAlign.Start,
-            )
-        }
     }
+}
+
+@Composable
+private fun EmptyStateHeadline(headline: String, accentWord: String?) {
+    Text(
+        text = headlineWithUnderlinedAccent(headline = headline, accentWord = accentWord),
+        style = MaterialTheme.typography.headlineLarge,
+        color = ink,
+        textAlign = TextAlign.Start,
+    )
+}
+
+private fun headlineWithUnderlinedAccent(headline: String, accentWord: String?): AnnotatedString {
+    if (accentWord.isNullOrEmpty() || !headline.contains(accentWord)) return AnnotatedString(headline)
+
+    return buildAnnotatedString {
+        append(headline.substringBefore(accentWord))
+        withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
+            append(accentWord)
+        }
+        append(headline.substringAfter(accentWord))
+    }
+}
+
+@Composable
+private fun EmptyStateBody(body: String) {
+    Text(
+        text = body,
+        style = MaterialTheme.typography.bodyMedium,
+        color = inkMuted,
+        textAlign = TextAlign.Start,
+    )
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF0F0E0C)
@@ -145,20 +139,6 @@ private fun HEmptyStateAccentWordPreview() {
                         full = true,
                     )
                 },
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF0F0E0C)
-@Composable
-private fun HEmptyStateWithFootnotePreview() {
-    HelloTheme {
-        Surface(color = pageBackground) {
-            HEmptyState(
-                headline = "Hoy no toca repasar.",
-                body = "Vuelve mañana para continuar con tu racha.",
-                footnote = "próxima sesión en 18 h",
             )
         }
     }
