@@ -95,7 +95,10 @@ class DefaultFlashcardRepository(
         examples: List<Example>,
         flashcardId: FlashcardId,
     ) = withContext(ioDispatcher) {
-        db.transaction { populate(examples, flashcardId.value) }
+        db.transaction {
+            dao.requireFlashcardNotDeleted(flashcardId.value)
+            populate(examples, flashcardId.value)
+        }
     }
 
     override suspend fun update(input: UpdateFlashcardInput) = withContext(ioDispatcher) {
@@ -105,9 +108,7 @@ class DefaultFlashcardRepository(
         val cardId: String = input.flashcardId.value
 
         db.transactionWithResult {
-            val existing = dao.findById(cardId).executeAsOneOrNull()
-                ?: throw NoSuchElementException("Flashcard not found: $cardId")
-            check(existing.deletedAt == null) { "Flashcard already deleted: $cardId" }
+            dao.requireFlashcardNotDeleted(cardId)
 
             dao.update(
                 word = input.word,
@@ -169,9 +170,7 @@ class DefaultFlashcardRepository(
         val now: Long = Instant.now().toEpochMilli()
 
         db.transactionWithResult {
-            val existing = dao.findById(flashcardId.value).executeAsOneOrNull()
-                ?: throw NoSuchElementException("Flashcard not found: ${flashcardId.value}")
-            check(existing.deletedAt == null) { "Flashcard already deleted: ${flashcardId.value}" }
+            dao.requireFlashcardNotDeleted(flashcardId.value)
 
             dao.softDelete(now = now, id = flashcardId.value)
             dao.softDeleteExamplesByFlashcard(now = now, flashcardId = flashcardId.value)

@@ -210,6 +210,19 @@ Detail — see `CARD_DETAIL_CURRENT.md`. A `FAILED` card can also be completed b
 without retrying generation, by filling in its meaning from Edit Flashcard —
 see `EDIT_FLASHCARD_CURRENT.md`.
 
+A card can be deleted, and the delete undone, while its enrichment runs.
+`update` and `upsertExamples` refuse a deleted card with an
+`IllegalStateException`, so it gains no example, and the prompt version and
+status writes leave a deleted card as it is. An undone card therefore comes
+back `PENDING` with at most one set of examples, and is enriched again:
+
+- A refused write makes the worker return `Result.retry()`, so the same work
+  runs again after its backoff, at least 5 minutes.
+- When the work had already ended (the enrichment failed for good on the
+  deleted card, or the delete landed between the examples and the `ENRICHED`
+  status), `AppStartupCoordinator` requeues the card on the next launch. Until
+  then it reads "Preparing…".
+
 ## Screen
 
 Full-screen `cardMint` surface, no scaffold. The header and Save
