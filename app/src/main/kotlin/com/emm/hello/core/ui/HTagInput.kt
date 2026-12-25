@@ -17,10 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.hello.R
 import com.emm.hello.core.theme.HelloTheme
@@ -33,75 +35,83 @@ fun HTagInput(
     tags: List<String>,
     onTagsChange: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     label: String? = null,
     supportingText: String? = null,
 ) {
-    var inputValue by rememberSaveable { mutableStateOf("") }
-    val focusManager = LocalFocusManager.current
-
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
     ) {
         if (label != null) {
-            Text(
-                text = label.uppercase(),
-                style = MaterialTheme.typography.metadata,
-                color = inkMuted,
-            )
+            TagInputCaption(text = label.uppercase())
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
             if (tags.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
-                ) {
-                    tags.forEach { tag ->
-                        HTagChip(
-                            tag = tag,
-                            removable = enabled,
-                            onRemove = { onTagsChange(tags - tag) },
-                        )
-                    }
-                }
+                RemovableTagChips(tags = tags, onTagsChange = onTagsChange)
             }
-
-            HInput(
-                value = inputValue,
-                onValueChange = { raw ->
-                    if (raw.endsWith(",")) {
-                        normalizeAndAddTag(raw.dropLast(1), tags, onTagsChange) { inputValue = "" }
-                    } else {
-                        inputValue = raw
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = stringResource(R.string.tags_placeholder),
-                enabled = enabled,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        focusManager.clearFocus()
-                        normalizeAndAddTag(inputValue, tags, onTagsChange) { inputValue = "" }
-                    },
-                ),
-            )
+            NewTagField(tags = tags, onTagsChange = onTagsChange)
         }
 
         if (supportingText != null) {
-            Text(
-                text = supportingText,
-                style = MaterialTheme.typography.metadata,
-                color = inkMuted,
+            TagInputCaption(text = supportingText)
+        }
+    }
+}
+
+@Composable
+private fun TagInputCaption(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.metadata,
+        color = inkMuted,
+    )
+}
+
+@Composable
+private fun RemovableTagChips(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+    ) {
+        tags.forEach { tag ->
+            HTagChip(
+                tag = tag,
+                removable = true,
+                onRemove = { onTagsChange(tags - tag) },
             )
         }
     }
+}
+
+@Composable
+private fun NewTagField(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
+    var inputValue: String by rememberSaveable { mutableStateOf("") }
+    val focusManager: FocusManager = LocalFocusManager.current
+
+    HInput(
+        value = inputValue,
+        onValueChange = { raw ->
+            if (raw.endsWith(",")) {
+                normalizeAndAddTag(raw.dropLast(1), tags, onTagsChange) { inputValue = "" }
+            } else {
+                inputValue = raw
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = stringResource(R.string.tags_placeholder),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = {
+                focusManager.clearFocus()
+                normalizeAndAddTag(inputValue, tags, onTagsChange) { inputValue = "" }
+            },
+        ),
+    )
 }
 
 private fun normalizeAndAddTag(
@@ -123,6 +133,7 @@ private fun normalizeAndAddTag(
     onClear()
 }
 
+@Preview
 @Composable
 private fun HTagInputPreview() {
     HelloTheme {
@@ -145,7 +156,6 @@ private fun HTagInputPreview() {
                 HTagInput(
                     tags = tags2,
                     onTagsChange = { tags2 = it },
-                    enabled = false,
                 )
             }
         }
