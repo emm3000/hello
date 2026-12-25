@@ -39,7 +39,9 @@ that deck's chip — see `LIBRARY_CURRENT.md`.
 ### New / Edit Deck
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckRoute.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckScreen.kt` (the frame: top bar, headline, delete dialog)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/deck/DeckForm.kt` (name, description, tags and Delete)
+- `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/deck/NewDeckUiIntent.kt`
@@ -149,8 +151,10 @@ A close/action top bar (`HIconButton` close, `metadata` label, the
 Create/Save action as plain text enabled by `isValid && !isLoading`), a
 `displayMedium` headline, then the form:
 `HInput` for name and description and `HTagInput` for tags (Enter or comma
-commits a tag, with label and supporting text). The form is built entirely
-from `core/ui` components; there are no private field composables.
+commits a tag, with label and supporting text). The form is `DeckForm`, built
+entirely from `core/ui` components; its private `NameField` takes the focus
+when the screen opens in create mode, and `DescriptionField` closes the
+keyboard on Done.
 
 ## Persistence
 
