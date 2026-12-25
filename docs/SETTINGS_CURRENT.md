@@ -11,6 +11,7 @@ The user chooses how many new cards come each day, sets the two notifications, l
 - `SettingsViewModel.kt`: what each row does.
 - `SettingsRoute.kt`: the file pickers and the permission prompt, which belong to Android.
 - `ImportBackupDataSource.kt`: how a backup replaces the data.
+- `Export.sq`: which rows a backup holds.
 
 ## Rules
 
@@ -43,6 +44,9 @@ The user chooses how many new cards come each day, sets the two notifications, l
 ### Backup
 
 - Restoring replaces the decks, cards, examples, tags and reviews. The user must confirm first.
+- A backup holds the decks, cards and tags that are not deleted. A deleted card stays out with its examples and reviews. A deleted example of a live card goes in, and stays deleted. If a live card is in a deleted deck, the deck goes with it and stays deleted.
+- Up to v1.11.2, a backup kept the examples and reviews of deleted cards, and could miss the deleted deck of a live card. The database refuses both, so `OldBackupRepair.kt` leaves out those examples and reviews, and adds that deck with no name and as deleted. A file with any other broken link is refused.
+- The export reads everything in one transaction, so a review saved at the same time cannot leave a half of itself in the file.
 - Nothing is erased until the file has been read and its version accepted. Erasing and writing are one transaction, so a restore that fails leaves the data as it was.
 - Versions 1 and 2 are accepted. Version 1 has no FSRS values, so they are worked out with the formula of the migration `1.sqm`. The two must stay equal.
 
@@ -61,9 +65,8 @@ The text of the original error is never shown.
 
 ## Limits
 
-- **A backup made after deleting a card can be impossible to restore.** The file leaves out deleted cards, including those of a deleted deck, but keeps their examples and reviews, and the database refuses them. The restore fails, and the phone keeps the data it had. On a new phone, that backup is of no use. A deleted card with no examples and no reviews does no harm.
-- A backup does not hold the settings, the chosen deck, the AI balance or the suggested words. A `FAILED` card loses its cause.
-- The export row says that it creates a ".hello" file. It creates a `.json` file.
+- A backup does not hold the settings, the chosen deck, the AI balance or the suggested words.
+- The reviews of deleted cards are not in a backup. After a restore, the streak, the cards studied today and the new cards already started today no longer count them. So the streak can be shorter, and the app may offer more new cards that day.
 - An account cannot be unlinked or changed from the app.
 - Until the account has been read, the row says "Not linked".
 - If the reset time passes while the screen is open, the old balance stays until a new one arrives or the user leaves Settings and opens it again.

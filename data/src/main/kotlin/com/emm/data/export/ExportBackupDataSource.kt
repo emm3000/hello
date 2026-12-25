@@ -6,6 +6,7 @@ import com.emm.data.HelloDb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.io.StringWriter
 import java.io.Writer
 
 class ExportBackupDataSource(
@@ -27,11 +28,20 @@ class ExportBackupDataSource(
 
     override suspend fun export(outputUri: Uri): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
+            val backup: String = readBackup()
             val outputStream = contentResolver.openOutputStream(outputUri)
                 ?: throw ExportException("Cannot open output URI for writing")
 
-            outputStream.bufferedWriter().use { writer -> exportAll(writer) }
+            outputStream.bufferedWriter().use { writer -> writer.write(backup) }
         }
+    }
+
+    // One transaction: a review saved between two of these queries would leave its schedule in the
+    // file without its event, and the foreign keys would refuse the whole backup.
+    private fun readBackup(): String = db.transactionWithResult {
+        val backup = StringWriter()
+        exportAll(backup)
+        backup.toString()
     }
 
     @Suppress("LongMethod")

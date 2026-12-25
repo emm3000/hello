@@ -1,29 +1,33 @@
--- Export queries: paginated streaming for all 7 exportable entities.
--- Active records only where soft-delete column exists (Deck, Flashcard, Tag).
--- All records for entities without soft-delete (FlashcardExample, DeckTag, ReviewEvent, ReviewProjection).
--- Batch size: 1000 rows per query run.
+-- One page per query of the 7 tables in a backup, 1000 rows a page.
+-- A backup holds the live rows and what hangs from them. An example or a review of a deleted card is
+-- left out with its card: the foreign keys would refuse it, and the restore with it.
 
--- Deck: active only
+-- A deleted deck goes along while a live card is still in it. Undoing a card after deleting its deck
+-- left such cards up to v1.11.2.
 allDecksPaged:
 SELECT * FROM Deck
 WHERE deletedAt IS NULL
+   OR id IN (SELECT deckId FROM Flashcard WHERE deletedAt IS NULL)
+ORDER BY id
 LIMIT :limit OFFSET :offset;
 
--- Flashcard: active only
 allFlashcardsPaged:
 SELECT * FROM Flashcard
 WHERE deletedAt IS NULL
+ORDER BY id
 LIMIT :limit OFFSET :offset;
 
--- FlashcardExample: all (no soft-delete column)
 allExamplesPaged:
-SELECT * FROM FlashcardExample
+SELECT e.* FROM FlashcardExample e
+JOIN Flashcard f ON f.id = e.flashcardId
+WHERE f.deletedAt IS NULL
+ORDER BY e.id
 LIMIT :limit OFFSET :offset;
 
--- Tag: active only
 allTagsPaged:
 SELECT * FROM Tag
 WHERE deletedAt IS NULL
+ORDER BY id
 LIMIT :limit OFFSET :offset;
 
 -- DeckTag: exclude rows whose Tag or Deck is soft-deleted
@@ -33,16 +37,21 @@ SELECT dt.* FROM DeckTag dt
 JOIN Tag t ON t.id = dt.tagId
 JOIN Deck d ON d.id = dt.deckId
 WHERE t.deletedAt IS NULL AND d.deletedAt IS NULL
+ORDER BY dt.tagId, dt.deckId
 LIMIT :limit OFFSET :offset;
 
--- ReviewEvent: all
 allReviewEventsPaged:
-SELECT * FROM ReviewEvent
+SELECT r.* FROM ReviewEvent r
+JOIN Flashcard f ON f.id = r.flashcardId
+WHERE f.deletedAt IS NULL
+ORDER BY r.eventId
 LIMIT :limit OFFSET :offset;
 
--- ReviewProjection: all
 allReviewProjectionsPaged:
-SELECT * FROM ReviewProjection
+SELECT rp.* FROM ReviewProjection rp
+JOIN Flashcard f ON f.id = rp.flashcardId
+WHERE f.deletedAt IS NULL
+ORDER BY rp.flashcardId
 LIMIT :limit OFFSET :offset;
 
 -- Takes a whole row, so a new column does not compile until the restore gives it a value.
