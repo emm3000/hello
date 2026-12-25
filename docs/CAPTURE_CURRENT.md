@@ -39,7 +39,8 @@ own, so decks installed from the Store never surface it. Editing the result is
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiIntent.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/capture/CaptureUiEffect.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/EnrichmentFailureMessage.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/capture/EnrichmentFailureMessage.kt` — the message of a failed capture, by cause
+- `app/src/main/kotlin/com/emm/hello/newfeatures/shared/InputProblemMessage.kt` — the message of a word the AI could not work with, shared with Card Detail
 - `domain/src/main/kotlin/com/emm/domain/generation/EnrichmentFailure.kt`
 - `domain/src/main/kotlin/com/emm/domain/generation/EnrichmentFailureCause.kt`
 - `domain/src/main/kotlin/com/emm/domain/generation/GenerationRefusalCode.kt`

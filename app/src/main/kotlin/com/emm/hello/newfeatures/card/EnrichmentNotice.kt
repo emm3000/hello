@@ -16,7 +16,7 @@ import com.emm.hello.core.theme.schibsted
 import com.emm.hello.core.theme.spacing
 import com.emm.hello.core.ui.HButton
 import com.emm.hello.core.ui.HButtonVariant
-import com.emm.hello.newfeatures.capture.messageRes
+import com.emm.hello.newfeatures.shared.messageRes
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
