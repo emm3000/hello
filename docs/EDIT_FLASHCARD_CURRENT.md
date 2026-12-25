@@ -90,7 +90,7 @@ Supported intents:
 - on success: emits `UndoEvent.CardDeleted(flashcardId, deletedAt)` to `UndoEventHolder` with the `deletedAt` the repository returned, then emits `FlashcardDeleted`
 - on error: `ShowMessage(R.string.error_delete_card)`; no undo event, no navigation, and the typed fields stay
 
-This matches a delete from `FlashcardDetailViewModel`. The app root shows the "Card deleted" / "Undo" offer on the screen the user lands on, Library or Capture (`ARCHITECTURE.md` §Undo after a delete). Undo restores the card as last saved; edits typed but not saved before the delete are lost.
+This matches a delete from `FlashcardDetailViewModel`. The app root shows the "Card deleted" / "Undo" offer on the screen the user lands on, Library or Capture (`ARCHITECTURE.md` §Undo after a delete). Undo restores the card as last saved, or hides it with its deck when the deck was deleted since; edits typed but not saved before the delete are lost.
 
 Confirmation uses `HAlertDialog` with `isDangerous = true`, title `R.string.delete_flashcard_title` ("Delete card"), description `R.string.delete_flashcard_description`, confirm `R.string.delete`, cancel `R.string.cancel`.
 

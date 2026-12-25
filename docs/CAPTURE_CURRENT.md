@@ -82,7 +82,7 @@ to it.
   `LibraryRepository.observeLibrary()`, so a card flips from `PENDING` to
   `ENRICHED` / `FAILED` while the screen is open. `isDeleted` is true while the
   card is missing from that library, after a delete; Undo sets it back to
-  false. The list is not persisted
+  false, unless the card's deck was deleted since. The list is not persisted
   and starts empty on every visit.
 - `isOnline: Boolean` — mirrors `ConnectivityRepository.observeOnline()`,
   collected in `init`; defaults `true` and only changes the `PENDING` status
