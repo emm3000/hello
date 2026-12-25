@@ -203,7 +203,7 @@
     <string name="card_detail_captured_input">Escribiste: %1$s</string>
     <string name="card_detail_failure_technical">No pudimos conectar con la IA. Inténtalo de nuevo.</string>
     <string name="card_detail_failure_app_check_rejected">La IA no está disponible en este dispositivo. Puedes escribir la tarjeta por tu cuenta.</string>
-    <string name="card_detail_failure_credits_until">Alcanzaste el límite diario de IA. Disponible después de las %1$s.</string>
+    <string name="generation_credits_available_after">Alcanzaste el límite diario de IA. Disponible después de las %1$s.</string>
     <string name="card_detail_failure_credits_available">Alcanzaste el límite diario de IA. Ya está disponible.</string>
     <string name="card_detail_try_again">Inténtalo de nuevo</string>
     <string name="card_detail_write_it_myself">Escribirla yo</string>

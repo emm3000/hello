@@ -1,6 +1,7 @@
 package com.emm.domain.suggestion
 
 import com.emm.domain.connectivity.ConnectivityRepository
+import com.emm.domain.generation.GenerationCreditsExhaustedException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +62,8 @@ class SuggestedWordsRefresher(
     } catch (cancellation: CancellationException) {
         currentCoroutineContext().ensureActive()
         SuggestionRefreshStatus.Failed(cancellation)
+    } catch (exhausted: GenerationCreditsExhaustedException) {
+        SuggestionRefreshStatus.CreditsExhausted(exhausted.resetAt)
     } catch (error: Throwable) {
         SuggestionRefreshStatus.Failed(error)
     }

@@ -1,6 +1,7 @@
 package com.emm.domain.suggestion
 
 import com.emm.domain.connectivity.ConnectivityRepository
+import com.emm.domain.generation.GenerationCreditsExhaustedException
 import com.emm.domain.time.Clock
 import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
@@ -111,6 +112,21 @@ class SuggestedWordsRefresherTest {
         assertEquals(1, suggestionRepository.calls)
         assertEquals(SuggestionRefreshStatus.Failed(failure), refresher.status.value)
         assertNull(cache.current)
+    }
+
+    @Test
+    fun `a request refused for lack of credits reports when they come back`() = runTest {
+        val resetAt: Instant = Instant.parse("2026-11-03T00:00:00Z")
+        val suggestionRepository = FakeWordSuggestionRepository(
+            failure = GenerationCreditsExhaustedException(resetAt = resetAt),
+        )
+        val refresher: SuggestedWordsRefresher =
+            buildRefresher(backgroundScope, FakeWordSuggestionCache(), suggestionRepository)
+
+        refresher.ensure()
+        runCurrent()
+
+        assertEquals(SuggestionRefreshStatus.CreditsExhausted(resetAt), refresher.status.value)
     }
 
     @Test

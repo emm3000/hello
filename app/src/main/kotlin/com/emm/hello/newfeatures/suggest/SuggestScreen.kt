@@ -34,6 +34,7 @@ import com.emm.hello.core.ui.HChip
 import com.emm.hello.core.ui.HEmptyState
 import com.emm.hello.core.ui.HLoadingSpinner
 import com.emm.hello.core.ui.HTopBar
+import com.emm.hello.newfeatures.shared.creditsAvailableAfterMessage
 import com.emm.hello.newfeatures.shared.undoOfferStaysAbove
 
 @Composable
@@ -59,8 +60,11 @@ fun SuggestScreen(
             ) {
                 when {
                     state.isLoading -> SuggestLoadingState(modifier = Modifier.weight(1f))
-                    state.isOffline -> SuggestOfflineState(onIntent = onIntent, modifier = Modifier.weight(1f))
-                    state.loadFailed -> SuggestErrorState(onIntent = onIntent, modifier = Modifier.weight(1f))
+                    state.loadFailure != null -> SuggestFailureState(
+                        failure = state.loadFailure,
+                        onIntent = onIntent,
+                        modifier = Modifier.weight(1f),
+                    )
                     state.words.isEmpty() -> SuggestEmptyState(onIntent = onIntent, modifier = Modifier.weight(1f))
                     else -> SuggestLoadedContent(state = state, onIntent = onIntent, modifier = Modifier.weight(1f))
                 }
@@ -89,11 +93,42 @@ private fun SuggestLoadingState(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SuggestErrorState(onIntent: (SuggestUiIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun SuggestFailureState(
+    failure: SuggestLoadFailure,
+    onIntent: (SuggestUiIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (failure) {
+        SuggestLoadFailure.Offline -> SuggestOfflineState(onIntent = onIntent, modifier = modifier)
+        is SuggestLoadFailure.CreditsExhausted -> SuggestErrorState(
+            body = failure.message(),
+            onIntent = onIntent,
+            modifier = modifier,
+        )
+        SuggestLoadFailure.Technical -> SuggestErrorState(
+            body = stringResource(R.string.suggest_error_body),
+            onIntent = onIntent,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SuggestLoadFailure.CreditsExhausted.message(): String {
+    if (resetAt == null) return stringResource(R.string.suggest_daily_cap_none)
+    return creditsAvailableAfterMessage(resetAt)
+}
+
+@Composable
+private fun SuggestErrorState(
+    body: String,
+    onIntent: (SuggestUiIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     HEmptyState(
         modifier = modifier.fillMaxSize(),
         headline = stringResource(R.string.suggest_error_title),
-        body = stringResource(R.string.suggest_error_body),
+        body = body,
         primaryCta = {
             HButton(
                 text = stringResource(R.string.suggest_retry),

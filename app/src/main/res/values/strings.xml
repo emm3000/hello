@@ -197,7 +197,7 @@
     <string name="card_detail_captured_input">You typed: %1$s</string>
     <string name="card_detail_failure_technical">Couldn\'t reach the AI. Try again.</string>
     <string name="card_detail_failure_app_check_rejected">AI isn\'t available on this device. You can write the card yourself.</string>
-    <string name="card_detail_failure_credits_until">Daily AI limit reached. Available after %1$s.</string>
+    <string name="generation_credits_available_after">Daily AI limit reached. Available after %1$s.</string>
     <string name="card_detail_failure_credits_available">Daily AI limit reached. Available now.</string>
     <string name="card_detail_try_again">Try again</string>
     <string name="card_detail_write_it_myself">Write it myself</string>

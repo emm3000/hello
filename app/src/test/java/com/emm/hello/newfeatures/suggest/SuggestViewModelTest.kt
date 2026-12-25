@@ -8,6 +8,7 @@ import com.emm.domain.deck.DeckRepository
 import com.emm.domain.deck.DefaultDeckSelectionRepository
 import com.emm.domain.deck.ObserveCaptureDecksUseCase
 import com.emm.domain.generation.GenerationCredits
+import com.emm.domain.generation.GenerationCreditsExhaustedException
 import com.emm.domain.generation.GenerationCreditsRepository
 import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
@@ -65,7 +66,7 @@ class SuggestViewModelTest {
 
         assertThat(suggestionRepository.calls).isEqualTo(0)
         assertThat(viewModel.state.value.isLoading).isFalse()
-        assertThat(viewModel.state.value.loadFailed).isFalse()
+        assertThat(viewModel.state.value.loadFailure).isNull()
         assertThat(viewModel.state.value.situation).isEqualTo(SITUATION)
         assertThat(viewModel.state.value.words).isEqualTo(listOf(WORD_A, WORD_B))
     }
@@ -94,8 +95,7 @@ class SuggestViewModelTest {
         )
 
         assertThat(viewModel.state.value.isLoading).isTrue()
-        assertThat(viewModel.state.value.loadFailed).isFalse()
-        assertThat(viewModel.state.value.isOffline).isFalse()
+        assertThat(viewModel.state.value.loadFailure).isNull()
     }
 
     @Test
@@ -109,8 +109,7 @@ class SuggestViewModelTest {
 
         assertThat(viewModel.state.value.isLoading).isFalse()
         assertThat(viewModel.state.value.words).isEmpty()
-        assertThat(viewModel.state.value.loadFailed).isFalse()
-        assertThat(viewModel.state.value.isOffline).isFalse()
+        assertThat(viewModel.state.value.loadFailure).isNull()
     }
 
     @Test
@@ -125,13 +124,12 @@ class SuggestViewModelTest {
         runCurrent()
 
         assertThat(suggestionRepository.calls).isEqualTo(0)
-        assertThat(viewModel.state.value.isOffline).isTrue()
+        assertThat(viewModel.state.value.loadFailure).isEqualTo(SuggestLoadFailure.Offline)
         assertThat(viewModel.state.value.isLoading).isFalse()
-        assertThat(viewModel.state.value.loadFailed).isFalse()
     }
 
     @Test
-    fun `a backend failure with an empty cache sets loadFailed`() = runTest {
+    fun `a backend failure with an empty cache is a technical failure`() = runTest {
         val viewModel: SuggestViewModel = buildViewModel(
             scope = this,
             cache = FakeWordSuggestionCache(),
@@ -139,13 +137,26 @@ class SuggestViewModelTest {
         )
         runCurrent()
 
-        assertThat(viewModel.state.value.loadFailed).isTrue()
+        assertThat(viewModel.state.value.loadFailure).isEqualTo(SuggestLoadFailure.Technical)
         assertThat(viewModel.state.value.isLoading).isFalse()
-        assertThat(viewModel.state.value.isOffline).isFalse()
     }
 
     @Test
-    fun `a backend failure with a cached pool leaves loadFailed false`() = runTest {
+    fun `a request refused for lack of credits says when the credits come back`() = runTest {
+        val viewModel: SuggestViewModel = buildViewModel(
+            scope = this,
+            cache = FakeWordSuggestionCache(),
+            suggestionRepository = FakeWordSuggestionRepository(
+                failure = GenerationCreditsExhaustedException(resetAt = CREDITS_RESET_AT),
+            ),
+        )
+        runCurrent()
+
+        assertThat(viewModel.state.value.loadFailure).isEqualTo(SuggestLoadFailure.CreditsExhausted(CREDITS_RESET_AT))
+    }
+
+    @Test
+    fun `a backend failure with a cached pool reports no failure`() = runTest {
         val viewModel: SuggestViewModel = buildViewModel(
             scope = this,
             suggestionRepository = FakeWordSuggestionRepository(failure = RuntimeException("boom")),
@@ -155,7 +166,7 @@ class SuggestViewModelTest {
         viewModel.onIntent(SuggestUiIntent.Retry)
         runCurrent()
 
-        assertThat(viewModel.state.value.loadFailed).isFalse()
+        assertThat(viewModel.state.value.loadFailure).isNull()
         assertThat(viewModel.state.value.words).isEqualTo(listOf(WORD_A, WORD_B))
     }
 
@@ -206,7 +217,7 @@ class SuggestViewModelTest {
         runCurrent()
 
         assertThat(suggestionRepository.calls).isEqualTo(1)
-        assertThat(viewModel.state.value.isOffline).isFalse()
+        assertThat(viewModel.state.value.loadFailure).isNull()
         assertThat(viewModel.state.value.words).isEqualTo(listOf(WORD_A, WORD_B))
     }
 
@@ -545,7 +556,7 @@ class SuggestViewModelTest {
         )
         runCurrent()
 
-        assertThat(viewModel.state.value.isOffline).isTrue()
+        assertThat(viewModel.state.value.loadFailure).isEqualTo(SuggestLoadFailure.Offline)
         assertThat(cache.markSeenCalls).isEqualTo(0)
     }
 
@@ -559,7 +570,7 @@ class SuggestViewModelTest {
         )
         runCurrent()
 
-        assertThat(viewModel.state.value.loadFailed).isTrue()
+        assertThat(viewModel.state.value.loadFailure).isEqualTo(SuggestLoadFailure.Technical)
         assertThat(cache.markSeenCalls).isEqualTo(0)
     }
 
@@ -738,6 +749,7 @@ class SuggestViewModelTest {
         val NEWEST_DECK_ID: DeckId = "deck-2".toDeckId()
         val CARD_ID_A: FlashcardId = "card-a".toFlashcardId()
         val CARD_ID_B: FlashcardId = "card-b".toFlashcardId()
+        val CREDITS_RESET_AT: Instant = Instant.parse("2026-09-11T00:00:00Z")
         val NOW: Instant = Instant.parse("2026-09-10T17:42:00Z")
         val FIRST_SEEN_AT: Instant = Instant.parse("2026-09-10T17:43:00Z")
         val LATER_SEEN_AT: Instant = Instant.parse("2026-09-10T18:00:00Z")

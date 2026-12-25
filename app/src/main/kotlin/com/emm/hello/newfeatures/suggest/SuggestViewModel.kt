@@ -74,8 +74,7 @@ class SuggestViewModel(
         setState {
             copy(
                 isLoading = !hasWords && status.isDecisionPending(),
-                loadFailed = !hasWords && status is SuggestionRefreshStatus.Failed,
-                isOffline = !hasWords && status is SuggestionRefreshStatus.Offline,
+                loadFailure = if (hasWords) null else status.toLoadFailure(),
                 situation = pool?.situation.orEmpty(),
                 words = words,
                 selectedWords = selectedWords.filterTo(mutableSetOf()) { selected ->
@@ -191,6 +190,16 @@ class SuggestViewModel(
 
 private fun SuggestionRefreshStatus.isDecisionPending(): Boolean =
     this is SuggestionRefreshStatus.Idle || this is SuggestionRefreshStatus.Running
+
+private fun SuggestionRefreshStatus.toLoadFailure(): SuggestLoadFailure? = when (this) {
+    SuggestionRefreshStatus.Idle,
+    SuggestionRefreshStatus.Running,
+    SuggestionRefreshStatus.Completed,
+    -> null
+    SuggestionRefreshStatus.Offline -> SuggestLoadFailure.Offline
+    is SuggestionRefreshStatus.CreditsExhausted -> SuggestLoadFailure.CreditsExhausted(resetAt)
+    is SuggestionRefreshStatus.Failed -> SuggestLoadFailure.Technical
+}
 
 private const val TAG = "SuggestViewModel"
 

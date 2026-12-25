@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.emm.domain.suggestion.SuggestedWord
 import com.emm.hello.core.theme.HelloTheme
+import java.time.Instant
 
 @PreviewLightDark
 @Composable
@@ -37,7 +38,24 @@ private fun SuggestScreenLoadingPreview() {
 @Composable
 private fun SuggestScreenErrorPreview() {
     HelloTheme {
-        SuggestScreen(state = SuggestUiState(isLoading = false, loadFailed = true), onIntent = {})
+        SuggestScreen(
+            state = SuggestUiState(isLoading = false, loadFailure = SuggestLoadFailure.Technical),
+            onIntent = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SuggestScreenNoCreditsPreview() {
+    HelloTheme {
+        SuggestScreen(
+            state = SuggestUiState(
+                isLoading = false,
+                loadFailure = SuggestLoadFailure.CreditsExhausted(resetAt = Instant.parse("2026-09-11T00:00:00Z")),
+            ),
+            onIntent = {},
+        )
     }
 }
 
@@ -45,7 +63,10 @@ private fun SuggestScreenErrorPreview() {
 @Composable
 private fun SuggestScreenOfflinePreview() {
     HelloTheme {
-        SuggestScreen(state = SuggestUiState(isLoading = false, isOffline = true), onIntent = {})
+        SuggestScreen(
+            state = SuggestUiState(isLoading = false, loadFailure = SuggestLoadFailure.Offline),
+            onIntent = {},
+        )
     }
 }
 

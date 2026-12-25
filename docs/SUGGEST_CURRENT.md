@@ -48,7 +48,7 @@ A **batch** is one situation with its words.
 
 - **Offline, or the request fails, with words stored**: the words stay and nothing is said.
 - **Offline, with no words**: "You're offline", with "Try again".
-- **The request fails, with no words**: "Couldn't find words", with "Try again". Nothing retries by itself, but opening the screen again asks again. The stored batch is not touched.
+- **The request fails, with no words**: "Couldn't find words", with "Try again". The text says to check the connection. When the credits ran out, it says so and shows the hour they come back, when the server sends it. Nothing retries by itself, but opening the screen again asks again. The stored batch is not touched.
 - **Every word that came back was dropped**: "Nothing new to add", with "Try again". The credit is spent.
 - **There is no deck**: a message asks for one, and nothing is saved.
 - **Saving a word fails**: a message asks to try again, and the selection stays. The words saved before the error stay as cards, and the AI is asked for them at once.
@@ -59,6 +59,6 @@ A **batch** is one situation with its words.
 - If the user leaves the screen while the words are being saved, the ones already saved wait for the next launch to be enriched.
 - A situation can repeat: the AI is asked to avoid it, and the app does not check.
 - The user cannot choose the situation, or change a word before adding it.
-- The error screen always says "Check your connection", even when the credits ran out.
+- The error screen says "Check your connection" for every failure except used up credits, even when the server is the one that failed.
 - A past situation or word left out for its length is not in the list the AI is told to avoid, so it can come back. The app still drops a repeated word, but not a repeated situation.
 - If the notification's work and the screen ask at the same moment, both requests are made.

@@ -16,13 +16,9 @@ import com.emm.hello.core.theme.schibsted
 import com.emm.hello.core.theme.spacing
 import com.emm.hello.core.ui.HButton
 import com.emm.hello.core.ui.HButtonVariant
+import com.emm.hello.newfeatures.shared.creditsAvailableAfterMessage
 import com.emm.hello.newfeatures.shared.messageRes
 import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-
-private val creditsResetFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
 internal fun EnrichmentNotice(
@@ -92,9 +88,5 @@ private fun FailedEnrichment.message(): String = when (cause) {
 private fun FailedEnrichment.creditsMessage(): String {
     val resetAt: Instant = creditsResetAt ?: return stringResource(R.string.card_detail_failure_credits_available)
     if (canRetry) return stringResource(R.string.card_detail_failure_credits_available)
-    val availableAt: String = LocalDateTime
-        .ofInstant(resetAt, ZoneId.systemDefault())
-        .toLocalTime()
-        .format(creditsResetFormatter)
-    return stringResource(R.string.card_detail_failure_credits_until, availableAt)
+    return creditsAvailableAfterMessage(resetAt)
 }
