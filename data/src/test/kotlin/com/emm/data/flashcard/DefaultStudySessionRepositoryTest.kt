@@ -2,6 +2,7 @@ package com.emm.data.flashcard
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
+import com.emm.domain.flashcard.FsrsCard
 import com.emm.domain.flashcard.FsrsState
 import com.emm.domain.ids.DeckId
 import kotlinx.coroutines.Dispatchers
@@ -12,11 +13,7 @@ import org.junit.Before
 import org.junit.Test
 import java.util.UUID
 
-/**
- * Regression for the deck-detail crash: cards whose stored nextReviewAt is already in the
- * past must map without violating the FsrsCard nextReviewAt >= lastReviewedAt invariant.
- */
-class FlashcardWithReviewMappingTest {
+class DefaultStudySessionRepositoryTest {
 
     private lateinit var db: HelloDb
     private lateinit var subject: DefaultStudySessionRepository
@@ -56,8 +53,6 @@ class FlashcardWithReviewMappingTest {
         val cards = subject.sessionToday(DeckId.from(deckId))
 
         assertEquals(1, cards.size)
-        // No ReviewProjection row: falls back to FsrsCard.new(...), which stamps BOTH
-        // lastReviewedAt and nextReviewAt with "now" (see mapFsrsCard's null-guard).
         val review = cards.first().review
         assert(review.lastReviewedAt >= before) { "expected lastReviewedAt ~now, was ${review.lastReviewedAt}" }
         assert(review.nextReviewAt >= before) { "expected nextReviewAt ~now, was ${review.nextReviewAt}" }
@@ -132,6 +127,54 @@ class FlashcardWithReviewMappingTest {
         assertEquals(1, cards.size)
         assertEquals("", cards.first().example)
         assertEquals("", cards.first().exampleTranslation)
+    }
+
+    @Test
+    fun `sessionToday reads every review column of a reviewed card`() = runTest {
+        val deckId: String = insertDeck()
+        val cardId: String = insertFlashcard(deckId)
+        val stored: FsrsCard = reviewWithDistinctValues(cardId)
+        db.insertReview(stored)
+
+        val review: FsrsCard = subject.sessionToday(DeckId.from(deckId)).single().review
+
+        assertEquals(stored, review)
+    }
+
+    @Test
+    fun `sessionToday reads a never-reviewed card as new and due`() = runTest {
+        val deckId: String = insertDeck()
+        insertFlashcard(deckId)
+
+        val before: Long = System.currentTimeMillis()
+        val review: FsrsCard = subject.sessionToday(DeckId.from(deckId)).single().review
+        val after: Long = System.currentTimeMillis()
+
+        assertNewAndDue(review, readBetween = before..after)
+    }
+
+    @Test
+    fun `sessionTodayAllDecks reads every review column of a reviewed card`() = runTest {
+        val deckId: String = insertDeck()
+        val cardId: String = insertFlashcard(deckId)
+        val stored: FsrsCard = reviewWithDistinctValues(cardId)
+        db.insertReview(stored)
+
+        val review: FsrsCard = subject.sessionTodayAllDecks().single().review
+
+        assertEquals(stored, review)
+    }
+
+    @Test
+    fun `sessionTodayAllDecks reads a never-reviewed card as new and due`() = runTest {
+        val deckId: String = insertDeck()
+        insertFlashcard(deckId)
+
+        val before: Long = System.currentTimeMillis()
+        val review: FsrsCard = subject.sessionTodayAllDecks().single().review
+        val after: Long = System.currentTimeMillis()
+
+        assertNewAndDue(review, readBetween = before..after)
     }
 
     private fun insertDeck(): String {

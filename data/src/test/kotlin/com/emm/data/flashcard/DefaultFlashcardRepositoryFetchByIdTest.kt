@@ -2,6 +2,7 @@ package com.emm.data.flashcard
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
+import com.emm.domain.flashcard.FsrsCard
 import com.emm.domain.ids.toFlashcardId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -54,6 +55,30 @@ class DefaultFlashcardRepositoryFetchByIdTest {
 
         val review = detail.flashcard.review
         assert(review.nextReviewAt >= before) { "expected nextReviewAt ~now, was ${review.nextReviewAt}" }
+    }
+
+    @Test
+    fun `fetchById reads every review column of a reviewed card`() = runTest {
+        val deckId: String = insertDeck()
+        val cardId: String = insertFlashcard(deckId)
+        val stored: FsrsCard = reviewWithDistinctValues(cardId)
+        db.insertReview(stored)
+
+        val review: FsrsCard = subject.fetchById(cardId.toFlashcardId()).flashcard.review
+
+        assertEquals(stored, review)
+    }
+
+    @Test
+    fun `fetchById reads a never-reviewed card as new and due`() = runTest {
+        val deckId: String = insertDeck()
+        val cardId: String = insertFlashcard(deckId)
+
+        val before: Long = System.currentTimeMillis()
+        val review: FsrsCard = subject.fetchById(cardId.toFlashcardId()).flashcard.review
+        val after: Long = System.currentTimeMillis()
+
+        assertNewAndDue(review, readBetween = before..after)
     }
 
     private fun insertDeck(): String {
