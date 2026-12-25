@@ -24,7 +24,7 @@ class EditFlashcardViewModel(
     initialState = EditFlashcardUiState(flashcardId = flashcardId),
 ) {
 
-    private var loadedCard: Flashcard? = null
+    private var openedForm: EditFlashcardUiState = currentState
 
     init {
         loadFlashcard()
@@ -55,7 +55,6 @@ class EditFlashcardViewModel(
         setState { copy(isLoading = true) }
         try {
             val card: Flashcard = flashcardRepository.fetchById(flashcardId.toFlashcardId()).flashcard
-            loadedCard = card
             val firstExample: Example? = card.examples.firstOrNull()
             setState {
                 copy(
@@ -69,6 +68,7 @@ class EditFlashcardViewModel(
                     isLoading = false,
                 )
             }
+            openedForm = currentState
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -91,17 +91,7 @@ class EditFlashcardViewModel(
 
         setState { copy(isSubmitting = true) }
         try {
-            updateFlashcardUseCase(
-                UpdateFlashcardInput(
-                    flashcardId = flashcardId.toFlashcardId(),
-                    word = current.word,
-                    meaning = current.meaning,
-                    translation = current.translation,
-                    phonetic = current.phonetic,
-                    partOfSpeech = current.partOfSpeech,
-                    examples = mergedExamples(current),
-                )
-            )
+            updateFlashcardUseCase(changesSinceOpened(typed = current))
             sendEffect(EditFlashcardUiEffect.ShowMessage(R.string.card_updated_message))
             sendEffect(EditFlashcardUiEffect.NavigateBack)
         } catch (e: CancellationException) {
@@ -113,24 +103,25 @@ class EditFlashcardViewModel(
         }
     }
 
-    private fun mergedExamples(current: EditFlashcardUiState): List<Example> {
-        val loaded: List<Example> = loadedCard?.examples.orEmpty()
-        val hasContent: Boolean = current.exampleText.isNotBlank() || current.exampleTranslation.isNotBlank()
-        val first: Example? = loaded.firstOrNull()
-        val head: List<Example> = when {
-            !hasContent -> emptyList()
-            first != null -> listOf(first.copy(text = current.exampleText, translation = current.exampleTranslation))
-            else -> listOf(
-                Example(
-                    exampleId = "",
-                    text = current.exampleText,
-                    translation = current.exampleTranslation,
-                    type = "",
-                ),
-            )
-        }
-        return head + loaded.drop(1)
+    private fun changesSinceOpened(typed: EditFlashcardUiState): UpdateFlashcardInput = UpdateFlashcardInput(
+        flashcardId = flashcardId.toFlashcardId(),
+        word = typed.word.ifChangedFrom(openedForm.word),
+        meaning = typed.meaning.ifChangedFrom(openedForm.meaning),
+        translation = typed.translation.ifChangedFrom(openedForm.translation),
+        phonetic = typed.phonetic.ifChangedFrom(openedForm.phonetic),
+        partOfSpeech = typed.partOfSpeech.ifChangedFrom(openedForm.partOfSpeech),
+        exampleText = typed.exampleText.ifChangedFrom(openedForm.exampleText),
+        exampleTranslation = exampleTranslationToSave(typed),
+    )
+
+    private fun exampleTranslationToSave(typed: EditFlashcardUiState): String? {
+        val hasNewSentence: Boolean = typed.exampleText != openedForm.exampleText
+        if (hasNewSentence) return typed.exampleTranslation
+
+        return typed.exampleTranslation.ifChangedFrom(openedForm.exampleTranslation)
     }
+
+    private fun String.ifChangedFrom(opened: String): String? = takeIf { it != opened }
 
     // The form stays open and says the card was not deleted. Uncaught, the error would close the app on top of unsaved edits.
     @Suppress("TooGenericExceptionCaught")

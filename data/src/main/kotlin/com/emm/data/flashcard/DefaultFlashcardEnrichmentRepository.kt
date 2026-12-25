@@ -6,7 +6,7 @@ import com.emm.data.HelloDb
 import com.emm.data.localfirst.LocalFirstWrite
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.FlashcardEnrichmentRepository
-import com.emm.domain.flashcard.UpdateFlashcardInput
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
@@ -35,7 +35,7 @@ class DefaultFlashcardEnrichmentRepository(
     }
 
     override suspend fun saveNoteIfStillPending(
-        note: UpdateFlashcardInput,
+        note: GeneratedFlashcardContent,
         promptVersion: Int,
         requestedWord: String,
     ): Boolean = withContext(ioDispatcher) {
@@ -46,7 +46,7 @@ class DefaultFlashcardEnrichmentRepository(
             dao.requireFlashcardNotDeleted(cardId)
             if (findPendingCard(cardId)?.word != requestedWord) return@transactionWithResult false
 
-            dao.updateContent(input = note, json = json, now = now)
+            dao.writeGeneratedContent(content = note, json = json, now = now)
             dao.setPromptVersion(promptVersion = promptVersion.toLong(), id = cardId)
             db.replaceExamples(examples = note.examples, flashcardId = cardId, now = now)
             dao.markEnriched(flashcardId = cardId, now = now)

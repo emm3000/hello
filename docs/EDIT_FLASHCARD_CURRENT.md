@@ -11,7 +11,7 @@
 
 ## Summary
 
-`Edit Flashcard` loads an existing card, lets you edit seven fields (word, meaning, translation, first example sentence, its translation, part of speech, phonetic) on the card's own hue, validates the word live, and persists the change via `UpdateFlashcardUseCase`. It also exposes an in-screen "Delete card" text button that soft-deletes the card via `FlashcardRepository.softDeleteFlashcard` after a confirmation dialog. Opened from `Card Detail` (`EditFlashcardRoute(cardId, deckId)`; both reach the destination, `deckId` only to name the `CardDetailRoute` to leave after a delete).
+`Edit Flashcard` loads an existing card, lets you edit seven fields (word, meaning, translation, first example sentence, its translation, part of speech, phonetic) on the card's own hue, validates the word live, and persists only the fields the user changed via `UpdateFlashcardUseCase`. It also exposes an in-screen "Delete card" text button that soft-deletes the card via `FlashcardRepository.softDeleteFlashcard` after a confirmation dialog. Opened from `Card Detail` (`EditFlashcardRoute(cardId, deckId)`; both reach the destination, `deckId` only to name the `CardDetailRoute` to leave after a delete).
 
 ## Key files
 
@@ -35,14 +35,14 @@
 - `isDeleteConfirmationVisible` (toggles the soft-delete confirmation dialog)
 - `isValid` (computed): `word` non-blank and `wordError == null` — `meaning` has no validation and can be submitted blank
 
-The remaining examples (after the first) are not editable; the ViewModel keeps the loaded `Flashcard` in a private `loadedCard` and carries them through unchanged on submit.
+The remaining examples (after the first) are not editable, and a save neither reads nor sends them. The ViewModel keeps the state as the card was loaded into it in a private `openedForm`, to tell on submit which fields the user changed.
 
 ## Load
 
 `EditFlashcardViewModel.init` calls `loadFlashcard()`:
 
-- `FlashcardRepository.fetchById(flashcardId).flashcard`, stored in `loadedCard`
-- on success populates `word`, `meaning`, `translation`, `partOfSpeech`, `phonetic`, and `exampleText` / `exampleTranslation` from `examples.firstOrNull()` (empty if none)
+- reads `FlashcardRepository.fetchById(flashcardId).flashcard`
+- on success populates `word`, `meaning`, `translation`, `partOfSpeech`, `phonetic`, and `exampleText` / `exampleTranslation` from `examples.firstOrNull()` (empty if none), then keeps that state in `openedForm`
 - on error: `isLoading = false` + `ShowMessage(R.string.error_load_card)`
 
 ## Actions
@@ -67,11 +67,14 @@ Supported intents:
 `handleSubmit()`:
 
 - validates state
-- builds `UpdateFlashcardInput(flashcardId, word, meaning = current.meaning, translation, phonetic, partOfSpeech, examples = mergedExamples(current))`
-- `mergedExamples`: if both example fields are blank the first loaded example is dropped; otherwise the first loaded example is copied with the new `text` / `translation`, or a new `Example(exampleId = "", type = "")` is created when the card had none. Loaded examples after the first are appended untouched.
+- **A save writes only the fields the user changed since the form opened.** `changesSinceOpened` compares each field with `openedForm`, the fields as they were loaded, and sends `null` in `UpdateFlashcardInput` for the ones that read the same. A field typed blank is a change, and is cleared.
 - calls `UpdateFlashcardUseCase`, which rejects a blank `word` and persists via `FlashcardRepository.update`. A blank `meaning` is accepted.
-- **An edit with a translation or a meaning completes the card** (`UpdateFlashcardInput.completesCard`). In the same transaction as the fields, `update` sets a `PENDING` or `FAILED` card to `ENRICHED` and clears its failure, like a card written in Capture's manual mode: it is due in Study, since the `StudiableFlashcard` view only selects `ENRICHED` cards, and the AI never writes on it.
-- An edit that leaves both blank keeps the status. A `PENDING` card is then prepared with the word as it reads now, and the AI's note replaces the other fields. A `FAILED` card stays `FAILED`.
+- `update` leaves every field that arrives `null` as it is stored at that moment, in one transaction. The fields the form does not show (register, level, collocations and the rest) are not in `UpdateFlashcardInput`, so an edit cannot touch them.
+- **A changed sentence is saved with its translation as the form shows it**, changed or not, so a sentence never ends up with a translation the user did not see next to it. If the AI wrote an example while the form was open, a sentence typed in it is stored with a blank translation. A translation changed alone is sent alone.
+- The example fields act on the card's first example as it is stored at that moment. A card without one gets a new example, one left with both fields blank is deleted, and the other examples are never touched.
+- **A form left open while the AI finishes keeps what the AI wrote** in every field the user did not change, and what the user typed in the ones they did. The one exception is the translation of a sentence they changed, as above.
+- **A translation or a meaning the user changed completes the card**, when one of the two is not blank after the save. In the same transaction as the fields, `update` sets a `PENDING` or `FAILED` card to `ENRICHED` and clears its failure, like a card written in Capture's manual mode: it is due in Study, since the `StudiableFlashcard` view only selects `ENRICHED` cards, and the AI never writes on it.
+- Any other edit keeps the status. A `PENDING` card is then prepared with the word as it reads now, and the AI's note replaces the other fields: a word added from Suggest already has a translation, and correcting only that word leaves it to the AI. A `FAILED` card stays `FAILED`.
 - `CAPTURE_CURRENT.md` §Enrichment pipeline says what happens when the edit lands while the AI is answering.
 - on success: emits `ShowMessage(R.string.card_updated_message)` then `NavigateBack`
 - on error: `ShowMessage(R.string.error_save_card)` + releases `isSubmitting`

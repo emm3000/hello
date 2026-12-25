@@ -211,7 +211,18 @@ LEFT JOIN ReviewProjection rp
   ON f.id = rp.flashcardId
 WHERE rp.nextReviewAt IS NULL OR rp.nextReviewAt <= :now;
 
-update:
+updateChangedFields:
+UPDATE Flashcard
+SET word = COALESCE(:word, word),
+    meaning = COALESCE(:meaning, meaning),
+    translation = COALESCE(:translation, translation),
+    phonetic = COALESCE(:phonetic, phonetic),
+    partOfSpeech = COALESCE(:partOfSpeech, partOfSpeech),
+    updatedAt = :updatedAt
+WHERE id = :id
+  AND deletedAt IS NULL;
+
+replaceContent:
 UPDATE Flashcard
 SET word = :word,
     meaning = :meaning,

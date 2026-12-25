@@ -2,6 +2,7 @@ package com.emm.data.flashcard
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import com.emm.data.Flashcard
 import com.emm.data.FlashcardExampleQueries
 import com.emm.data.FlashcardQueries
 import com.emm.data.FlashcardWithExamples
@@ -56,7 +57,7 @@ class DefaultFlashcardRepository(
     }
 
     override suspend fun update(input: UpdateFlashcardInput) = withContext(ioDispatcher) {
-        require(input.word.isNotBlank()) { "Flashcard word must not be blank." }
+        require(!input.hasBlankWord) { "Flashcard word must not be blank." }
 
         val now: Long = Instant.now().toEpochMilli()
         val cardId: String = input.flashcardId.value
@@ -64,9 +65,19 @@ class DefaultFlashcardRepository(
         db.transaction {
             dao.requireFlashcardNotDeleted(cardId)
 
-            dao.updateContent(input = input, json = json, now = now)
-            syncExamples(cardId = cardId, now = now, input = input)
-            if (input.completesCard) dao.markEnriched(flashcardId = cardId, now = now)
+            dao.updateChangedFields(
+                word = input.word,
+                meaning = input.meaning,
+                translation = input.translation,
+                phonetic = input.phonetic,
+                partOfSpeech = input.partOfSpeech,
+                updatedAt = now,
+                id = cardId,
+            )
+            if (input.hasChangedExample) updateFirstExample(input = input, now = now)
+            if (input.hasChangedTranslationOrMeaning && hasTranslationOrMeaning(cardId)) {
+                dao.markEnriched(flashcardId = cardId, now = now)
+            }
         }
     }
 
@@ -91,53 +102,42 @@ class DefaultFlashcardRepository(
         }
     }
 
-    private fun syncExamples(
-        cardId: String,
-        now: Long,
-        input: UpdateFlashcardInput,
-    ) {
-        val existingExamples = exampleDao.findByFlashcardId(cardId).executeAsList()
-            .filter { it.deletedAt == null }
-        val existingIds = existingExamples.map { it.id }.toSet()
+    private fun updateFirstExample(input: UpdateFlashcardInput, now: Long) {
+        val cardId: String = input.flashcardId.value
+        val stored: Example? = dao.flashcardWithExamples(cardId).executeAsList().firstNotNullOfOrNull(::toExampleOrNull)
+        val text: String = input.exampleText ?: stored?.text.orEmpty()
+        val translation: String = input.exampleTranslation ?: stored?.translation.orEmpty()
 
-        val inputIds = input.examples.map { it.exampleId }.filter { it.isNotBlank() }.toSet()
-
-        existingExamples.forEach { existing ->
-            if (existing.id !in inputIds) {
-                exampleDao.softDelete(now = now, id = existing.id)
-            }
+        when {
+            stored == null -> insertExample(cardId = cardId, text = text, translation = translation, now = now)
+            text.isBlank() && translation.isBlank() -> exampleDao.softDelete(now = now, id = stored.exampleId)
+            else -> exampleDao.updateText(
+                text = text,
+                translation = translation,
+                updatedAt = now,
+                id = stored.exampleId,
+            )
         }
+    }
 
-        input.examples.forEach { example ->
-            val exampleId = example.exampleId.ifBlank { UUID.randomUUID().toString() }
-            val text = example.text
-            val translation = example.translation
-            val type = example.type
+    private fun insertExample(cardId: String, text: String, translation: String, now: Long) {
+        if (text.isBlank() && translation.isBlank()) return
 
-            if (exampleId in existingIds) {
-                exampleDao.insert(
-                    id = exampleId,
-                    flashcardId = cardId,
-                    text = text,
-                    translation = translation,
-                    type = type,
-                    createdAt = existingExamples.first { it.id == exampleId }.createdAt,
-                    updatedAt = now,
-                    deletedAt = null,
-                )
-            } else {
-                exampleDao.insert(
-                    id = exampleId,
-                    flashcardId = cardId,
-                    text = text,
-                    translation = translation,
-                    type = type,
-                    createdAt = now,
-                    updatedAt = now,
-                    deletedAt = null,
-                )
-            }
-        }
+        exampleDao.insert(
+            id = UUID.randomUUID().toString(),
+            flashcardId = cardId,
+            text = text,
+            translation = translation,
+            type = "",
+            createdAt = now,
+            updatedAt = now,
+            deletedAt = null,
+        )
+    }
+
+    private fun hasTranslationOrMeaning(cardId: String): Boolean {
+        val card: Flashcard = dao.findById(cardId).executeAsOne()
+        return !card.translation.isNullOrBlank() || card.meaning.isNotBlank()
     }
 
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail = withContext(ioDispatcher) {

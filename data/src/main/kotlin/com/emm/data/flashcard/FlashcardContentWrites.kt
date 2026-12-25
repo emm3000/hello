@@ -4,34 +4,34 @@ import com.emm.data.FlashcardQueries
 import com.emm.data.HelloDb
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Example
-import com.emm.domain.flashcard.UpdateFlashcardInput
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import java.util.UUID
 import kotlinx.serialization.json.Json
 
-internal fun FlashcardQueries.updateContent(input: UpdateFlashcardInput, json: Json, now: Long) {
-    update(
-        word = input.word,
-        meaning = input.meaning,
-        translation = input.translation,
-        phonetic = input.phonetic,
-        partOfSpeech = input.partOfSpeech,
-        type = input.noteType,
-        note = input.noteSummary,
-        register = input.register,
-        levelBand = input.levelBand,
-        domain = input.learningDomain,
-        lemma = input.lemma,
-        whyUseful = input.whyUseful,
-        usagePattern = input.usagePattern,
-        irregularFormsJson = json.encodeToString(input.irregularForms),
-        collocationsJson = json.encodeToString(input.collocations),
-        commonMistake = input.commonMistake,
-        confusableWithJson = json.encodeToString(input.confusableWith),
-        clozeSentence = input.clozeSentence,
-        sourceContext = input.sourceContext,
-        warningsJson = json.encodeToString(input.warnings),
+internal fun FlashcardQueries.writeGeneratedContent(content: GeneratedFlashcardContent, json: Json, now: Long) {
+    replaceContent(
+        word = content.word,
+        meaning = content.meaning,
+        translation = content.translation,
+        phonetic = content.phonetic,
+        partOfSpeech = content.partOfSpeech,
+        type = content.noteType,
+        note = content.noteSummary,
+        register = content.register,
+        levelBand = content.levelBand,
+        domain = content.learningDomain,
+        lemma = content.lemma,
+        whyUseful = content.whyUseful,
+        usagePattern = content.usagePattern,
+        irregularFormsJson = json.encodeToString(content.irregularForms),
+        collocationsJson = json.encodeToString(content.collocations),
+        commonMistake = content.commonMistake,
+        confusableWithJson = json.encodeToString(content.confusableWith),
+        clozeSentence = content.clozeSentence,
+        sourceContext = content.sourceContext,
+        warningsJson = json.encodeToString(content.warnings),
         updatedAt = now,
-        id = input.flashcardId.value,
+        id = content.flashcardId.value,
     )
 }
 

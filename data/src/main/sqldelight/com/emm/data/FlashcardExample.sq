@@ -40,6 +40,14 @@ findByFlashcardId:
 SELECT * FROM FlashcardExample
 WHERE flashcardId = ?;
 
+updateText:
+UPDATE FlashcardExample
+SET text = :text,
+    translation = :translation,
+    updatedAt = :updatedAt
+WHERE id = :id
+  AND deletedAt IS NULL;
+
 softDelete:
 UPDATE FlashcardExample
 SET deletedAt = :now

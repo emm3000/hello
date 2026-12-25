@@ -11,6 +11,7 @@ import com.emm.domain.flashcard.FlashcardGenerationInput
 import com.emm.domain.flashcard.FlashcardGenerationRepository
 import com.emm.domain.flashcard.FlashcardInputType
 import com.emm.domain.flashcard.FlashcardRepository
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.GeneratedLearningNote
@@ -41,7 +42,7 @@ class EnrichCapturedFlashcardUseCaseTest {
 
         useCase(FLASHCARD_ID)
 
-        val applied: UpdateFlashcardInput = repository.savedNotes.single()
+        val applied: GeneratedFlashcardContent = repository.savedNotes.single()
         assertEquals(FLASHCARD_ID, applied.flashcardId)
         assertEquals("borrow", applied.word)
         assertEquals("pedir prestado", applied.translation)
@@ -206,7 +207,7 @@ class EnrichCapturedFlashcardUseCaseTest {
 
 private class PendingCardRepository : FlashcardRepository, FlashcardEnrichmentRepository {
 
-    val savedNotes: MutableList<UpdateFlashcardInput> = mutableListOf()
+    val savedNotes: MutableList<GeneratedFlashcardContent> = mutableListOf()
     val savedPromptVersions: MutableList<Int> = mutableListOf()
 
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail {
@@ -219,7 +220,7 @@ private class PendingCardRepository : FlashcardRepository, FlashcardEnrichmentRe
     }
 
     override suspend fun saveNoteIfStillPending(
-        note: UpdateFlashcardInput,
+        note: GeneratedFlashcardContent,
         promptVersion: Int,
         requestedWord: String,
     ): Boolean {

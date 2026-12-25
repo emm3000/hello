@@ -7,6 +7,7 @@ import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.flashcard.FlashcardEnrichmentRepository
 import com.emm.domain.flashcard.FlashcardRepository
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.EnrichmentFailureCause
@@ -123,7 +124,7 @@ private class RecordingEnrichmentRepository : FlashcardEnrichmentRepository {
     }
 
     override suspend fun saveNoteIfStillPending(
-        note: UpdateFlashcardInput,
+        note: GeneratedFlashcardContent,
         promptVersion: Int,
         requestedWord: String,
     ): Boolean = throw UnsupportedOperationException()

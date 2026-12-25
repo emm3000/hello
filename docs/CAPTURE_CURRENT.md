@@ -211,8 +211,8 @@ in `enrichmentFailureCode` (`technical`, `app_check_rejected`, `empty_input`,
 cards, and Capture has no retry control. A single card is retried from Card
 Detail — see `CARD_DETAIL_CURRENT.md`.
 
-A `PENDING` or `FAILED` card can also be completed by hand, by saving a
-translation or a meaning from Edit Flashcard (`EDIT_FLASHCARD_CURRENT.md`). The
+A `PENDING` or `FAILED` card can also be completed by hand, by changing its
+translation or its meaning from Edit Flashcard (`EDIT_FLASHCARD_CURRENT.md`). The
 AI never writes on it after that, whenever the edit lands:
 
 - **Before the work runs**: the work ends as a success without calling the AI.
@@ -225,6 +225,9 @@ AI never writes on it after that, whenever the edit lands:
 An edit that only corrects the word keeps the card `PENDING`. If the AI was
 answering for the old word, that answer or error is dropped and the same work
 asks again with the corrected one, which costs another credit.
+
+An edit saved after the AI finished, from a form opened before, writes only the
+fields the user changed.
 
 A card can be deleted, and the delete undone, while its enrichment runs. The
 whole note is stored in one transaction that refuses a deleted card with an

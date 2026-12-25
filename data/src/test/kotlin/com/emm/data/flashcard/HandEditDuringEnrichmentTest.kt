@@ -6,7 +6,6 @@ import com.emm.domain.authoring.EnrichCapturedFlashcardUseCase
 import com.emm.domain.authoring.GeneratedLearningNoteMapper
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
-import com.emm.domain.flashcard.Example
 import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardGenerationInput
 import com.emm.domain.flashcard.FlashcardGenerationRepository
@@ -88,7 +87,7 @@ class HandEditDuringEnrichmentTest {
                 saveEdit(
                     translation = "tomar prestado",
                     meaning = "to use for a while",
-                    examples = listOf(handWrittenExample()),
+                    exampleText = HAND_WRITTEN_EXAMPLE,
                 )
                 generatedNote(word)
             },
@@ -198,9 +197,6 @@ class HandEditDuringEnrichmentTest {
         assertEquals(EnrichmentStatus.ENRICHED, card.enrichmentStatus)
     }
 
-    private fun handWrittenExample(): Example =
-        Example(exampleId = "", text = HAND_WRITTEN_EXAMPLE, translation = "", type = "")
-
     private fun rejectNewExamples() {
         val trigger = "CREATE TRIGGER reject_examples BEFORE INSERT ON FlashcardExample " +
             "BEGIN SELECT RAISE(ABORT, 'rejected'); END"
@@ -225,7 +221,7 @@ class HandEditDuringEnrichmentTest {
         word: String = "borrow",
         translation: String = "",
         meaning: String = "",
-        examples: List<Example> = emptyList(),
+        exampleText: String? = null,
     ) {
         UpdateFlashcardUseCase(flashcards)(
             UpdateFlashcardInput(
@@ -233,7 +229,7 @@ class HandEditDuringEnrichmentTest {
                 word = word,
                 meaning = meaning,
                 translation = translation,
-                examples = examples,
+                exampleText = exampleText,
             ),
         )
     }

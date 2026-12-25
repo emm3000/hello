@@ -71,22 +71,32 @@ class EditFlashcardViewModelTest {
     }
 
     @Test
-    fun `Submit keeps the examples tail the form never showed and the untouched meaning`() = runTest {
+    fun `Submit sends only the fields the user changed`() = runTest {
         val repo = FakeFlashcardRepo(detail = detailOf(enrichedCard()))
         val viewModel = buildViewModel(repo)
 
-        viewModel.onIntent(EditFlashcardUiIntent.ExampleTextChanged("A new sentence."))
+        viewModel.onIntent(EditFlashcardUiIntent.PhoneticChanged("/new/"))
         viewModel.effect.test {
             viewModel.onIntent(EditFlashcardUiIntent.Submit)
             awaitItem()
             awaitItem()
         }
 
-        val input: UpdateFlashcardInput = repo.updated.single()
-        assertThat(input.meaning).isEqualTo("pleasing to look at")
-        assertThat(input.examples.first().text).isEqualTo("A new sentence.")
-        assertThat(input.examples.first().exampleId).isEqualTo("e1")
-        assertThat(input.examples.map(Example::exampleId)).containsExactly("e1", "e2").inOrder()
+        assertThat(repo.updated).containsExactly(
+            UpdateFlashcardInput(flashcardId = "card-1".toFlashcardId(), phonetic = "/new/"),
+        )
+    }
+
+    @Test
+    fun `Submit does not send a field that was changed and changed back`() = runTest {
+        val repo = FakeFlashcardRepo(detail = detailOf(enrichedCard()))
+        val viewModel = buildViewModel(repo)
+
+        viewModel.onIntent(EditFlashcardUiIntent.MeaningChanged("a definition"))
+        viewModel.onIntent(EditFlashcardUiIntent.MeaningChanged("pleasing to look at"))
+        viewModel.onIntent(EditFlashcardUiIntent.Submit)
+
+        assertThat(repo.updated).containsExactly(UpdateFlashcardInput(flashcardId = "card-1".toFlashcardId()))
     }
 
     @Test
@@ -117,11 +127,9 @@ class EditFlashcardViewModelTest {
             assertThat(awaitItem()).isEqualTo(EditFlashcardUiEffect.NavigateBack)
         }
 
-        val input: UpdateFlashcardInput = repo.updated.single()
-        assertThat(input.word).isEqualTo("lantern")
-        assertThat(input.meaning).isEmpty()
-        assertThat(input.translation).isEqualTo("farol")
-        assertThat(input.examples).isEmpty()
+        assertThat(repo.updated).containsExactly(
+            UpdateFlashcardInput(flashcardId = "card-1".toFlashcardId(), translation = "farol"),
+        )
     }
 
     @Test

@@ -2,8 +2,8 @@ package com.emm.domain.authoring
 
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.Example
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import com.emm.domain.generation.GeneratedLearningNote
-import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 
@@ -40,11 +40,11 @@ class GeneratedLearningNoteMapper {
         )
     }
 
-    fun toUpdateFlashcardInput(
+    fun toGeneratedFlashcardContent(
         flashcardId: FlashcardId,
         note: GeneratedLearningNote,
-    ): UpdateFlashcardInput {
-        return UpdateFlashcardInput(
+    ): GeneratedFlashcardContent {
+        return GeneratedFlashcardContent(
             flashcardId = flashcardId,
             word = note.expression.value,
             meaning = note.simpleDefinitionEn.value,

@@ -9,7 +9,7 @@ interface FlashcardEnrichmentRepository {
     suspend fun markPending(ids: List<FlashcardId>)
 
     suspend fun saveNoteIfStillPending(
-        note: UpdateFlashcardInput,
+        note: GeneratedFlashcardContent,
         promptVersion: Int,
         requestedWord: String,
     ): Boolean

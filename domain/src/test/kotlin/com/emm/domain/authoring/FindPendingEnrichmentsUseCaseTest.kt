@@ -2,7 +2,7 @@ package com.emm.domain.authoring
 
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.FlashcardEnrichmentRepository
-import com.emm.domain.flashcard.UpdateFlashcardInput
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
@@ -57,7 +57,7 @@ private class RecordingPendingEnrichmentRepository(
     override suspend fun markPending(ids: List<FlashcardId>) = Unit
 
     override suspend fun saveNoteIfStillPending(
-        note: UpdateFlashcardInput,
+        note: GeneratedFlashcardContent,
         promptVersion: Int,
         requestedWord: String,
     ): Boolean = throw UnsupportedOperationException()

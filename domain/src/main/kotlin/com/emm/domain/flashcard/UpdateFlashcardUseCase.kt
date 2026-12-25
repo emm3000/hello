@@ -5,7 +5,7 @@ class UpdateFlashcardUseCase(
 ) {
 
     suspend operator fun invoke(input: UpdateFlashcardInput) {
-        require(input.word.isNotBlank()) { "Flashcard word must not be blank." }
+        require(!input.hasBlankWord) { "Flashcard word must not be blank." }
 
         flashcardRepository.update(input)
     }

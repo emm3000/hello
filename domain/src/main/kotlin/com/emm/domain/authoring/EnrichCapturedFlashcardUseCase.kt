@@ -36,7 +36,7 @@ class EnrichCapturedFlashcardUseCase(
     private suspend fun saveGeneratedNote(flashcardId: FlashcardId, word: String): Boolean {
         val note: GeneratedLearningNote = generateUnlessEdited(flashcardId, word) ?: return false
         return enrichmentRepository.saveNoteIfStillPending(
-            note = generatedLearningNoteMapper.toUpdateFlashcardInput(flashcardId = flashcardId, note = note),
+            note = generatedLearningNoteMapper.toGeneratedFlashcardContent(flashcardId = flashcardId, note = note),
             promptVersion = note.promptVersion,
             requestedWord = word,
         )

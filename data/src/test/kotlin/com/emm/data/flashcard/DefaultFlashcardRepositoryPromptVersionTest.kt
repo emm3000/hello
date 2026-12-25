@@ -5,6 +5,7 @@ import com.emm.data.HelloDb
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Flashcard
+import com.emm.domain.flashcard.GeneratedFlashcardContent
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
@@ -70,11 +71,29 @@ class DefaultFlashcardRepositoryPromptVersionTest {
 
     private suspend fun saveNote(cardId: FlashcardId, promptVersion: Int) {
         val enrichments = DefaultFlashcardEnrichmentRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
-        val note = UpdateFlashcardInput(
+        val note = GeneratedFlashcardContent(
             flashcardId = cardId,
             word = "word",
             meaning = "a unit of language",
             translation = "palabra",
+            phonetic = "",
+            partOfSpeech = "",
+            noteType = "",
+            noteSummary = "",
+            register = "",
+            levelBand = "",
+            learningDomain = "",
+            lemma = "",
+            whyUseful = "",
+            usagePattern = "",
+            irregularForms = emptyList(),
+            collocations = emptyList(),
+            commonMistake = "",
+            confusableWith = emptyList(),
+            clozeSentence = "",
+            sourceContext = "",
+            warnings = emptyList(),
+            examples = emptyList(),
         )
         enrichments.saveNoteIfStillPending(note = note, promptVersion = promptVersion, requestedWord = "word")
     }
