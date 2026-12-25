@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:HSearchBar.kt$@Composable fun HSearchBar( value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, placeholder: String? = null, enabled: Boolean = true, readOnly: Boolean = false, singleLine: Boolean = true, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, clearContentDescription: String = stringResource(R.string.search_clear_content_description), leadingIconContentDescription: String? = null, )</ID>
     <ID>LongMethod:HTagInput.kt$@Composable fun HTagInput( tags: List&lt;String&gt;, onTagsChange: (List&lt;String&gt;) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, label: String? = null, supportingText: String? = null, )</ID>
     <ID>LongMethod:NewDeckScreen.kt$@Composable fun NewDeckScreen( modifier: Modifier = Modifier, onNavigateBack: () -&gt; Unit = {}, state: NewDeckUiState = NewDeckUiState(), onIntent: (NewDeckUiIntent) -&gt; Unit = {}, )</ID>
     <ID>LongMethod:TimePicker.kt$@Composable private fun TimeWheel( range: WheelRange, initialValue: Int, onValueChange: (Int) -&gt; Unit, label: String, style: TextStyle, rowHeight: Dp, )</ID>

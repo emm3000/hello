@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -21,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -52,26 +53,14 @@ fun HSearchBar(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    singleLine: Boolean = true,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     clearContentDescription: String = stringResource(R.string.search_clear_content_description),
     leadingIconContentDescription: String? = null,
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val fieldContentDescription: String = stringResource(R.string.search_field_content_description)
 
-    val borderColor by animateColorAsState(
-        targetValue = if (isFocused) ink else hairline,
-        animationSpec = tween(durationMillis = 150),
-        label = "search_bar_border",
-    )
-    val iconTint by animateColorAsState(
-        targetValue = if (isFocused) ink else inkMuted,
-        animationSpec = tween(durationMillis = 150),
-        label = "search_icon_tint",
-    )
+    val borderColor: Color by animateFocusColor(isFocused, restingColor = hairline, label = "search_bar_border")
+    val iconTint: Color by animateFocusColor(isFocused, restingColor = inkMuted, label = "search_icon_tint")
 
     Row(
         modifier = modifier
@@ -96,31 +85,14 @@ fun HSearchBar(
             modifier = Modifier.size(20.dp),
         )
 
-        Box(
+        SearchTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = placeholder,
             modifier = Modifier
                 .weight(1f)
                 .onFocusChanged { isFocused = it.isFocused },
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            if (value.isEmpty() && placeholder != null) {
-                Text(
-                    text = placeholder,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = inkFaint,
-                )
-            }
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = enabled,
-                readOnly = readOnly,
-                singleLine = singleLine,
-                keyboardOptions = keyboardOptions,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = ink),
-                cursorBrush = SolidColor(ink),
-            )
-        }
+        )
 
         if (value.isNotEmpty()) {
             HIconButton(
@@ -132,6 +104,40 @@ fun HSearchBar(
                 buttonSize = 36.dp,
             )
         }
+    }
+}
+
+@Composable
+private fun animateFocusColor(isFocused: Boolean, restingColor: Color, label: String): State<Color> =
+    animateColorAsState(
+        targetValue = if (isFocused) ink else restingColor,
+        animationSpec = tween(durationMillis = 150),
+        label = label,
+    )
+
+@Composable
+private fun SearchTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String?,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier, contentAlignment = Alignment.CenterStart) {
+        if (value.isEmpty() && placeholder != null) {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = inkFaint,
+            )
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = ink),
+            cursorBrush = SolidColor(ink),
+        )
     }
 }
 
