@@ -1,11 +1,11 @@
 # 38: Edit card: the AI overwrites what the user wrote by hand
 
-Status: needs-info
+Status: ready-for-agent
 Device: emulator
 Blocked by: 26, 27
 **Branch:** fix/38-enrichment-overwrites-a-hand-edit
 
-Missing: the owner's answer to "when the user fills in a card that is still being prepared, does the AI leave it alone?". This ticket assumes yes.
+Decided by the owner on 2026-12-24: when the user fills in a card that is still being prepared, the AI leaves it alone.
 Capture a word offline, open the card while it reads "Preparing…", tap Edit, write the translation and the meaning, Save. `UpdateFlashcardUseCase` completes only a `FAILED` card, so this one stays `PENDING`. When the connection returns, `EnrichCapturedFlashcardUseCase` calls `repository.update` with the generated note and replaces what the user wrote. Found by reading in the review of ticket 27, not run.
 Row 4: loss of user data. No schema change expected; if one is needed, stop and report.
 Rule: a `PENDING` or `FAILED` card whose saved edit has a translation or a meaning is complete, as a card written in Capture's manual mode is, and the AI never writes on it. An edit that leaves both blank keeps it pending, and the AI prepares the word as it reads now.

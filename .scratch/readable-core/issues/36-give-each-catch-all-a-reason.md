@@ -1,11 +1,11 @@
 # 36: Failures: give each catch-all its reason
 
-Status: needs-info
+Status: ready-for-agent
 Device: none
 Blocked by: 26, 30, 33
 **Branch:** refactor/36-give-each-catch-all-a-reason
 
-Missing: the owner's answer to "is a ViewModel action a boundary, where a catch-all is allowed?". `kotlin-style.md` §Failures names only a worker, the transport and startup; `UndoOfferViewModel.restore` (ticket 21) already does it with a reason. This ticket assumes yes. With no, it covers only the last two rows and the ViewModels get their own design.
+Decided by the owner on 2026-12-24: a ViewModel action is a boundary, where a catch-all is allowed when it shows the user a message and its reason is written on the function. Without it, an error nobody foresaw would close the app. `kotlin-style.md` §Failures names only a worker, the transport and startup today; `UndoOfferViewModel.restore` (ticket 21) already does it with a reason.
 Row 3: `.claude/rules/`. `SupabaseSessionInitializer` is auth (row 4), but only gains an annotation. No `try` or `catch` is rewritten. All 17 catches already rethrow or handle cancellation.
 
 | Catch | Verdict |
