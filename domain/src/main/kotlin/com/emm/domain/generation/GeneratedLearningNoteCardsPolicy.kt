@@ -48,7 +48,7 @@ class GeneratedLearningNoteCardsPolicy {
         if (card.expectedAnswer.isBlank()) {
             add(ValidationIssue.Error(IssueCode.EmptyCardAnswer, field = "$cardField.expectedAnswer"))
         }
-        if (card.isAnswerGivenAway()) {
+        if (card.promptMatchesAnswer()) {
             add(ValidationIssue.Error(IssueCode.CardPromptMatchesAnswer, field = "$cardField.expectedAnswer"))
         }
     }
@@ -70,7 +70,7 @@ class GeneratedLearningNoteCardsPolicy {
         }
     }
 
-    private fun GeneratedStudyCard.isAnswerGivenAway(): Boolean =
+    private fun GeneratedStudyCard.promptMatchesAnswer(): Boolean =
         prompt.isNotBlank() &&
             expectedAnswer.isNotBlank() &&
             prompt.normalizeForComparison() == expectedAnswer.normalizeForComparison()
