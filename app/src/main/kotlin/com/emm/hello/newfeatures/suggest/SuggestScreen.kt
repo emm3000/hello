@@ -98,6 +98,7 @@ private fun SuggestErrorState(onIntent: (SuggestUiIntent) -> Unit, modifier: Mod
             HButton(
                 text = stringResource(R.string.suggest_retry),
                 onClick = { onIntent(SuggestUiIntent.Retry) },
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Primary,
                 full = true,
             )
@@ -106,6 +107,7 @@ private fun SuggestErrorState(onIntent: (SuggestUiIntent) -> Unit, modifier: Mod
             HButton(
                 text = stringResource(R.string.suggest_not_now),
                 onClick = { onIntent(SuggestUiIntent.BackClicked) },
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Text,
                 full = true,
             )
@@ -123,6 +125,7 @@ private fun SuggestOfflineState(onIntent: (SuggestUiIntent) -> Unit, modifier: M
             HButton(
                 text = stringResource(R.string.suggest_retry),
                 onClick = { onIntent(SuggestUiIntent.Retry) },
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Primary,
                 full = true,
             )
@@ -131,6 +134,7 @@ private fun SuggestOfflineState(onIntent: (SuggestUiIntent) -> Unit, modifier: M
             HButton(
                 text = stringResource(R.string.suggest_not_now),
                 onClick = { onIntent(SuggestUiIntent.BackClicked) },
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Text,
                 full = true,
             )
@@ -148,6 +152,7 @@ private fun SuggestEmptyState(onIntent: (SuggestUiIntent) -> Unit, modifier: Mod
             HButton(
                 text = stringResource(R.string.suggest_retry),
                 onClick = { onIntent(SuggestUiIntent.Retry) },
+                modifier = Modifier.undoOfferStaysAbove(),
                 variant = HButtonVariant.Primary,
                 full = true,
             )
