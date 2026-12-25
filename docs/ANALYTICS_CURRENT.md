@@ -1,29 +1,34 @@
 # Current Product Analytics
 
-| Field | Value |
-|---|---|
-| Status | Active |
-| Role | Factual feature reference |
-| Scope | Product events logged to Firebase Analytics (release) or logcat (debug) |
-| Source of Truth | No |
-| Read this when | You need to know which usage events the app records, with which parameters, and how to watch them |
-| Last verified | 2026-10-05 |
+Last verified: 2026-12-24
 
-## Summary
+## What it is for
 
-The app records a small, fixed set of product events so a test period yields usage data. Every event goes through the `ProductAnalytics` port in `:app`. Release builds send events to Firebase Analytics; debug builds only write them to logcat and have Analytics collection disabled. Parameters are counts, modes, limits, curated deck ids and failure causes. No event carries a word, a meaning, a translation or any other text the user types.
+The app records a few fixed events, so a test period shows how people use it. Release builds send them to Firebase Analytics. Debug builds only write them to logcat.
 
-## Key files
+## Start here
 
-- `app/src/main/kotlin/com/emm/hello/analytics/ProductAnalytics.kt` (port, `track(event)`)
-- `app/src/main/kotlin/com/emm/hello/analytics/ProductEvent.kt` (sealed events plus `CaptureMode`, `StudyScope`, `ExtraNewCardsSource`)
-- `app/src/main/kotlin/com/emm/hello/analytics/AnalyticsPayload.kt` (`ProductEvent.toPayload()`: event name and `String`/`Long` params)
-- `app/src/main/kotlin/com/emm/hello/analytics/FirebaseProductAnalytics.kt` (release: `FirebaseAnalytics.logEvent`)
-- `app/src/main/kotlin/com/emm/hello/analytics/LogcatProductAnalytics.kt` (debug: `Log.i("ProductAnalytics", ...)`)
-- `app/src/main/kotlin/com/emm/hello/di/shared/AnalyticsModule.kt` (binding chosen by `BuildConfig.DEBUG`)
-- `app/src/main/AndroidManifest.xml` and `app/build.gradle.kts` (`firebase_analytics_collection_enabled` placeholder)
+- `ProductEvent.kt`: the events.
+- `AnalyticsPayload.kt`: the name and the parameters each one is sent with.
 
-## Events
+## Rules
+
+- **No event carries a word, a meaning, a translation or any other text the user types.** The parameters are only counts, modes, limits, ids of our own decks and causes of failure.
+- **A new event, or a new parameter, also changes three texts outside the code**: the table below, `privacy-policy.md`, and the Data safety form in Play Console.
+- The app does not collect the advertising ID. The manifest removes the three permissions the Analytics SDK would add (`AD_ID`, `ACCESS_ADSERVICES_AD_ID` and `ACCESS_ADSERVICES_ATTRIBUTION`), and sets `google_analytics_adid_collection_enabled` to `false`.
+- Every event goes through `ProductAnalytics`. In debug builds the manifest also turns off the collection of Firebase, so its automatic events are not sent either. In release builds they are sent.
+- An event is recorded after the action worked, not when the user asks for it. `extra_new_cards_requested` is the exception: it records the tap.
+
+## Limits
+
+- The place where the worker records `enrichment_failed` has no unit test. The names of its causes do (`AnalyticsPayloadTest`).
+- No screen starts a study session for only one deck, so `scope` is always `"all"` today.
+
+## Not in the code
+
+### Events
+
+This table backs the Data safety form in Play Console.
 
 | Event | Params | Origin |
 |---|---|---|
@@ -41,26 +46,10 @@ Notes:
 - `extra` is `"true"` when the finished session was loaded with extra new cards, either from the route (Today's "study more") or from the session-end "study more". It is a string so it reads as a dimension in reports.
 - `cause` maps from the domain `EnrichmentFailureCause`; every `WordProblem` sub-reason reports as `"word_problem"`.
 
-## Debug vs release
-
-| | Debug | Release |
-|---|---|---|
-| `ProductAnalytics` binding | `LogcatProductAnalytics` | `FirebaseProductAnalytics` |
-| `firebase_analytics_collection_enabled` | `false` | `true` |
-| Product events sent to Firebase | No | Yes |
-| Automatic Firebase events sent | No | Yes |
-
-In both builds the manifest removes the `AD_ID`, `ACCESS_ADSERVICES_AD_ID` and `ACCESS_ADSERVICES_ATTRIBUTION` permissions that the Analytics SDK would merge in, and sets `google_analytics_adid_collection_enabled` to `false`, so the advertising ID is never collected.
-
-## Watching events on a debug build
+### Watching events on a debug build
 
 ```
 adb logcat -s ProductAnalytics
 ```
 
 Each line reads `<event name> <params map>`, for example `word_captured {mode=ai}`.
-
-## Tests
-
-- `app/src/test/java/com/emm/hello/analytics/AnalyticsPayloadTest.kt` covers the name, keys and value types of every event.
-- The Onboarding, Capture, Study, Today, Settings and Store ViewModel tests check that the success path tracks its event, using `FakeProductAnalytics`. The worker's `enrichment_failed` call site has no unit test; the cause mapping is covered by the payload test.
