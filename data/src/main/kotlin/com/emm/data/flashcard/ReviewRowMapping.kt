@@ -8,6 +8,8 @@ import com.emm.domain.flashcard.FsrsState
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.SystemClock
 
+typealias ReviewProjectionEntity = com.emm.data.ReviewProjection
+
 internal fun mapFsrsCard(row: FlashcardsToReviewByDeck): FsrsCard {
     val columns = ReviewColumns(
         flashcardId = row.flashcardId,
@@ -55,6 +57,19 @@ internal fun mapFsrsCard(row: FlashcardWithExamples): FsrsCard {
     )
     return columns.toFsrsCard()
 }
+
+fun ReviewProjectionEntity.toDomainFromProjection(): FsrsCard = FsrsCard(
+    flashcardId = flashcardId.toFlashcardId(),
+    state = FsrsState.valueOf(state),
+    stability = stability,
+    difficulty = difficulty,
+    lastReviewedAt = lastReviewedAt,
+    nextReviewAt = nextReviewAt,
+    interval = interval,
+    reps = repetitions,
+    lapses = lapses,
+    productionSince = productionSince,
+)
 
 private data class ReviewColumns(
     val flashcardId: String?,

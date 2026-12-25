@@ -1,6 +1,7 @@
 package com.emm.data.flashcard
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.emm.data.Flashcard
 import com.emm.data.HelloDb
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.UpdateFlashcardInput
@@ -74,7 +75,7 @@ class DefaultFlashcardRepositoryUpdateTest {
             ),
         )
 
-        val updated: FlashcardEntity = db.flashcardQueries.findById(flashcardId.value).executeAsOne()
+        val updated: Flashcard = db.flashcardQueries.findById(flashcardId.value).executeAsOne()
         assertEquals("lantern", updated.word)
         assertEquals("lantenr", updated.capturedInput)
     }

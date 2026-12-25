@@ -68,7 +68,7 @@ DRY is about **one source of truth for a piece of knowledge**, not about code th
 
 In a layered architecture the two get confused constantly. A domain model, a SQLDelight row, an AI DTO and a `UiState` will often carry the same field names. Collapsing them "because DRY" couples the layers and destroys the architecture: a database schema change then reaches the UI directly.
 
-Those four shapes change for different reasons, so they are not duplication. `FlashcardMappers.kt` and `DeckMappers.kt` exist precisely to keep them apart. Do not "fix" them.
+Those four shapes change for different reasons, so they are not duplication. `FlashcardRowMapping.kt` and `DeckMappers.kt` exist precisely to keep them apart. Do not "fix" them.
 
 Real DRY violations are duplicated **rules**: the same due-date calculation in two places, the same validation in three. Those get extracted.
 

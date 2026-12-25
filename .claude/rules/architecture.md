@@ -48,7 +48,7 @@ A use case holds a rule: a decision, a validation, an order of steps across repo
 
 ## Each layer owns its own model
 
-A database entity, a network or AI DTO, a domain model and a `UiState` are four different things even when their fields match. Mappers convert between them — see `FlashcardMappers.kt`, `DeckMappers.kt`.
+A database entity, a network or AI DTO, a domain model and a `UiState` are four different things even when their fields match. Mappers convert between them — see `FlashcardRowMapping.kt`, `DeckMappers.kt`.
 
 - A SQLDelight row never reaches a `UiState`.
 - An AI DTO never reaches `:domain`.

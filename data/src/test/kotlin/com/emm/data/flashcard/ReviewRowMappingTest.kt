@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class FlashcardMappersTest {
+class ReviewRowMappingTest {
 
     @Test
     fun `toDomainFromProjection carries a non-null productionSince through to FsrsCard`() {
