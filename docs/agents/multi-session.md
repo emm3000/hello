@@ -79,6 +79,9 @@ What every peer does, from boot to report:
 
 A screen change ships with evidence the reviewer can open: for every changed screen and state, a screenshot from the peer's own emulator, `adb -s <serial> exec-out screencap -p > .evidence/<NN>-<state>-<shortsha>.png` in the worktree (gitignored), with the short SHA of the commit it was taken on. It stays valid while `git diff <shortsha> <branch> -- app/` is empty, so a later rebase or a fixup outside `app/` needs no new capture. Compare against `docs/DESIGN_BRIEF.md` and the feature's `docs/*_CURRENT.md`. List the absolute paths in the ticket comment. Check font scale 1.3 when the ticket names text layout.
 
+- `scripts/screen-capture <serial> <NN>-<state>-<shortsha>` saves the screen the app is on in `.evidence/`: five frames, so both phases of a blinking caret are in, under a still status bar, plus the `uiautomator` tree.
+- `scripts/screen-compare <before> <after>` takes two of those names and exits 0 when a pair of frames is identical and the trees are equal, or 1 with the box that differs. Use both for every before and after claim.
+
 ## Review cycle
 
 - A peer gets nothing new until its branch is reviewed, fixed and landed.
