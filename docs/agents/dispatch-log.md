@@ -28,3 +28,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | refactor/32-readable-learning-notes | 32 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | fix/27-enrichment-of-a-deleted-card | 27 | 4 | opus:high | MERGE |  |
 | 2026-12-24 | fix/26-capture-landscape-keyboard | 26 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/08-remove-flashcard-with-review | 08 | 3 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/37-drop-unreachable-note-checks | 37 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/28-split-text-input | 28 | 3 | opus:medium | MERGE |  |
