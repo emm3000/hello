@@ -4,9 +4,9 @@ import app.cash.turbine.test
 import com.emm.domain.authoring.CaptureFlashcardUseCase
 import com.emm.domain.connectivity.ConnectivityRepository
 import com.emm.domain.deck.Deck
+import com.emm.domain.deck.DeckRepository
 import com.emm.domain.deck.DefaultDeckSelectionRepository
-import com.emm.domain.deck.GetDecksUseCase
-import com.emm.domain.deck.ResolveCaptureDeckUseCase
+import com.emm.domain.deck.ObserveCaptureDecksUseCase
 import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.generation.GenerationCredits
 import com.emm.domain.generation.GenerationCreditsRepository
@@ -571,11 +571,11 @@ class SuggestViewModelTest {
         coEvery { flashcardRepository.fetchRecentWords(any()) } returns emptyList()
         coEvery { flashcardRepository.fetchAllWords() } returns emptyList()
 
-        val getDecksUseCase = mockk<GetDecksUseCase>()
+        val deckRepository = mockk<DeckRepository>()
         val decksFlow: Flow<List<Deck>> = decksFailure
             ?.let { failure -> flow { throw failure } }
             ?: flowOf(decks)
-        every { getDecksUseCase() } returns decksFlow
+        every { deckRepository.deckWithFlashcardCount() } returns decksFlow
 
         val defaultDeckSelectionRepository = mockk<DefaultDeckSelectionRepository>()
         every { defaultDeckSelectionRepository.getDefaultDeckId() } returns defaultDeckId
@@ -599,8 +599,7 @@ class SuggestViewModelTest {
                 scope = scope.backgroundScope,
             ),
             captureFlashcardUseCase = captureFlashcardUseCase,
-            getDecksUseCase = getDecksUseCase,
-            resolveCaptureDeck = ResolveCaptureDeckUseCase(defaultDeckSelectionRepository),
+            observeCaptureDecks = ObserveCaptureDecksUseCase(deckRepository, defaultDeckSelectionRepository),
             credits = credits,
             clock = clock,
             markSuggestedWordsSeen = MarkSuggestedWordsSeenUseCase(cache),

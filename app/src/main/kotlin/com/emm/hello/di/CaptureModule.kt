@@ -9,5 +9,5 @@ import org.koin.dsl.module
 
 val captureModule: Module = module {
     factoryOf(::CreateManualFlashcardUseCase)
-    viewModel { CaptureViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { CaptureViewModel(get(), get(), get(), get(), get(), get(), get()) }
 }

@@ -252,8 +252,8 @@ items the model must not reuse; an empty list adds no text. A list over its cap
 or an empty string is rejected as `invalid_request` before a credit is taken.
 The response shape is unchanged, and phrases come back in the same `word` field.
 
-Picking words and confirming (`AddSelected`) resolves a target deck via
-`GetDecksUseCase` and `ResolveCaptureDeckUseCase`, the same rule Capture uses
+Picking words and confirming (`AddSelected`) reads the target deck from
+the first value of `ObserveCaptureDecksUseCase`, the same rule Capture uses
 (the stored default deck if it is one of the user's own decks, else the oldest
 of those, with Store installs counted only when no other deck exists); if
 there is no deck at all it shows

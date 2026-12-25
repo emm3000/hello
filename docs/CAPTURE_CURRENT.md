@@ -20,7 +20,7 @@ user writes the Spanish translation (required) and
 optionally an English meaning, and Save writes the card straight to `HelloDb`
 as `ENRICHED` — no AI, no network, no enrichment job — so it works offline and
 is studiable immediately. The screen never shows a preview, never lets the user
-edit the generated note. The target deck comes from `ResolveCaptureDeckUseCase`;
+edit the generated note. The target deck comes from `ObserveCaptureDecksUseCase`;
 a "Saving to" picker appears only when the user has more than one deck of their
 own, so decks installed from the Store never surface it. Editing the result is
 `EDIT_FLASHCARD_CURRENT.md`.
@@ -48,6 +48,7 @@ own, so decks installed from the Store never surface it. Editing the result is
 - `data/src/main/kotlin/com/emm/data/connectivity/AndroidConnectivityRepository.kt`
 - `app/src/main/kotlin/com/emm/hello/enrichment/FlashcardEnrichmentScheduler.kt`
 - `app/src/main/kotlin/com/emm/hello/enrichment/FlashcardEnrichmentWorker.kt`
+- `domain/src/main/kotlin/com/emm/domain/deck/ObserveCaptureDecksUseCase.kt` — the decks a word can be saved to, and the one it goes to
 - `domain/src/main/kotlin/com/emm/domain/authoring/CaptureFlashcardUseCase.kt`
 - `domain/src/main/kotlin/com/emm/domain/authoring/CreateManualFlashcardUseCase.kt`
 - `domain/src/main/kotlin/com/emm/domain/authoring/EnrichCapturedFlashcardUseCase.kt`
@@ -64,10 +65,11 @@ to it.
 
 - `word: String` — the text field content
 - `targetDeck: Deck?` and `decks: List<Deck>` — refreshed on every
-  `GetDecksUseCase` emission through `ResolveCaptureDeckUseCase`. `decks` are
-  the capture candidates: the user's own decks, or every live deck when only
-  Store installs (`curated-<id>`) exist. `targetDeck` is the stored default
-  deck if it is a candidate, else the oldest candidate, else `null`
+  `ObserveCaptureDecksUseCase` emission, which reads the stored default deck
+  again each time the decks change. `decks` are the capture candidates: the
+  user's own decks, or every live deck when only Store installs
+  (`curated-<id>`) exist. `targetDeck` is the stored default deck if it is a
+  candidate, else the oldest candidate, else `null`
 - `isDeckPickerOpen: Boolean` — the "Saving to" dropdown, shown only when
   `decks` has more than one entry
 - `isSaving: Boolean` — true while `CaptureFlashcardUseCase` or

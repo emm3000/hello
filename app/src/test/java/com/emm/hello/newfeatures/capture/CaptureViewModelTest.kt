@@ -5,9 +5,9 @@ import com.emm.domain.authoring.CaptureFlashcardUseCase
 import com.emm.domain.authoring.CreateManualFlashcardUseCase
 import com.emm.domain.connectivity.ConnectivityRepository
 import com.emm.domain.deck.Deck
+import com.emm.domain.deck.DeckRepository
 import com.emm.domain.deck.DefaultDeckSelectionRepository
-import com.emm.domain.deck.GetDecksUseCase
-import com.emm.domain.deck.ResolveCaptureDeckUseCase
+import com.emm.domain.deck.ObserveCaptureDecksUseCase
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.EnrichmentFailureCause
@@ -726,15 +726,14 @@ class CaptureViewModelTest {
     ): CaptureViewModel {
         every { deckSelectionRepository.getDefaultDeckId() } returns defaultDeckId
 
-        val getDecksUseCase = mockk<GetDecksUseCase>()
-        every { getDecksUseCase() } returns flowOf(decks)
+        val deckRepository = mockk<DeckRepository>()
+        every { deckRepository.deckWithFlashcardCount() } returns flowOf(decks)
 
         return CaptureViewModel(
             captureFlashcard = captureFlashcard,
             createManualFlashcard = createManualFlashcard,
             defaultDeckSelectionRepository = deckSelectionRepository,
-            resolveCaptureDeck = ResolveCaptureDeckUseCase(deckSelectionRepository),
-            getDecksUseCase = getDecksUseCase,
+            observeCaptureDecks = ObserveCaptureDecksUseCase(deckRepository, deckSelectionRepository),
             libraryRepository = libraryRepository,
             connectivityRepository = connectivityRepository,
             productAnalytics = productAnalytics,

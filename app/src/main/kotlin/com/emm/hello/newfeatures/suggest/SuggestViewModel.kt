@@ -3,8 +3,7 @@ package com.emm.hello.newfeatures.suggest
 import androidx.lifecycle.viewModelScope
 import com.emm.domain.authoring.CaptureFlashcardUseCase
 import com.emm.domain.deck.Deck
-import com.emm.domain.deck.GetDecksUseCase
-import com.emm.domain.deck.ResolveCaptureDeckUseCase
+import com.emm.domain.deck.ObserveCaptureDecksUseCase
 import com.emm.domain.generation.GenerationCredits
 import com.emm.domain.generation.GenerationCreditsRepository
 import com.emm.domain.generation.isFreshAt
@@ -31,8 +30,7 @@ class SuggestViewModel(
     private val observeSuggestedWords: ObserveSuggestedWordsUseCase,
     private val refresher: SuggestedWordsRefresher,
     private val captureFlashcardUseCase: CaptureFlashcardUseCase,
-    private val getDecksUseCase: GetDecksUseCase,
-    private val resolveCaptureDeck: ResolveCaptureDeckUseCase,
+    private val observeCaptureDecks: ObserveCaptureDecksUseCase,
     private val credits: GenerationCreditsRepository,
     private val clock: Clock,
     private val markSuggestedWordsSeen: MarkSuggestedWordsSeenUseCase,
@@ -136,8 +134,7 @@ class SuggestViewModel(
     }
 
     private suspend fun addSelectedWords(current: SuggestUiState) {
-        val decks: List<Deck> = getDecksUseCase().first()
-        val deck: Deck? = resolveCaptureDeck(decks).target
+        val deck: Deck? = observeCaptureDecks().first().target
         if (deck == null) {
             sendEffect(SuggestUiEffect.ShowMessage(R.string.suggest_error_no_deck))
             return

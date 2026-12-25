@@ -17,5 +17,5 @@ val suggestModule: Module = module {
             connectivityRepository = get(),
         )
     }
-    viewModel { SuggestViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { SuggestViewModel(get(), get(), get(), get(), get(), get(), get()) }
 }

@@ -4,11 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.emm.domain.authoring.CaptureFlashcardUseCase
 import com.emm.domain.authoring.CreateManualFlashcardUseCase
 import com.emm.domain.connectivity.ConnectivityRepository
-import com.emm.domain.deck.CaptureDeckChoice
 import com.emm.domain.deck.Deck
 import com.emm.domain.deck.DefaultDeckSelectionRepository
-import com.emm.domain.deck.GetDecksUseCase
-import com.emm.domain.deck.ResolveCaptureDeckUseCase
+import com.emm.domain.deck.ObserveCaptureDecksUseCase
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
@@ -31,8 +29,7 @@ class CaptureViewModel(
     private val captureFlashcard: CaptureFlashcardUseCase,
     private val createManualFlashcard: CreateManualFlashcardUseCase,
     private val defaultDeckSelectionRepository: DefaultDeckSelectionRepository,
-    private val resolveCaptureDeck: ResolveCaptureDeckUseCase,
-    getDecksUseCase: GetDecksUseCase,
+    observeCaptureDecks: ObserveCaptureDecksUseCase,
     libraryRepository: LibraryRepository,
     connectivityRepository: ConnectivityRepository,
     private val productAnalytics: ProductAnalytics,
@@ -41,8 +38,8 @@ class CaptureViewModel(
 ) {
 
     init {
-        getDecksUseCase()
-            .onEach { decks -> showCaptureDecks(resolveCaptureDeck(decks)) }
+        observeCaptureDecks()
+            .onEach { choice -> setState { copy(decks = choice.candidates, targetDeck = choice.target) } }
             .launchIn(viewModelScope)
 
         libraryRepository.observeLibrary()
@@ -72,10 +69,6 @@ class CaptureViewModel(
     private fun openRecentCapture(flashcardId: FlashcardId) {
         val capture: RecentCapture = currentState.recentCaptures.find { it.flashcardId == flashcardId } ?: return
         sendEffect(CaptureUiEffect.OpenCard(cardId = capture.flashcardId.value, deckId = capture.deckId.value))
-    }
-
-    private fun showCaptureDecks(choice: CaptureDeckChoice) {
-        setState { copy(decks = choice.candidates, targetDeck = choice.target) }
     }
 
     private fun selectDeck(deckId: DeckId) {
