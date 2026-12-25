@@ -22,6 +22,7 @@ session.
 
 - `app/src/main/kotlin/com/emm/hello/newfeatures/suggest/SuggestRoute.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/suggest/SuggestScreen.kt`
+- `app/src/main/kotlin/com/emm/hello/newfeatures/suggest/SuggestScreenPreview.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/suggest/SuggestViewModel.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/suggest/SuggestUiState.kt`
 - `app/src/main/kotlin/com/emm/hello/newfeatures/suggest/SuggestUiIntent.kt`

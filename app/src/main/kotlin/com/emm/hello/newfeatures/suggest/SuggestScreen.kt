@@ -18,13 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.emm.domain.suggestion.SuggestedWord
 import com.emm.hello.R
-import com.emm.hello.core.theme.HelloTheme
 import com.emm.hello.core.theme.bricolage
 import com.emm.hello.core.theme.cardPeriwinkle
 import com.emm.hello.core.theme.ink
@@ -239,61 +236,6 @@ private fun SuggestDock(state: SuggestUiState, onIntent: (SuggestUiIntent) -> Un
             onClick = { onIntent(SuggestUiIntent.BackClicked) },
             variant = HButtonVariant.Text,
             full = true,
-        )
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun SuggestScreenPreview() {
-    HelloTheme {
-        SuggestScreen(
-            state = SuggestUiState(
-                isLoading = false,
-                situation = "At a coffee shop",
-                words = listOf(
-                    SuggestedWord(word = "receipt", translation = "recibo"),
-                    SuggestedWord(word = "borrow", translation = "prestar"),
-                    SuggestedWord(word = "napkin", translation = "servilleta"),
-                ),
-                selectedWords = setOf("receipt"),
-            ),
-            onIntent = {},
-        )
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun SuggestScreenLoadingPreview() {
-    HelloTheme {
-        SuggestScreen(state = SuggestUiState(isLoading = true), onIntent = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun SuggestScreenErrorPreview() {
-    HelloTheme {
-        SuggestScreen(state = SuggestUiState(isLoading = false, loadFailed = true), onIntent = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun SuggestScreenOfflinePreview() {
-    HelloTheme {
-        SuggestScreen(state = SuggestUiState(isLoading = false, isOffline = true), onIntent = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun SuggestScreenEmptyPreview() {
-    HelloTheme {
-        SuggestScreen(
-            state = SuggestUiState(isLoading = false, situation = "At a coffee shop"),
-            onIntent = {},
         )
     }
 }
