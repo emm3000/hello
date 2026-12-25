@@ -75,7 +75,7 @@ Supported intents:
 - **A form left open while the AI finishes keeps what the AI wrote** in every field the user did not change, and what the user typed in the ones they did. The one exception is the translation of a sentence they changed, as above.
 - **A translation or a meaning the user changed completes the card**, when one of the two is not blank after the save. In the same transaction as the fields, `update` sets a `PENDING` or `FAILED` card to `ENRICHED` and clears its failure, like a card written in Capture's manual mode: it is due in Study, since the `StudiableFlashcard` view only selects `ENRICHED` cards, and the AI never writes on it.
 - Any other edit keeps the status. A `PENDING` card is then prepared with the word as it reads now, and the AI's note replaces the other fields: a word added from Suggest already has a translation, and correcting only that word leaves it to the AI. A `FAILED` card stays `FAILED`.
-- `CAPTURE_CURRENT.md` §Enrichment pipeline says what happens when the edit lands while the AI is answering.
+- `CAPTURE_CURRENT.md` §While the AI prepares the card says what happens when the edit lands while the AI is answering.
 - on success: emits `ShowMessage(R.string.card_updated_message)` then `NavigateBack`
 - on error: `ShowMessage(R.string.error_save_card)` + releases `isSubmitting`
 
