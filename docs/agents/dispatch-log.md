@@ -25,3 +25,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | fix/23-restored-card-of-a-deleted-deck | 23 | 4 | opus:high | FIX FIRST | checklist |
 | 2026-12-24 | chore/25-reject-cross-feature-imports | 25 | 3 | opus:high | MERGE |  |
 | 2026-12-24 | refactor/24-split-koin-module-by-feature | 24 | 3 | opus:high | FIX FIRST | judgment |
+| 2026-12-24 | refactor/32-readable-learning-notes | 32 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | fix/27-enrichment-of-a-deleted-card | 27 | 4 | opus:high | MERGE |  |
+| 2026-12-24 | fix/26-capture-landscape-keyboard | 26 | 2 | opus:medium | MERGE |  |
