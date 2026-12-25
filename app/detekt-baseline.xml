@@ -2,14 +2,5 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>TooGenericExceptionCaught:CaptureViewModel.kt$CaptureViewModel$error: Throwable</ID>
-    <ID>TooGenericExceptionCaught:EditFlashcardViewModel.kt$EditFlashcardViewModel$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:FlashcardDetailViewModel.kt$FlashcardDetailViewModel$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:FlashcardDetailViewModel.kt$FlashcardDetailViewModel$error: Throwable</ID>
-    <ID>TooGenericExceptionCaught:NewDeckViewModel.kt$NewDeckViewModel$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:SettingsViewModel.kt$SettingsViewModel$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:StoreViewModel.kt$StoreViewModel$failure: Exception</ID>
-    <ID>TooGenericExceptionCaught:StudyViewModel.kt$StudyViewModel$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:SuggestViewModel.kt$SuggestViewModel$error: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

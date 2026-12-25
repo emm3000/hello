@@ -51,6 +51,8 @@ class SuggestedWordsRefresher(
         requests.trySend(Request.Force)
     }
 
+    // An error that escaped would end the loop in init, and no later request for words would be answered. Returned as Failed, the loop goes on.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun attempt(request: Request): SuggestionRefreshStatus? = try {
         when (request) {
             Request.Ensure -> if (hasUsablePool()) null else fetchNewBatch()

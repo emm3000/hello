@@ -49,6 +49,8 @@ class EditFlashcardViewModel(
         }
     }
 
+    // If the card cannot be read, the user gets a message instead of an endless spinner or a closed app.
+    @Suppress("TooGenericExceptionCaught")
     private fun loadFlashcard() = viewModelScope.launch {
         setState { copy(isLoading = true) }
         try {
@@ -81,6 +83,8 @@ class EditFlashcardViewModel(
         setState { copy(word = word, wordError = error) }
     }
 
+    // The user keeps the text they typed and can press Save again. Uncaught, the error would close the app and lose the edit.
+    @Suppress("TooGenericExceptionCaught")
     private fun handleSubmit() = viewModelScope.launch {
         val current: EditFlashcardUiState = currentState
         if (!current.isValid || current.isSubmitting) return@launch
@@ -128,6 +132,8 @@ class EditFlashcardViewModel(
         return head + loaded.drop(1)
     }
 
+    // The form stays open and says the card was not deleted. Uncaught, the error would close the app on top of unsaved edits.
+    @Suppress("TooGenericExceptionCaught")
     private fun handleDelete() = viewModelScope.launch {
         setState { copy(isDeleteConfirmationVisible = false) }
         try {

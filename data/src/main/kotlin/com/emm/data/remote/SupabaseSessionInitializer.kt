@@ -37,6 +37,8 @@ class SupabaseSessionInitializer(
         }
     }
 
+    // Whatever stops the refresh, the session is unusable. Callers hear that it expired, not an error only the auth library understands.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun recoverFailedSession() {
         try {
             auth.refreshCurrentSession()

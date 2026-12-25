@@ -86,6 +86,8 @@ class SuggestViewModel(
         }
     }
 
+    // The user asked for nothing and already sees the words, so a failure is only logged. Uncaught, it would close the app while they read.
+    @Suppress("TooGenericExceptionCaught")
     private fun markSeen(): Job = viewModelScope.launch {
         try {
             markSuggestedWordsSeen()
@@ -116,6 +118,8 @@ class SuggestViewModel(
         else -> SuggestUiEffect.ShowMessage(R.string.suggest_daily_cap_other, remaining.toString())
     }
 
+    // The chosen words stay selected and the user is asked to try again. Uncaught, adding them would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun handleAddSelected() = viewModelScope.launch {
         val current: SuggestUiState = currentState
         if (!current.canAdd) return@launch

@@ -35,6 +35,7 @@ class FlashcardEnrichmentWorker(
         return retryOrGiveUp(flashcardId, error)
     }
 
+    // The caller gets the error and decides: try later, or mark the card as failed. Uncaught, the card would never be marked as failed, and nothing would try it again until the app restarts.
     @Suppress("TooGenericExceptionCaught")
     private suspend fun enrich(flashcardId: FlashcardId): Throwable? {
         val enrichCapturedFlashcard: EnrichCapturedFlashcardUseCase =

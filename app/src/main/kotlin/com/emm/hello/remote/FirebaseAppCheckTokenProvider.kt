@@ -9,6 +9,7 @@ import kotlinx.coroutines.tasks.await
 
 class FirebaseAppCheckTokenProvider : AppCheckTokenProvider {
 
+    // Whatever Firebase throws, the caller gets one IOException. Without this, it would get Firebase's own errors.
     @Suppress("TooGenericExceptionCaught")
     override suspend fun token(): String {
         return try {

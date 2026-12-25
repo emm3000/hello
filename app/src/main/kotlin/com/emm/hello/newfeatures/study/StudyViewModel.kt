@@ -41,6 +41,8 @@ class StudyViewModel(
         loadSession(initialExtraNewCards)
     }
 
+    // The user sees the error screen with its Retry button. Uncaught, opening Study would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun loadSession(extraNewCards: Int = 0) = viewModelScope.launch {
         studyItemsForToday.clear()
         sessionExtraNewCards = extraNewCards

@@ -19,6 +19,7 @@ private const val TAG = "GoogleCredentialClient"
 
 class GoogleCredentialClient {
 
+    // The caller gets Failure and tells the user that the account was not linked. Uncaught, a broken Google sign-in would close the app.
     @Suppress("TooGenericExceptionCaught")
     suspend fun signIn(activityContext: Context, serverClientId: String): GoogleSignInResult = try {
         val rawNonce: String = UUID.randomUUID().toString()

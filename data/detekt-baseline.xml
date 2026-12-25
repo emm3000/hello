@@ -4,6 +4,5 @@
   <CurrentIssues>
     <ID>LongMethod:LocalOnlyLocalWritesIntegrationTest.kt$LocalOnlyLocalWritesIntegrationTest$private suspend fun persistDataForReopenScenario(jdbcUrl: String): com.emm.domain.ids.FlashcardId</ID>
     <ID>LongParameterList:FsrsMigrationTest.kt$FsrsMigrationTest$( driver: JdbcSqliteDriver, flashcardId: String, lastReviewedAt: Long, nextReviewAt: Long, easeFactor: Double, interval: Long, repetitions: Long, lapses: Long, )</ID>
-    <ID>TooGenericExceptionCaught:SupabaseSessionInitializer.kt$SupabaseSessionInitializer$failure: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

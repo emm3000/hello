@@ -38,6 +38,8 @@ class StoreViewModel(
         }
     }
 
+    // The spinner stops and the user hears that the install failed. Uncaught, it would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun install(curatedDeckId: String) {
         if (currentState.installingDeckId == curatedDeckId) return
         setState { copy(installingDeckId = curatedDeckId) }

@@ -60,6 +60,8 @@ class NewDeckViewModel(
             .launchIn(viewModelScope)
     }
 
+    // If the deck cannot be read, the user hears it and the form stops loading. Uncaught, opening a deck to edit it would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun loadDeck() = viewModelScope.launch {
         val deckId = (currentState.formMode as DeckFormMode.Edit).deckId
         setState { copy(isLoading = true) }
@@ -98,6 +100,8 @@ class NewDeckViewModel(
         }
     }
 
+    // The name and tags stay in the form and the user can press Create again. Uncaught, the error would close the app and lose them.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun createDeck(state: NewDeckUiState) {
         try {
             deckRepository.create(
@@ -119,6 +123,8 @@ class NewDeckViewModel(
         }
     }
 
+    // The user hears that the deck was not deleted. Uncaught, confirming the delete would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun deleteDeck() = viewModelScope.launch {
         val mode: DeckFormMode = currentState.formMode
         if (mode !is DeckFormMode.Edit) return@launch
@@ -142,6 +148,8 @@ class NewDeckViewModel(
         }
     }
 
+    // The changes stay in the form with a message that they were not saved. Uncaught, the error would close the app and lose them.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun updateDeck(state: NewDeckUiState) {
         val deckId = (state.formMode as DeckFormMode.Edit).deckId
         try {

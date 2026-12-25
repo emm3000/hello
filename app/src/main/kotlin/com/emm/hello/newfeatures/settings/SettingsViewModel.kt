@@ -141,6 +141,8 @@ class SettingsViewModel(
         }
     }
 
+    // The user hears that the account was not linked. AccountLinkResult has no name for "no network" yet: uncaught, that would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun linkGoogleAccount(idToken: String, rawNonce: String) {
         viewModelScope.launch {
             try {

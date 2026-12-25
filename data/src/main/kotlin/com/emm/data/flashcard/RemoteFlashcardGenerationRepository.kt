@@ -32,6 +32,7 @@ class RemoteFlashcardGenerationRepository(
         return read(reply)
     }
 
+    // Any failure to reach the AI is recorded and thrown again, so the caller still gets it. Without this, cards would fail with no report.
     @Suppress("TooGenericExceptionCaught")
     private suspend fun send(input: FlashcardGenerationInput): FunctionsReply {
         return try {
@@ -49,6 +50,7 @@ class RemoteFlashcardGenerationRepository(
         }
     }
 
+    // An answer that cannot become a card is recorded and thrown again. Without this, nobody would learn that the AI sends bad cards.
     @Suppress("TooGenericExceptionCaught")
     private fun read(reply: FunctionsReply): GeneratedLearningNote {
         return try {

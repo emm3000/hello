@@ -32,6 +32,7 @@ class RemoteWordSuggestionRepository(
         return read(reply)
     }
 
+    // Any failure to ask for words is recorded and thrown again, so the caller still gets it. Without this, it would leave no report.
     @Suppress("TooGenericExceptionCaught")
     private suspend fun send(request: WordSuggestionRequest): FunctionsReply {
         return try {
@@ -49,6 +50,7 @@ class RemoteWordSuggestionRepository(
         }
     }
 
+    // An answer that cannot become a list of words is recorded and thrown again. Without this, bad lists would go unnoticed.
     @Suppress("TooGenericExceptionCaught")
     private fun read(reply: FunctionsReply): WordSuggestions {
         return try {

@@ -90,6 +90,8 @@ class FlashcardDetailViewModel(
         )
     }
 
+    // The user hears that the retry did not start. Uncaught, tapping Try again would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun retry() = viewModelScope.launch {
         try {
             if (!retryEnrichment(flashcardId.toFlashcardId())) return@launch
@@ -102,6 +104,8 @@ class FlashcardDetailViewModel(
         }
     }
 
+    // The card stays on screen with a message that it was not deleted. Uncaught, confirming the delete would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private fun deleteFlashcard() = viewModelScope.launch {
         setState { copy(isDeleteConfirmationVisible = false) }
         try {

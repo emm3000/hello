@@ -57,9 +57,9 @@ When you delete code, delete it. Git has the history.
 - **An expected failure is a value.** When the caller has to react to it, the use case or repository returns a `sealed interface` that names each outcome, and the ViewModel matches it with an exhaustive `when`. `EnrichmentFailureCause` shows the shape.
 - **A broken invariant throws**, through `require` or `check`.
 - **`:data` translates technical exceptions once**, catching each by its specific type.
-- **A catch-all belongs to a boundary**: a worker, the transport, startup. It rethrows `CancellationException` first, then carries `@Suppress("TooGenericExceptionCaught")`. `runCatching` swallows cancellation, so it stays in non-suspending code.
+- **A catch-all belongs to a boundary**: a worker, the transport, startup, a ViewModel action. It rethrows `CancellationException` first. The function, never the class, carries `@Suppress("TooGenericExceptionCaught")`, and the line above says why this function may catch anything: what the user or the caller gets, and what would happen without it. `runCatching` swallows cancellation, so it stays in non-suspending code.
 
-ViewModels that still wrap each call in `try` / `catch` are converted in their own change. New code starts from the shape above.
+A ViewModel action is a boundary because an error nobody foresaw would close the app. Its catch-all shows the user a message; one the user never asked for, like `SuggestViewModel.markSeen`, only logs. `NewDeckViewModel.createDeck` shows the shape. An expected failure is still handled by name, before the catch-all.
 
 ## Limits
 
@@ -72,4 +72,4 @@ Two baselines hold what predates the limits, and entries only leave them:
 - `<module>/detekt-baseline.xml`: delete the entry in the change that fixes its function. Regenerating the file to get a green gate hides the new finding.
 - `config/file-length-baseline.txt`: a listed file may only shrink. Run `scripts/file-length --tighten` when it does.
 
-detekt stays silent when a baselined function grows, and when a class already listed for `TooGenericExceptionCaught` gains another catch-all. Those two are the reviewer's to catch.
+detekt stays silent when a baselined function grows. That one is the reviewer's to catch.

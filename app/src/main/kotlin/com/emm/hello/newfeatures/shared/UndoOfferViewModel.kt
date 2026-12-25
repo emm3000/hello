@@ -40,7 +40,7 @@ class UndoOfferViewModel(
 
     private fun withdraw(offer: UndoEvent) = setState { copy(pendingOffers = pendingOffers - offer) }
 
-    // Whatever stops the restore, the user has to hear that the card or deck did not come back.
+    // Whatever stops the restore, the user has to hear that the card or deck did not come back. Uncaught, tapping Undo would close the app.
     @Suppress("TooGenericExceptionCaught")
     private fun restore(offer: UndoEvent) = viewModelScope.launch {
         try {

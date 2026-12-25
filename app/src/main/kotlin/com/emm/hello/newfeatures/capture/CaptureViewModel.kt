@@ -102,6 +102,8 @@ class CaptureViewModel(
         viewModelScope.launch { save(deck = deck, current = current) }
     }
 
+    // Any failure but a rejected word: the user hears the card was not saved and can press Save again. Uncaught, it would close the app.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun save(deck: Deck, current: CaptureUiState) {
         try {
             if (current.isManual) {

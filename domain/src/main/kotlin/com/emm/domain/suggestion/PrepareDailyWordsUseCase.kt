@@ -17,6 +17,7 @@ class PrepareDailyWordsUseCase(
         return fetchNewBatch()?.takeIf { batch -> batch.words.isNotEmpty() }
     }
 
+    // Without new words there is no daily notification, and the user is not told. Uncaught, the error would fail the daily worker.
     @Suppress("TooGenericExceptionCaught")
     private suspend fun fetchNewBatch(): WordSuggestions? = try {
         refreshSuggestedWords()
