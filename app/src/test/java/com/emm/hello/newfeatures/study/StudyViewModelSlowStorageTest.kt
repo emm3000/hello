@@ -177,10 +177,12 @@ class StudyViewModelSlowStorageTest {
         StudyUiIntent.ReviewAnswered(state.value.currentItem, ReviewGrade.GOOD)
 
     private fun StudyViewModel.gradeUntilFinished(awaitSave: () -> Unit) {
-        while (!state.value.sessionFinished) {
+        repeat(MAX_ANSWERS) {
+            if (state.value.sessionFinished) return
             onIntent(answerForCardOnScreen())
             awaitSave()
         }
+        assertThat(state.value.sessionFinished).isTrue()
     }
 
     private fun makeViewModel(
@@ -259,3 +261,4 @@ class StudyViewModelSlowStorageTest {
 private val sessionWords: List<String> = listOf("a", "b", "c")
 private const val LOAD_DURATION_MS: Long = 20
 private const val SAVE_DURATION_MS: Long = 20
+private const val MAX_ANSWERS: Int = 20
