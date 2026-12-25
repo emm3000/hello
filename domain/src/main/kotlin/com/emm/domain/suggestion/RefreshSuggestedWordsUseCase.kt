@@ -21,15 +21,14 @@ class RefreshSuggestedWordsUseCase(
         return stored
     }
 
-    private suspend fun buildRequest(history: SuggestionHistory): WordSuggestionRequest = WordSuggestionRequest(
-        recentWords = savedWordsRepository.fetchRecentWords(SuggestedWordFilter.RECENT_WORDS_LIMIT),
-        excludedSituations = history.situations.distinct().take(EXCLUDED_SITUATIONS_LIMIT),
-        excludedWords = history.words.distinct().take(EXCLUDED_WORDS_LIMIT),
-    )
+    private suspend fun buildRequest(history: SuggestionHistory): WordSuggestionRequest =
+        WordSuggestionRequest.withinServerLimits(
+            recentWords = savedWordsRepository.fetchRecentWords(SuggestedWordFilter.RECENT_WORDS_LIMIT),
+            excludedSituations = history.situations.distinct(),
+            excludedWords = history.words.distinct(),
+        )
 
     companion object {
-        const val EXCLUDED_SITUATIONS_LIMIT: Int = 30
-        const val EXCLUDED_WORDS_LIMIT: Int = 120
         val HISTORY_RETENTION: Duration = Duration.ofDays(60)
     }
 }

@@ -84,6 +84,20 @@ class PrepareDailyWordsUseCaseTest {
         assertEquals(1, suggestionRepository.calls)
     }
 
+    @Test
+    fun `the request for the daily words leaves out a saved text over 64 characters`() = runTest {
+        val suggestionRepository = FakeWordSuggestionRepository(result = FRESH_BATCH)
+        val useCase: PrepareDailyWordsUseCase = buildUseCase(
+            cache = FakeWordSuggestionCache(),
+            suggestionRepository = suggestionRepository,
+            cardWords = listOf("borrow", "b".repeat(65), "receipt"),
+        )
+
+        useCase()
+
+        assertEquals(listOf("borrow", "receipt"), suggestionRepository.receivedRequest?.recentWords)
+    }
+
     private suspend fun assertOfflineReturnsNullWithoutCall(cache: FakeWordSuggestionCache) {
         val suggestionRepository = FakeWordSuggestionRepository(result = FRESH_BATCH)
         val useCase: PrepareDailyWordsUseCase = buildUseCase(

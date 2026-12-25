@@ -95,6 +95,42 @@ class RefreshSuggestedWordsUseCaseTest {
     }
 
     @Test
+    fun `invoke leaves out the saved texts the server refuses and still sends the others`() = runTest {
+        val longestAccepted: String = "a".repeat(64)
+        val savedWordsRepository = FakeSavedWordsRepository(
+            words = listOf("borrow", "b".repeat(65), "", longestAccepted, "receipt"),
+        )
+        val suggestionRepository = FakeWordSuggestionRepository()
+
+        buildUseCase(savedWordsRepository, suggestionRepository)()
+
+        assertEquals(
+            listOf("borrow", longestAccepted, "receipt"),
+            suggestionRepository.receivedRequest?.recentWords,
+        )
+    }
+
+    @Test
+    fun `invoke leaves out the past situations over 200 characters and the past words over 120`() = runTest {
+        val longestSituation: String = "s".repeat(200)
+        val longestWord: String = "w".repeat(120)
+        val suggestionRepository = FakeWordSuggestionRepository()
+        val historyRepository = FakeSuggestionHistoryRepository(
+            entries = listOf(
+                SuggestionHistoryEntry("s".repeat(201), isSituation = true, shownAt = minutesAgo(1)),
+                SuggestionHistoryEntry(longestSituation, isSituation = true, shownAt = minutesAgo(2)),
+                SuggestionHistoryEntry("w".repeat(121), isSituation = false, shownAt = minutesAgo(1)),
+                SuggestionHistoryEntry(longestWord, isSituation = false, shownAt = minutesAgo(2)),
+            ),
+        )
+
+        buildUseCase(suggestionRepository = suggestionRepository, historyRepository = historyRepository)()
+
+        assertEquals(listOf(longestSituation), suggestionRepository.receivedRequest?.excludedSituations)
+        assertEquals(listOf(longestWord), suggestionRepository.receivedRequest?.excludedWords)
+    }
+
+    @Test
     fun `invoke drops a candidate already shown in the history`() = runTest {
         val suggestionRepository = FakeWordSuggestionRepository(
             result = WordSuggestions(

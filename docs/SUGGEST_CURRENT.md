@@ -29,6 +29,7 @@ A **batch** is one situation with its words.
 - The prompt asks for 3 words and 3 phrases, one step above the level that the user's last 20 cards suggest. The app does not check how many come back.
 - The history holds each stored situation and word. It is written with the batch, in one transaction, so a batch counts as shown even if nobody opened it. A new request first deletes what is older than 60 days.
 - The request tells the AI to avoid the last 30 situations and 120 words of the history. These are also the most the server accepts (`schema.ts`), so raise them there first.
+- A text that the server would refuse is left out: a saved word over 64 characters, a past situation over 200 or a past word over 120. One of them would make the whole request fail. The limits are in `WordSuggestionRequest.kt`.
 - **A word of a new batch is dropped** when it is already a card in any deck, is in the history, comes twice, or has no translation. Accents and capital letters do not make a word different.
 - When the stored batch is read, only the words that have become cards are left out. It must not be compared with the history: its own words are already there, so every batch would look empty and cause a new paid request.
 
@@ -58,5 +59,5 @@ A **batch** is one situation with its words.
 - A situation can repeat: the AI is asked to avoid it, and the app does not check.
 - The user cannot choose the situation, or change a word before adding it.
 - The error screen always says "Check your connection", even when the credits ran out.
-- The server refuses a request with a saved word over 64 characters, a past situation over 200 or a past word over 120. The app does not check this. A long sentence among the last 20 cards makes every request fail.
+- A past situation or word left out for its length is not in the list the AI is told to avoid, so it can come back. The app still drops a repeated word, but not a repeated situation.
 - If the notification's work and the screen ask at the same moment, both requests are made.
