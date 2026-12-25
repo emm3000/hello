@@ -77,6 +77,7 @@ paths_of() {
   case $1 in
     shell) echo 'scripts/ .githooks/' ;;
     length) echo 'app/src/main/ data/src/main/ domain/src/main/ config/file-length-baseline.txt scripts/file-length' ;;
+    imports) echo 'app/src/ scripts/feature-imports' ;;
     gradle) echo 'app/ data/ domain/ build-logic/ config/ gradle/ gradlew gradlew.bat build.gradle.kts settings.gradle.kts gradle.properties' ;;
     migration) echo 'data/src/main/sqldelight/ data/src/test/kotlin/com/emm/data/migration/' ;;
     assemble) echo 'app/src/main/AndroidManifest.xml app/src/main/res/ app/build.gradle.kts build-logic/ gradle/ build.gradle.kts settings.gradle.kts gradle.properties' ;;
@@ -92,7 +93,7 @@ is_changed() {
 }
 
 if [ "$plan" = true ]; then
-  for step in shell length gradle migration assemble functions sql; do
+  for step in shell length imports gradle migration assemble functions sql; do
     if is_changed "$step"; then echo "$step=true"; else echo "$step=false"; fi
   done
   exit 0
@@ -141,6 +142,13 @@ if is_changed length; then
   scripts/file-length
 else
   skipped length
+fi
+
+step imports
+if is_changed imports; then
+  scripts/feature-imports
+else
+  skipped imports
 fi
 
 step gradle

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+cd "$repo_root"
+
+names_inside_a_feature() {
+  git grep --untracked -noE 'newfeatures\.[a-z][A-Za-z0-9_]*\.([A-Za-z0-9_]+|\*)' -- 'app/src/*/newfeatures/*/*.kt' ||
+    [ $? -eq 1 ]
+}
+
+names_inside_a_feature | awk -F: '
+  {
+    split($1, path, "/newfeatures/")
+    split(path[2], folders, "/")
+    split($3, name, ".")
+    own = folders[1]
+    used = name[2]
+    type = name[3]
+  }
+  used != own && used != "shared" && type !~ /^[A-Z].*Route$/ {
+    printf "%s:%d: %s uses %s.%s. Move the shared piece to newfeatures/shared; only a Route may be used from another feature.\n", $1, $2, own, used, type
+    failed = 1
+  }
+  END { exit failed }
+'

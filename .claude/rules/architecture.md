@@ -28,6 +28,12 @@ data -> domain
 - `:data` never depends on `:app`.
 - `HelloDb` is the source of truth for reads and writes.
 
+## A feature knows another feature only by its route
+
+A feature is a package under `newfeatures/`. From another feature it uses only the `<Feature>Route`, to navigate there. Code that two features need lives in `newfeatures/shared`, which follows the same rule: it uses a feature only by its route.
+
+This binds `main`, `test` and `androidTest`, however the name is written: import, wildcard, alias or fully qualified. `NewRoot.kt` and `di/` assemble the features, so they are outside it. `scripts/feature-imports` enforces it in `scripts/check`.
+
 ## Dependency inversion is the seam
 
 The domain declares the contract; the infrastructure obeys it. The domain never imports an implementation.
@@ -58,7 +64,8 @@ Naming lives in `naming.md`. This is the flow.
 - **One public entry point.** The ViewModel exposes `onIntent(intent: <Feature>UiIntent)`. Nothing else is public except the state and effect streams.
 - **State is a `StateFlow`, effects are one-shot.** Effects (navigation, toasts, dialogs) are emitted once and consumed once. An effect is never stored in `UiState`, because state replays on recomposition and configuration change and would fire the effect twice.
 - **The screen is stateless.** `<Feature>Screen` receives the state and a lambda that dispatches intents. It never holds business state, never touches a repository, never touches a use case, never injects a ViewModel.
-- **The route wires everything.** `<Feature>Route` obtains the ViewModel through Koin, collects state, passes the dispatch lambda down, and consumes effects.
+- **The route is the address.** `<Feature>Route` is the `NavKey`: the feature's name on the back stack plus the arguments it opens with.
+- **The destination wires everything.** `<Feature>Destination`, in the same file, obtains the ViewModel through Koin, collects state, passes the dispatch lambda down, and consumes effects.
 - **Intents describe what the user did**, not what the ViewModel should do. Local UI state that has no business meaning — a card's flipped face, an expanded section — may stay as `remember` inside the composable.
 
 ## When a new dependency crosses a layer
