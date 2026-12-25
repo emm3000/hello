@@ -2,7 +2,7 @@
 name: reviewer
 description: Read-only two-axis review (standards and spec) of one ticket branch or of the pending diff. Use after a peer reports a branch and head SHA, or on the owner's pending diff. Returns MERGE or FIX FIRST with blocking items only.
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Bash
 skills:
   - mattpocock-skills:code-review

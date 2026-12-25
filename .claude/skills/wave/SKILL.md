@@ -26,13 +26,13 @@ Rows are ordered by blast radius: how much a mistake breaks and whether `scripts
 | --- | --- | --- | --- |
 | 1 | Markdown, copy in `strings.xml` (both locales), renames, a curated deck's data, applying an already designed diff; every criterion is a command with fixed output | sonnet:low | none |
 | 2 | Code the gate catches, in one feature: one screen, one ViewModel rule, one use case, one repository function with its test | opus:medium | `mattpocock-skills:tdd` for behavior; evidence for a screen |
-| 3 | Traps where the gate stays green on a wrong answer: a `core/ui` `H*` default or theme token that restyles N screens, `navigation/`, `startup/`, a Koin module in `di/`, analytics events (the Play Data safety form depends on them), Gradle files, `libs.versions.toml`, `build-logic/`, detekt config, `AndroidManifest.xml`, a new dependency, `.github/`, `.claude/`, `scripts/`, `.githooks/` | opus:high | evidence of every affected screen; a new dependency names the build |
+| 3 | Traps where the gate stays green on a wrong answer: a `core/ui` `H*` default or theme token that restyles N screens, `navigation/`, `startup/`, a Koin module in `di/`, analytics events (the Play Data safety form depends on them), Gradle files, `libs.versions.toml`, `build-logic/`, detekt config, `AndroidManifest.xml`, a new dependency, `.github/`, `.claude/`, `scripts/`, `.githooks/` | opus:medium | evidence of every affected screen; a new dependency names the build |
 | 4 | A SQLDelight migration, backup/export, account deletion, App Check or auth, `supabase/functions/` or `supabase/migrations/`, anything that can lose user data | opus:high | wave of one for a migration; `.claude/rules/sqldelight.md` read before the first edit; a test per failure branch |
 | 5 | Design: identity, icons, tokens or a screen mockup as an artifact | fable:high | no branch: the peer publishes the artifact, appends its URL under the ticket's `## Comments`, and the orchestrator sets `Status: done` on `main` |
 
 | Role | Model:effort |
 | --- | --- |
-| `reviewer` agent | opus:high |
+| `reviewer` agent | opus:medium |
 | `reviewer-light` agent: only docs, copy, renames or a restyle with no `core/ui` default or token change | sonnet:medium |
 | `ticket-writer` agent | opus:medium |
 | Orchestrator (set with `/model`) | opus:medium |
@@ -41,6 +41,7 @@ Every row is a bet until the dispatch log says otherwise. A row with two first-r
 
 - Inherited bet (pichanga, cabildo, myGame): row 2 starts at opus:medium, because a Sonnet row-2 run elsewhere shipped code the compiler accepted and the rules rejected.
 - Inherited bet: a sweep that needs judgment per line (which duplicate is real, which comment survives) is row 3.
+- Owner, 2026-12-24: row 3 and `reviewer` went from opus:high to opus:medium, following myGame, whose log shows no fewer judgment errors at high (13 % at both efforts; the work and the model versions differ, so it is a hint, not proof). Row 4 stays at opus:high: the user's data lives only on the phone, so a loss has no server copy to restore. Applies to tickets from 26 on.
 
 ## Steps
 
