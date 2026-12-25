@@ -69,9 +69,8 @@ private data class ReviewColumns(
     val productionSince: Long?,
 )
 
-// nextReviewAt is deliberately not stamped with "now": a never-reviewed card, or one whose
-// stored nextReviewAt is already past, must keep surfacing as due, and the live clock would
-// break the nextReviewAt >= lastReviewedAt invariant once real review data is read elsewhere.
+// A stored nextReviewAt is kept as it is, even when it is past, so an overdue card stays due.
+// A card with no review gets the current time from FsrsCard.new, so it is due from the start.
 private fun ReviewColumns.toFsrsCard(): FsrsCard {
     val hasMissingColumn: Boolean = listOf(
         flashcardId,
