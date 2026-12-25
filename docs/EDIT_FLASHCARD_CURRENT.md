@@ -69,7 +69,10 @@ Supported intents:
 - validates state
 - builds `UpdateFlashcardInput(flashcardId, word, meaning = current.meaning, translation, phonetic, partOfSpeech, examples = mergedExamples(current))`
 - `mergedExamples`: if both example fields are blank the first loaded example is dropped; otherwise the first loaded example is copied with the new `text` / `translation`, or a new `Example(exampleId = "", type = "")` is created when the card had none. Loaded examples after the first are appended untouched.
-- calls `UpdateFlashcardUseCase`, which persists via `FlashcardRepository.update` (a blank `word` is still rejected there; a blank `meaning` is not) and then, only when the submitted `meaning` is non-blank, re-fetches the card and flips its `enrichmentStatus` from `FAILED` to `ENRICHED` — `PENDING` and `ENRICHED` are left untouched, and a blank `meaning` never triggers the re-fetch. This is how filling in a `FAILED` card by hand makes it studiable again, since the `StudiableFlashcard` view only selects `ENRICHED` cards.
+- calls `UpdateFlashcardUseCase`, which rejects a blank `word` and persists via `FlashcardRepository.update`. A blank `meaning` is accepted.
+- **An edit with a translation or a meaning completes the card** (`UpdateFlashcardInput.completesCard`). In the same transaction as the fields, `update` sets a `PENDING` or `FAILED` card to `ENRICHED` and clears its failure, like a card written in Capture's manual mode: it is due in Study, since the `StudiableFlashcard` view only selects `ENRICHED` cards, and the AI never writes on it.
+- An edit that leaves both blank keeps the status. A `PENDING` card is then prepared with the word as it reads now, and the AI's note replaces the other fields. A `FAILED` card stays `FAILED`.
+- `CAPTURE_CURRENT.md` §Enrichment pipeline says what happens when the edit lands while the AI is answering.
 - on success: emits `ShowMessage(R.string.card_updated_message)` then `NavigateBack`
 - on error: `ShowMessage(R.string.error_save_card)` + releases `isSubmitting`
 

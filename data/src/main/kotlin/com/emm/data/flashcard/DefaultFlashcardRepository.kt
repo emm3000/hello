@@ -8,12 +8,10 @@ import com.emm.data.FlashcardWithExamples
 import com.emm.data.HelloDb
 import com.emm.data.localfirst.LocalFirstWrite
 import com.emm.domain.flashcard.CreateFlashcardInput
-import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Example
 import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
-import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import java.time.Instant
@@ -93,9 +91,11 @@ class DefaultFlashcardRepository(
         examples: List<Example>,
         flashcardId: FlashcardId,
     ) = withContext(ioDispatcher) {
+        val now: Long = Instant.now().toEpochMilli()
+
         db.transaction {
             dao.requireFlashcardNotDeleted(flashcardId.value)
-            populate(examples, flashcardId.value)
+            db.replaceExamples(examples = examples, flashcardId = flashcardId.value, now = now)
         }
     }
 
@@ -105,59 +105,13 @@ class DefaultFlashcardRepository(
         val now: Long = Instant.now().toEpochMilli()
         val cardId: String = input.flashcardId.value
 
-        db.transactionWithResult {
+        db.transaction {
             dao.requireFlashcardNotDeleted(cardId)
 
-            dao.update(
-                word = input.word,
-                meaning = input.meaning,
-                translation = input.translation,
-                phonetic = input.phonetic,
-                partOfSpeech = input.partOfSpeech,
-                type = input.noteType,
-                note = input.noteSummary,
-                register = input.register,
-                levelBand = input.levelBand,
-                domain = input.learningDomain,
-                lemma = input.lemma,
-                whyUseful = input.whyUseful,
-                usagePattern = input.usagePattern,
-                irregularFormsJson = json.encodeToString(input.irregularForms),
-                collocationsJson = json.encodeToString(input.collocations),
-                commonMistake = input.commonMistake,
-                confusableWithJson = json.encodeToString(input.confusableWith),
-                clozeSentence = input.clozeSentence,
-                sourceContext = input.sourceContext,
-                warningsJson = json.encodeToString(input.warnings),
-                updatedAt = now,
-                id = cardId,
-            )
-
+            dao.updateContent(input = input, json = json, now = now)
             syncExamples(cardId = cardId, now = now, input = input)
-
-            Unit
+            if (input.completesCard) dao.markEnriched(flashcardId = cardId, now = now)
         }
-    }
-
-    override suspend fun updateEnrichmentStatus(
-        flashcardId: FlashcardId,
-        status: EnrichmentStatus,
-        failure: EnrichmentFailure?,
-    ): Unit = withContext(ioDispatcher) {
-        dao.setEnrichmentStatus(
-            enrichmentStatus = status.name,
-            enrichmentFailureReason = failure?.reason,
-            enrichmentFailureCode = failure?.cause?.toWire(),
-            updatedAt = Instant.now().toEpochMilli(),
-            id = flashcardId.value,
-        )
-    }
-
-    override suspend fun recordPromptVersion(
-        flashcardId: FlashcardId,
-        promptVersion: Int,
-    ): Unit = withContext(ioDispatcher) {
-        dao.setPromptVersion(promptVersion = promptVersion.toLong(), id = flashcardId.value)
     }
 
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = withContext(ioDispatcher) {
@@ -227,24 +181,6 @@ class DefaultFlashcardRepository(
                     deletedAt = null,
                 )
             }
-        }
-    }
-
-    private fun populate(examples: List<Example>, flashcardId: String) {
-        val now: Long = Instant.now().toEpochMilli()
-        dao.softDeleteExamplesByFlashcard(now = now, flashcardId = flashcardId)
-        examples.forEach {
-            val exampleId: String = UUID.randomUUID().toString()
-            exampleDao.insert(
-                id = exampleId,
-                flashcardId = flashcardId,
-                text = it.text,
-                translation = it.translation,
-                type = it.type,
-                createdAt = now,
-                updatedAt = now,
-                deletedAt = null,
-            )
         }
     }
 

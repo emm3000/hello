@@ -26,6 +26,7 @@ class DefaultFlashcardRepositoryEnrichmentFailureTest {
 
     private lateinit var db: HelloDb
     private lateinit var subject: DefaultFlashcardRepository
+    private lateinit var enrichments: DefaultFlashcardEnrichmentRepository
     private lateinit var library: DefaultLibraryRepository
 
     @Before
@@ -34,6 +35,7 @@ class DefaultFlashcardRepositoryEnrichmentFailureTest {
         HelloDb.Schema.create(driver)
         db = HelloDb(driver)
         subject = DefaultFlashcardRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
+        enrichments = DefaultFlashcardEnrichmentRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
         library = DefaultLibraryRepository(db = db, ioDispatcher = Dispatchers.IO)
     }
 
@@ -51,7 +53,7 @@ class DefaultFlashcardRepositoryEnrichmentFailureTest {
 
         expectedWires.forEach { (cause, wire) ->
             val cardId: FlashcardId = createFlashcard()
-            subject.updateEnrichmentStatus(cardId, EnrichmentStatus.FAILED, EnrichmentFailure(cause, "reason"))
+            enrichments.markFailedIfStillPending(cardId, EnrichmentFailure(cause, "reason"))
 
             assertEquals(wire, storedCode(cardId))
             assertEquals(cause, subject.fetchById(cardId).flashcard.enrichmentFailureCause)
@@ -85,13 +87,9 @@ class DefaultFlashcardRepositoryEnrichmentFailureTest {
     @Test
     fun `observeById reflects a card moved back to pending`() = runTest {
         val cardId: FlashcardId = createFlashcard()
-        subject.updateEnrichmentStatus(
-            cardId,
-            EnrichmentStatus.FAILED,
-            EnrichmentFailure(EnrichmentFailureCause.Technical, null),
-        )
+        enrichments.markFailedIfStillPending(cardId, EnrichmentFailure(EnrichmentFailureCause.Technical, null))
 
-        DefaultFlashcardEnrichmentRepository(db = db, ioDispatcher = Dispatchers.IO).markPending(listOf(cardId))
+        enrichments.markPending(listOf(cardId))
 
         val observed: Flashcard? = subject.observeById(cardId).first()?.flashcard
         assertEquals(EnrichmentStatus.PENDING, observed?.enrichmentStatus)
@@ -112,6 +110,7 @@ class DefaultFlashcardRepositoryEnrichmentFailureTest {
                 meaning = "meaning",
                 translation = "palabra",
                 phonetic = "",
+                enrichmentStatus = EnrichmentStatus.PENDING,
             ),
         )
     }

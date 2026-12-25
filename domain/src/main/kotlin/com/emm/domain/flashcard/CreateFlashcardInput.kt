@@ -57,4 +57,8 @@ data class UpdateFlashcardInput(
     val sourceContext: String = "",
     val warnings: List<String> = emptyList(),
     val examples: List<Example> = emptyList(),
-)
+) {
+
+    val completesCard: Boolean
+        get() = translation.isNotBlank() || meaning.isNotBlank()
+}

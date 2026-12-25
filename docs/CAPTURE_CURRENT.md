@@ -52,7 +52,7 @@ own, so decks installed from the Store never surface it. Editing the result is
 - `domain/src/main/kotlin/com/emm/domain/authoring/CaptureFlashcardUseCase.kt`
 - `domain/src/main/kotlin/com/emm/domain/authoring/CreateManualFlashcardUseCase.kt`
 - `domain/src/main/kotlin/com/emm/domain/authoring/EnrichCapturedFlashcardUseCase.kt`
-- `domain/src/main/kotlin/com/emm/domain/authoring/MarkEnrichmentFailedUseCase.kt`
+- `domain/src/main/kotlin/com/emm/domain/flashcard/FlashcardEnrichmentRepository.kt` — the writes of a finished enrichment, each only on a card still `PENDING`
 
 Entry points: `NewRoot` registers `CaptureRoute`; `Hoy` (the "Add a word"
 button, present in both its session-ready and nothing-due layouts),
@@ -184,17 +184,18 @@ requeuing every `PENDING` card on launch) never cancels an in-flight worker
 whose HTTP request the backend may have already charged.
 
 `FlashcardEnrichmentWorker` resolves `EnrichCapturedFlashcardUseCase` from
-Koin, which reads the stored word, calls
-`FlashcardGenerationRepository.generateLearningNote` with
-`FlashcardInputType.Word`, validates the note, writes it back through
-`repository.update`, records the prompt version, then `upsertExamples`, and
-sets the status to `ENRICHED`. On a validation failure the use case
+Koin, which reads the stored card and stops there unless it is `PENDING`.
+It calls `FlashcardGenerationRepository.generateLearningNote` with the word and
+`FlashcardInputType.Word`, validates the note and stores it through
+`FlashcardEnrichmentRepository.saveNoteIfStillPending`: fields, prompt version,
+examples and the `ENRICHED` status in one transaction, which first checks that
+the card is still `PENDING` with the word that was sent. On a validation failure the use case
 regenerates once, feeding the rejected issue codes back into the prompt,
 before giving up. `EnrichmentRetryPolicy.shouldRetry` decides per error: a
 `DomainValidationException`, `AmbiguousGenerationInputException`,
 `AppCheckRejectedException` or `GenerationCreditsExhaustedException` is not
 retried — the worker marks the card `FAILED` on the first attempt through
-`MarkEnrichmentFailedUseCase`; a `SessionExpiredException` or anything else
+`FlashcardEnrichmentRepository.markFailedIfStillPending`; a `SessionExpiredException` or anything else
 (timeout, 5xx, an unrecognized error) returns `Result.retry()` until
 `MAX_ATTEMPTS = 3`, then also marks it `FAILED`. Every `FAILED` card stores a
 typed `EnrichmentFailureCause` from `EnrichmentFailures.of`:
@@ -208,22 +209,34 @@ in `enrichmentFailureCode` (`technical`, `app_check_rejected`, `empty_input`,
 `FAILED` row with a `NULL` code reads as `Technical`. Nothing retries a
 `FAILED` card automatically: `AppStartupCoordinator` requeues only `PENDING`
 cards, and Capture has no retry control. A single card is retried from Card
-Detail — see `CARD_DETAIL_CURRENT.md`. A `FAILED` card can also be completed by hand,
-without retrying generation, by filling in its meaning from Edit Flashcard —
-see `EDIT_FLASHCARD_CURRENT.md`.
+Detail — see `CARD_DETAIL_CURRENT.md`.
 
-A card can be deleted, and the delete undone, while its enrichment runs.
-`update` and `upsertExamples` refuse a deleted card with an
-`IllegalStateException`, so it gains no example, and the prompt version and
-status writes leave a deleted card as it is. An undone card therefore comes
-back `PENDING` with at most one set of examples, and is enriched again:
+A `PENDING` or `FAILED` card can also be completed by hand, by saving a
+translation or a meaning from Edit Flashcard (`EDIT_FLASHCARD_CURRENT.md`). The
+AI never writes on it after that, whenever the edit lands:
 
-- A refused write makes the worker return `Result.retry()`, so the same work
-  runs again after its backoff, at least 5 minutes.
-- When the work had already ended (the enrichment failed for good on the
-  deleted card, or the delete landed between the examples and the `ENRICHED`
-  status), `AppStartupCoordinator` requeues the card on the next launch. Until
-  then it reads "Preparing…".
+- **Before the work runs**: the work ends as a success without calling the AI.
+- **While the AI is answering**: the answer is discarded, or the error ignored,
+  and the work ends as a success. There is no retry, the card is not marked
+  `FAILED` and no `enrichment_failed` event is sent.
+- **Between the error and the `FAILED` status**: the status is not written, and
+  the work ends the same way.
+
+An edit that only corrects the word keeps the card `PENDING`. If the AI was
+answering for the old word, that answer or error is dropped and the same work
+asks again with the corrected one, which costs another credit.
+
+A card can be deleted, and the delete undone, while its enrichment runs. The
+whole note is stored in one transaction that refuses a deleted card with an
+`IllegalStateException`, and a deleted card is never marked `FAILED`. An undone
+card therefore comes back `PENDING` with the examples it had, and is enriched
+again:
+
+- An attempt that finds the card deleted makes the worker return
+  `Result.retry()`, so the same work runs again after its backoff, at least 5
+  minutes.
+- When the work had already used its `MAX_ATTEMPTS`, `AppStartupCoordinator`
+  requeues the card on the next launch. Until then it reads "Preparing…".
 
 ## Screen
 

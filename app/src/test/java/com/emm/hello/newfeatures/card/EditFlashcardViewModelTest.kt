@@ -9,7 +9,6 @@ import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.flashcard.UpdateFlashcardUseCase
-import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.SystemClock
@@ -245,12 +244,6 @@ private class FakeFlashcardRepo(
     }
 
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
-    override suspend fun updateEnrichmentStatus(
-        flashcardId: FlashcardId,
-        status: EnrichmentStatus,
-        failure: EnrichmentFailure?,
-    ) = Unit
-    override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) = Unit
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long {
         if (deleteFails) error("delete failed")
         return DELETED_AT

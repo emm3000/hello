@@ -66,6 +66,7 @@ class GeneratedLearningNoteMapper {
             clozeSentence = note.clozeSentence,
             sourceContext = note.sourceContext,
             warnings = note.warnings,
+            examples = toExamples(note),
         )
     }
 

@@ -3,6 +3,7 @@ package com.emm.data.flashcard
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
 import com.emm.domain.flashcard.CreateFlashcardInput
+import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.ids.DeckId
@@ -40,18 +41,18 @@ class DefaultFlashcardRepositoryPromptVersionTest {
     }
 
     @Test
-    fun `recordPromptVersion stores the version on the card`() = runTest {
+    fun `a prepared card carries the prompt version of its note`() = runTest {
         val cardId: FlashcardId = createFlashcard()
 
-        subject.recordPromptVersion(cardId, 2)
+        saveNote(cardId, promptVersion = 2)
 
         assertEquals(2, subject.fetchById(cardId).flashcard.promptVersion)
     }
 
     @Test
-    fun `a later update never rewrites the recorded prompt version`() = runTest {
+    fun `a later edit never rewrites the recorded prompt version`() = runTest {
         val cardId: FlashcardId = createFlashcard()
-        subject.recordPromptVersion(cardId, 2)
+        saveNote(cardId, promptVersion = 2)
 
         subject.update(
             UpdateFlashcardInput(
@@ -67,6 +68,17 @@ class DefaultFlashcardRepositoryPromptVersionTest {
         assertEquals(2, flashcard.promptVersion)
     }
 
+    private suspend fun saveNote(cardId: FlashcardId, promptVersion: Int) {
+        val enrichments = DefaultFlashcardEnrichmentRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
+        val note = UpdateFlashcardInput(
+            flashcardId = cardId,
+            word = "word",
+            meaning = "a unit of language",
+            translation = "palabra",
+        )
+        enrichments.saveNoteIfStillPending(note = note, promptVersion = promptVersion, requestedWord = "word")
+    }
+
     private suspend fun createFlashcard(deckId: DeckId = insertDeck()): FlashcardId {
         return subject.create(
             CreateFlashcardInput(
@@ -75,6 +87,7 @@ class DefaultFlashcardRepositoryPromptVersionTest {
                 meaning = "meaning",
                 translation = "palabra",
                 phonetic = "",
+                enrichmentStatus = EnrichmentStatus.PENDING,
             ),
         )
     }

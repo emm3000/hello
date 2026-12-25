@@ -2,6 +2,8 @@ package com.emm.domain.authoring
 
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.FlashcardEnrichmentRepository
+import com.emm.domain.flashcard.UpdateFlashcardInput
+import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import kotlinx.coroutines.test.runTest
@@ -53,4 +55,15 @@ private class RecordingPendingEnrichmentRepository(
     }
 
     override suspend fun markPending(ids: List<FlashcardId>) = Unit
+
+    override suspend fun saveNoteIfStillPending(
+        note: UpdateFlashcardInput,
+        promptVersion: Int,
+        requestedWord: String,
+    ): Boolean = throw UnsupportedOperationException()
+
+    override suspend fun markFailedIfStillPending(
+        flashcardId: FlashcardId,
+        failure: EnrichmentFailure,
+    ): Boolean = throw UnsupportedOperationException()
 }

@@ -74,7 +74,7 @@ val storageModule: Module = module {
     }
     factoryOf(::DefaultFlashcardDuplicateRepository) bind FlashcardDuplicateRepository::class
     single<FlashcardEnrichmentRepository> {
-        DefaultFlashcardEnrichmentRepository(db = get(), ioDispatcher = Dispatchers.IO)
+        DefaultFlashcardEnrichmentRepository(db = get(), json = get(), ioDispatcher = Dispatchers.IO)
     }
     single<StudySessionRepository> {
         DefaultStudySessionRepository(db = get(), json = get(), ioDispatcher = Dispatchers.IO)

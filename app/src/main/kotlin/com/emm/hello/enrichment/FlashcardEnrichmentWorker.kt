@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.emm.domain.authoring.EnrichCapturedFlashcardUseCase
-import com.emm.domain.authoring.MarkEnrichmentFailedUseCase
+import com.emm.domain.flashcard.FlashcardEnrichmentRepository
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
@@ -26,13 +26,8 @@ class FlashcardEnrichmentWorker(
 
         val error: Throwable = enrich(flashcardId) ?: return Result.success()
 
-        if (!EnrichmentRetryPolicy.shouldRetry(error)) {
-            markFailed(flashcardId, error)
-            logError(TAG, "enrich:abandoned ${flashcardId.value} non_retryable")
-            return Result.failure()
-        }
-
-        return retryOrGiveUp(flashcardId, error)
+        val canRetry: Boolean = EnrichmentRetryPolicy.shouldRetry(error) && runAttemptCount + 1 < MAX_ATTEMPTS
+        return if (canRetry) Result.retry() else giveUp(flashcardId, error)
     }
 
     // The caller gets the error and decides: try later, or mark the card as failed. Uncaught, the card would never be marked as failed, and nothing would try it again until the app restarts.
@@ -59,18 +54,15 @@ class FlashcardEnrichmentWorker(
         }
     }
 
-    private suspend fun retryOrGiveUp(flashcardId: FlashcardId, error: Throwable): Result {
-        if (runAttemptCount + 1 < MAX_ATTEMPTS) return Result.retry()
-
-        markFailed(flashcardId, error)
-        logError(TAG, "enrich:abandoned ${flashcardId.value} after $MAX_ATTEMPTS attempts")
-        return Result.failure()
-    }
-
-    private suspend fun markFailed(flashcardId: FlashcardId, error: Throwable) {
+    private suspend fun giveUp(flashcardId: FlashcardId, error: Throwable): Result {
         val failure: EnrichmentFailure = EnrichmentFailures.of(error)
-        GlobalContext.get().get<MarkEnrichmentFailedUseCase>().invoke(flashcardId, failure)
+        val enrichmentRepository: FlashcardEnrichmentRepository = GlobalContext.get().get()
+        val isMarkedFailed: Boolean = enrichmentRepository.markFailedIfStillPending(flashcardId, failure)
+        if (!isMarkedFailed) return Result.success()
+
         GlobalContext.get().get<ProductAnalytics>().track(ProductEvent.EnrichmentFailed(failure.cause))
+        logError(TAG, "enrich:abandoned ${flashcardId.value} attempt=${runAttemptCount + 1}")
+        return Result.failure()
     }
 
     companion object {

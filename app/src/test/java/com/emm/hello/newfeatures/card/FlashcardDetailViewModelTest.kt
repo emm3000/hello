@@ -10,7 +10,6 @@ import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.flashcard.FlashcardEnrichmentRepository
 import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
-import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.EnrichmentFailureCause
 import com.emm.domain.generation.GenerationCredits
 import com.emm.domain.generation.GenerationCreditsRepository
@@ -254,12 +253,6 @@ class FlashcardDetailViewModelTest {
         }
         override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
         override suspend fun update(input: UpdateFlashcardInput) = throw UnsupportedOperationException()
-        override suspend fun updateEnrichmentStatus(
-            flashcardId: FlashcardId,
-            status: EnrichmentStatus,
-            failure: EnrichmentFailure?,
-        ) = Unit
-        override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) = Unit
         override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
         override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
         override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit

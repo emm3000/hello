@@ -47,7 +47,7 @@ Because Navigation 3 (1.1.7) renders only the top entry in single-pane and re-co
 
 On `Load`, `observeFlashcard()` cancels any previous observation and combines `FlashcardRepository.observeById(flashcardId)` with `GenerationCreditsRepository.observe()`:
 
-- every emission sets `flashcard = detail.flashcard`, `failedEnrichment` and `isLoading = false`, so a status change (`FAILED` → `PENDING` after a retry, then `ENRICHED` or `FAILED` when the worker finishes, or `FAILED` → `ENRICHED` after an edit) shows while the screen is open
+- every emission sets `flashcard = detail.flashcard`, `failedEnrichment` and `isLoading = false`, so a status change (`FAILED` → `PENDING` after a retry, then `ENRICHED` or `FAILED` when the worker finishes, or `PENDING` or `FAILED` → `ENRICHED` after an edit with a translation or a meaning) shows while the screen is open
 - a `null` card while still loading emits `LoadFailed(R.string.error_load_card)`; a `null` after load (the card was just deleted) is ignored
 - an error emits `LoadFailed(R.string.error_load_card)`; `CardDetailDestination` shows it as a `Toast` and navigates back
 

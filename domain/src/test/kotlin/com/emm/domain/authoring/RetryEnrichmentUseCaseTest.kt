@@ -121,6 +121,17 @@ private class RecordingEnrichmentRepository : FlashcardEnrichmentRepository {
     override suspend fun markPending(ids: List<FlashcardId>) {
         markedPending += ids
     }
+
+    override suspend fun saveNoteIfStillPending(
+        note: UpdateFlashcardInput,
+        promptVersion: Int,
+        requestedWord: String,
+    ): Boolean = throw UnsupportedOperationException()
+
+    override suspend fun markFailedIfStillPending(
+        flashcardId: FlashcardId,
+        failure: EnrichmentFailure,
+    ): Boolean = throw UnsupportedOperationException()
 }
 
 private class FixedCreditsRepository(private val credits: GenerationCredits?) : GenerationCreditsRepository {
@@ -145,12 +156,6 @@ private class SingleCardRepository(private val cause: EnrichmentFailureCause?) :
     override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
     override suspend fun update(input: UpdateFlashcardInput) = throw UnsupportedOperationException()
-    override suspend fun updateEnrichmentStatus(
-        flashcardId: FlashcardId,
-        status: EnrichmentStatus,
-        failure: EnrichmentFailure?,
-    ) = throw UnsupportedOperationException()
-    override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) = Unit
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit

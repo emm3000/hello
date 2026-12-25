@@ -4,17 +4,16 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
 import com.emm.domain.authoring.EnrichCapturedFlashcardUseCase
 import com.emm.domain.authoring.GeneratedLearningNoteMapper
-import com.emm.domain.authoring.MarkEnrichmentFailedUseCase
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Example
 import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardGenerationInput
 import com.emm.domain.flashcard.FlashcardGenerationRepository
-import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.toDefinitionEn
 import com.emm.domain.flashcard.toExpression
 import com.emm.domain.flashcard.toIntendedMeaningEs
+import com.emm.domain.generation.AmbiguousGenerationInputException
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.EnrichmentFailureCause
 import com.emm.domain.generation.EvaluationMode
@@ -46,6 +45,7 @@ class EnrichmentOfDeletedCardTest {
     private lateinit var driver: JdbcSqliteDriver
     private lateinit var db: HelloDb
     private lateinit var flashcards: DefaultFlashcardRepository
+    private lateinit var enrichments: DefaultFlashcardEnrichmentRepository
 
     @Before
     fun setUp() {
@@ -53,6 +53,7 @@ class EnrichmentOfDeletedCardTest {
         HelloDb.Schema.create(driver)
         db = HelloDb(driver)
         flashcards = DefaultFlashcardRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
+        enrichments = DefaultFlashcardEnrichmentRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
         db.deckQueries.insert(
             id = DECK_ID.value,
             name = "Travel",
@@ -81,31 +82,22 @@ class EnrichmentOfDeletedCardTest {
     }
 
     @Test
-    fun `a card deleted just before its examples are stored gains none, and is enriched again after undo`() = runTest {
+    fun `a card deleted while the AI fails reports an error to retry, and is enriched again after undo`() = runTest {
         capturePendingCard()
         var deletedAt = 0L
 
         val enrichment: Result<Unit> = runCatching {
-            enrich(beforeExamples = { deletedAt = flashcards.softDeleteFlashcard(CARD_ID) })
+            enrich(
+                duringGeneration = {
+                    deletedAt = flashcards.softDeleteFlashcard(CARD_ID)
+                    throw AmbiguousGenerationInputException("unknown word")
+                },
+            )
         }
-        assertEquals(emptyList<String>(), liveExamples())
-        assertTrue(enrichment.exceptionOrNull() is IllegalStateException)
+        assertTrue(enrichment.exceptionOrNull() is NoSuchElementException)
 
         flashcards.restoreFlashcard(CARD_ID, deletedAt)
         assertCard(EnrichmentStatus.PENDING, examples = emptyList())
-        assertEnrichedByNextAttempt()
-    }
-
-    @Test
-    fun `a card deleted just before it is marked enriched comes back pending, and is enriched again`() = runTest {
-        capturePendingCard()
-        var deletedAt = 0L
-
-        enrich(beforeStatus = { deletedAt = flashcards.softDeleteFlashcard(CARD_ID) })
-        assertEquals(emptyList<String>(), liveExamples())
-
-        flashcards.restoreFlashcard(CARD_ID, deletedAt)
-        assertCard(EnrichmentStatus.PENDING, examples = listOf(GENERATED_EXAMPLE))
         assertEnrichedByNextAttempt()
     }
 
@@ -129,15 +121,6 @@ class EnrichmentOfDeletedCardTest {
         flashcards.upsertExamples(listOf(example(EARLIER_EXAMPLE)), CARD_ID)
 
         enrich(duringGeneration = { deleteAndUndo() })
-
-        assertCard(EnrichmentStatus.ENRICHED, examples = listOf(GENERATED_EXAMPLE))
-    }
-
-    @Test
-    fun `a delete undone before the examples are stored ends enriched with one set of examples`() = runTest {
-        capturePendingCard()
-
-        enrich(beforeExamples = { deleteAndUndo() })
 
         assertCard(EnrichmentStatus.ENRICHED, examples = listOf(GENERATED_EXAMPLE))
     }
@@ -189,7 +172,6 @@ class EnrichmentOfDeletedCardTest {
     }
 
     private suspend fun assertEnrichedByNextAttempt() {
-        val enrichments = DefaultFlashcardEnrichmentRepository(db = db, ioDispatcher = Dispatchers.IO)
         assertEquals(listOf(CARD_ID), enrichments.findIdsByStatus(EnrichmentStatus.PENDING))
 
         enrich()
@@ -204,7 +186,7 @@ class EnrichmentOfDeletedCardTest {
 
     private suspend fun markEnrichmentFailed() {
         val failure = EnrichmentFailure(EnrichmentFailureCause.Technical, reason = null)
-        MarkEnrichmentFailedUseCase(flashcards)(CARD_ID, failure)
+        enrichments.markFailedIfStillPending(CARD_ID, failure)
     }
 
     private fun rejectNewExamples() {
@@ -229,13 +211,10 @@ class EnrichmentOfDeletedCardTest {
         )
     }
 
-    private suspend fun enrich(
-        duringGeneration: suspend () -> Unit = {},
-        beforeExamples: suspend () -> Unit = {},
-        beforeStatus: suspend () -> Unit = {},
-    ) {
+    private suspend fun enrich(duringGeneration: suspend () -> Unit = {}) {
         val enrichCapturedFlashcard = EnrichCapturedFlashcardUseCase(
-            repository = InterruptedRepository(flashcards, beforeExamples, beforeStatus),
+            flashcardRepository = flashcards,
+            enrichmentRepository = enrichments,
             generationRepository = InterruptedGeneration(duringGeneration),
             validateGeneratedLearningNoteUseCase = ValidateGeneratedLearningNoteUseCase(),
             generatedLearningNoteMapper = GeneratedLearningNoteMapper(),
@@ -248,27 +227,6 @@ class EnrichmentOfDeletedCardTest {
         .executeAsList()
         .filter { it.deletedAt == null }
         .map { it.text }
-
-    private class InterruptedRepository(
-        private val repository: FlashcardRepository,
-        private val beforeExamples: suspend () -> Unit,
-        private val beforeStatus: suspend () -> Unit,
-    ) : FlashcardRepository by repository {
-
-        override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) {
-            beforeExamples()
-            repository.upsertExamples(examples, flashcardId)
-        }
-
-        override suspend fun updateEnrichmentStatus(
-            flashcardId: FlashcardId,
-            status: EnrichmentStatus,
-            failure: EnrichmentFailure?,
-        ) {
-            beforeStatus()
-            repository.updateEnrichmentStatus(flashcardId, status, failure)
-        }
-    }
 
     private class InterruptedGeneration(
         private val duringGeneration: suspend () -> Unit,

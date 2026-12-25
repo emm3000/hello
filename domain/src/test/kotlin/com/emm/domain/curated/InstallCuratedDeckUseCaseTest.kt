@@ -8,7 +8,6 @@ import com.emm.domain.authoring.sampleWordNote
 import com.emm.domain.deck.CreateDeckInput
 import com.emm.domain.deck.DeckRepository
 import com.emm.domain.flashcard.CreateFlashcardInput
-import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.ExactDuplicateKey
 import com.emm.domain.flashcard.Example
 import com.emm.domain.flashcard.Expression
@@ -19,7 +18,6 @@ import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.flashcard.toExpression
 import com.emm.domain.flashcard.toIntendedMeaningEs
-import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.EvaluationMode
 import com.emm.domain.generation.GeneratedLearningNote
 import com.emm.domain.generation.GeneratedStudyCard
@@ -224,12 +222,6 @@ private class FakeFlashcardRepository : FlashcardRepository, FlashcardDuplicateR
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit
 
     override suspend fun update(input: UpdateFlashcardInput) = Unit
-    override suspend fun updateEnrichmentStatus(
-        flashcardId: FlashcardId,
-        status: EnrichmentStatus,
-        failure: EnrichmentFailure?,
-    ) = Unit
-    override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) = Unit
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
 }

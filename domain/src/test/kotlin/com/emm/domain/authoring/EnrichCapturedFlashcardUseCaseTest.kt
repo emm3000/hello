@@ -6,6 +6,7 @@ import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Example
 import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardDetail
+import com.emm.domain.flashcard.FlashcardEnrichmentRepository
 import com.emm.domain.flashcard.FlashcardGenerationInput
 import com.emm.domain.flashcard.FlashcardGenerationRepository
 import com.emm.domain.flashcard.FlashcardInputType
@@ -26,33 +27,30 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EnrichCapturedFlashcardUseCaseTest {
 
     @Test
-    fun `invoke applies the generated note and marks the card enriched`() = runTest {
-        val repository = RecordingRepository()
+    fun `invoke saves the generated note with its example`() = runTest {
+        val repository = PendingCardRepository()
         val useCase: EnrichCapturedFlashcardUseCase = useCase(
             repository = repository,
             generationRepository = NoteGenerationRepository(outcomes = listOf(Result.success(sampleWordNote()))),
         )
 
-        val status: EnrichmentStatus = useCase(FLASHCARD_ID)
+        useCase(FLASHCARD_ID)
 
-        val applied: UpdateFlashcardInput = requireNotNull(repository.lastUpdate)
-        assertEquals(EnrichmentStatus.ENRICHED, status)
-        assertEquals(EnrichmentStatus.ENRICHED, repository.lastStatus)
+        val applied: UpdateFlashcardInput = repository.savedNotes.single()
         assertEquals(FLASHCARD_ID, applied.flashcardId)
         assertEquals("borrow", applied.word)
         assertEquals("pedir prestado", applied.translation)
-        assertEquals(listOf("Can I borrow your pen?"), repository.lastExamples.map { it.text })
+        assertEquals(listOf("Can I borrow your pen?"), applied.examples.map { it.text })
     }
 
     @Test
-    fun `invoke records the prompt version of the generated note before marking the card enriched`() = runTest {
-        val repository = RecordingRepository()
+    fun `invoke saves the prompt version of the generated note`() = runTest {
+        val repository = PendingCardRepository()
         val useCase: EnrichCapturedFlashcardUseCase = useCase(
             repository = repository,
             generationRepository = NoteGenerationRepository(
@@ -62,16 +60,12 @@ class EnrichCapturedFlashcardUseCaseTest {
 
         useCase(FLASHCARD_ID)
 
-        assertEquals(listOf(FLASHCARD_ID to 2), repository.recordedPromptVersions)
-        assertEquals(
-            listOf("update", "recordPromptVersion", "upsertExamples", "updateEnrichmentStatus"),
-            repository.writes,
-        )
+        assertEquals(listOf(2), repository.savedPromptVersions)
     }
 
     @Test
-    fun `invoke records prompt version zero when the generated note carries no version`() = runTest {
-        val repository = RecordingRepository()
+    fun `invoke saves prompt version zero when the generated note carries no version`() = runTest {
+        val repository = PendingCardRepository()
         val useCase: EnrichCapturedFlashcardUseCase = useCase(
             repository = repository,
             generationRepository = NoteGenerationRepository(outcomes = listOf(Result.success(sampleWordNote()))),
@@ -79,14 +73,14 @@ class EnrichCapturedFlashcardUseCaseTest {
 
         useCase(FLASHCARD_ID)
 
-        assertEquals(listOf(FLASHCARD_ID to 0), repository.recordedPromptVersions)
+        assertEquals(listOf(0), repository.savedPromptVersions)
     }
 
     @Test
     fun `invoke generates from the captured word`() = runTest {
         val generationRepository = NoteGenerationRepository(outcomes = listOf(Result.success(sampleWordNote())))
         val useCase: EnrichCapturedFlashcardUseCase = useCase(
-            repository = RecordingRepository(),
+            repository = PendingCardRepository(),
             generationRepository = generationRepository,
         )
 
@@ -99,7 +93,7 @@ class EnrichCapturedFlashcardUseCaseTest {
 
     @Test
     fun `invoke propagates the generation error without storing anything`() = runTest {
-        val repository = RecordingRepository()
+        val repository = PendingCardRepository()
         val generationRepository = NoteGenerationRepository(
             outcomes = listOf(Result.failure(IllegalStateException("boom"))),
         )
@@ -110,14 +104,13 @@ class EnrichCapturedFlashcardUseCaseTest {
 
         assertFailsWith<IllegalStateException> { useCase(FLASHCARD_ID) }
 
-        assertNull(repository.lastStatus)
-        assertNull(repository.lastUpdate)
+        assertTrue(repository.savedNotes.isEmpty())
         assertEquals(1, generationRepository.inputs.size)
     }
 
     @Test
     fun `invoke propagates the credits error without storing anything`() = runTest {
-        val repository = RecordingRepository()
+        val repository = PendingCardRepository()
         val creditsError = GenerationCreditsExhaustedException(resetAt = Instant.EPOCH)
         val useCase: EnrichCapturedFlashcardUseCase = useCase(
             repository = repository,
@@ -126,13 +119,12 @@ class EnrichCapturedFlashcardUseCaseTest {
 
         assertFailsWith<GenerationCreditsExhaustedException> { useCase(FLASHCARD_ID) }
 
-        assertNull(repository.lastStatus)
-        assertNull(repository.lastUpdate)
+        assertTrue(repository.savedNotes.isEmpty())
     }
 
     @Test
     fun `invoke regenerates once when the first note fails validation and the second note is valid`() = runTest {
-        val repository = RecordingRepository()
+        val repository = PendingCardRepository()
         val invalidNote = sampleWordNote().copy(cards = emptyList())
         val generationRepository = NoteGenerationRepository(
             outcomes = listOf(Result.success(invalidNote), Result.success(sampleWordNote())),
@@ -142,9 +134,9 @@ class EnrichCapturedFlashcardUseCaseTest {
             generationRepository = generationRepository,
         )
 
-        val status: EnrichmentStatus = useCase(FLASHCARD_ID)
+        useCase(FLASHCARD_ID)
 
-        assertEquals(EnrichmentStatus.ENRICHED, status)
+        assertEquals(1, repository.savedNotes.size)
         assertEquals(2, generationRepository.inputs.size)
         assertTrue(generationRepository.inputs[0].previousIssues.isEmpty())
         val expectedIssues = ValidateGeneratedLearningNoteUseCase()(invalidNote).errors
@@ -155,7 +147,7 @@ class EnrichCapturedFlashcardUseCaseTest {
     @Test
     fun `invoke regenerates once when the repository throws a validation error and the second attempt succeeds`() =
         runTest {
-            val repository = RecordingRepository()
+            val repository = PendingCardRepository()
             val issues = listOf(ValidationIssue.Error(IssueCode.MissingUsagePattern, "usage_pattern"))
             val generationRepository = NoteGenerationRepository(
                 outcomes = listOf(
@@ -168,9 +160,9 @@ class EnrichCapturedFlashcardUseCaseTest {
                 generationRepository = generationRepository,
             )
 
-            val status: EnrichmentStatus = useCase(FLASHCARD_ID)
+            useCase(FLASHCARD_ID)
 
-            assertEquals(EnrichmentStatus.ENRICHED, status)
+            assertEquals(1, repository.savedNotes.size)
             assertEquals(2, generationRepository.inputs.size)
             assertEquals(issues, generationRepository.inputs[1].previousIssues)
         }
@@ -178,7 +170,7 @@ class EnrichCapturedFlashcardUseCaseTest {
     @Test
     fun `invoke propagates the second validation error without storing anything when both attempts fail`() =
         runTest {
-            val repository = RecordingRepository()
+            val repository = PendingCardRepository()
             val invalidNote = sampleWordNote().copy(cards = emptyList())
             val generationRepository = NoteGenerationRepository(
                 outcomes = listOf(Result.success(invalidNote), Result.success(invalidNote)),
@@ -191,16 +183,16 @@ class EnrichCapturedFlashcardUseCaseTest {
             assertFailsWith<DomainValidationException> { useCase(FLASHCARD_ID) }
 
             assertEquals(2, generationRepository.inputs.size)
-            assertNull(repository.lastStatus)
-            assertNull(repository.lastUpdate)
+            assertTrue(repository.savedNotes.isEmpty())
         }
 
     private fun useCase(
-        repository: FlashcardRepository,
+        repository: PendingCardRepository,
         generationRepository: FlashcardGenerationRepository,
     ): EnrichCapturedFlashcardUseCase {
         return EnrichCapturedFlashcardUseCase(
-            repository = repository,
+            flashcardRepository = repository,
+            enrichmentRepository = repository,
             generationRepository = generationRepository,
             validateGeneratedLearningNoteUseCase = ValidateGeneratedLearningNoteUseCase(),
             generatedLearningNoteMapper = GeneratedLearningNoteMapper(),
@@ -212,46 +204,48 @@ class EnrichCapturedFlashcardUseCaseTest {
     }
 }
 
-private class RecordingRepository : FlashcardRepository {
+private class PendingCardRepository : FlashcardRepository, FlashcardEnrichmentRepository {
 
-    var lastUpdate: UpdateFlashcardInput? = null
-    var lastStatus: EnrichmentStatus? = null
-    var lastExamples: List<Example> = emptyList()
-    val writes: MutableList<String> = mutableListOf()
-    val recordedPromptVersions: MutableList<Pair<FlashcardId, Int>> = mutableListOf()
+    val savedNotes: MutableList<UpdateFlashcardInput> = mutableListOf()
+    val savedPromptVersions: MutableList<Int> = mutableListOf()
 
-    override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail {
-        return FlashcardDetail(flashcard = Flashcard.empty(SystemClock).copy(id = id, word = "borrow"))
+        val card: Flashcard = Flashcard.empty(SystemClock).copy(
+            id = id,
+            word = "borrow",
+            enrichmentStatus = EnrichmentStatus.PENDING,
+        )
+        return FlashcardDetail(flashcard = card)
     }
 
-    override suspend fun update(input: UpdateFlashcardInput) {
-        writes += "update"
-        lastUpdate = input
+    override suspend fun saveNoteIfStillPending(
+        note: UpdateFlashcardInput,
+        promptVersion: Int,
+        requestedWord: String,
+    ): Boolean {
+        savedNotes += note
+        savedPromptVersions += promptVersion
+        return true
     }
 
-    override suspend fun updateEnrichmentStatus(
+    override suspend fun markFailedIfStillPending(
         flashcardId: FlashcardId,
-        status: EnrichmentStatus,
-        failure: EnrichmentFailure?,
-    ) {
-        writes += "updateEnrichmentStatus"
-        lastStatus = status
-    }
+        failure: EnrichmentFailure,
+    ): Boolean = throw UnsupportedOperationException()
 
-    override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) {
-        writes += "recordPromptVersion"
-        recordedPromptVersions += flashcardId to promptVersion
-    }
+    override suspend fun findIdsByStatus(status: EnrichmentStatus): List<FlashcardId> =
+        throw UnsupportedOperationException()
 
-    override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) {
-        writes += "upsertExamples"
-        lastExamples = examples
-    }
-
+    override suspend fun markPending(ids: List<FlashcardId>) = throw UnsupportedOperationException()
+    override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
-    override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
-    override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
+    override suspend fun update(input: UpdateFlashcardInput) = throw UnsupportedOperationException()
+    override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = throw UnsupportedOperationException()
+    override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) =
+        throw UnsupportedOperationException()
+
+    override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) =
+        throw UnsupportedOperationException()
 }
 
 private class NoteGenerationRepository(

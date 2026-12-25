@@ -33,7 +33,7 @@ The app records a small, fixed set of product events so a test period yields usa
 | `daily_new_card_limit_selected` | `limit` (Long, cards per day) | `SettingsViewModel.selectDailyNewCardLimit()`, after the limit is stored |
 | `extra_new_cards_requested` | `source`: `"today"` or `"session_end"` | `TodayViewModel` and `StudyViewModel` on `StudyMoreClicked` |
 | `curated_deck_installed` | `deck_id` (curated deck id, e.g. `spanish-traps`) | `StoreViewModel.install()`, only after the install succeeds |
-| `enrichment_failed` | `cause`: `"technical"`, `"app_check_rejected"`, `"word_problem"` or `"credits_exhausted"` | `FlashcardEnrichmentWorker.markFailed()`, when a card is marked failed |
+| `enrichment_failed` | `cause`: `"technical"`, `"app_check_rejected"`, `"word_problem"` or `"credits_exhausted"` | `FlashcardEnrichmentWorker.giveUp()`, only when the card is marked failed |
 
 Notes:
 
