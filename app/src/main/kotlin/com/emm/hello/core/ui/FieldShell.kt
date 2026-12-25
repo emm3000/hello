@@ -34,7 +34,6 @@ import com.emm.hello.core.theme.surface
 
 internal const val FIELD_SHELL_BORDER_ANIMATION_MS = 150
 internal const val FIELD_SHELL_DISABLED_ALPHA = 0.38f
-internal const val FIELD_SHELL_PLACEHOLDER_ALPHA = 0.6f
 internal val fieldShellMinHeight = 48.dp
 internal val fieldShellUnderlineMinHeight = 56.dp
 internal val fieldShellUnderlineThickness = 2.dp
