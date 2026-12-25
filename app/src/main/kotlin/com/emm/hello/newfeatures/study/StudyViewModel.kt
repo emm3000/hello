@@ -9,6 +9,7 @@ import com.emm.domain.study.GetStudySessionUseCase
 import com.emm.domain.study.ReviewGrade
 import com.emm.domain.study.ScheduleFlashcardReviewUseCase
 import com.emm.domain.study.StudySession
+import com.emm.hello.R
 import com.emm.hello.analytics.ExtraNewCardsSource
 import com.emm.hello.analytics.ProductAnalytics
 import com.emm.hello.analytics.ProductEvent
@@ -128,20 +129,33 @@ class StudyViewModel(
         if (item == null || !isCardOnScreen || isSavingAnswer) return
         isSavingAnswer = true
         viewModelScope.launch {
-            saveAnswer(item, grade)
-            isSavingAnswer = false
+            val isSaved: Boolean = try {
+                saveAnswer(item, grade)
+            } finally {
+                isSavingAnswer = false
+            }
+            if (!isSaved) return@launch
             setState { tallied(grade) }
             showNextCard()
         }
     }
 
-    private suspend fun saveAnswer(item: StudySessionItem, grade: ReviewGrade) {
+    // The card stays on screen with a message and the user can grade it again. Uncaught, the error would close the app.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun saveAnswer(item: StudySessionItem, grade: ReviewGrade): Boolean = try {
         val newCard: FsrsCard = scheduleFlashcardReviewUseCase(
             card = item.review,
             grade = grade,
             flashcardId = item.flashcardId,
         )
         flashcardReviewRepository.update(newCard, grade)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        logError(TAG, "saveAnswer:error ${e.message}", e)
+        sendEffect(StudyUiEffect.ShowMessage(R.string.study_error_save_answer))
+        false
     }
 }
 

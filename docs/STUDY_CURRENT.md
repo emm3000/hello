@@ -40,7 +40,7 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 ## Failures
 
 - **The session cannot be read**: an error screen with Retry. Retry loads the session the screen was opened with, including the extra cards Today asked for.
-- **A grade cannot be saved**: nothing handles the error and the app closes. That grade is not stored, and the earlier ones are.
+- **A grade cannot be saved**: a message says so and the card stays, so the user can grade it again. Nothing is counted, and the earlier grades are stored.
 - **The phone has no usable English voice**: the speaker button is disabled, and nothing says why.
 
 ## Limits

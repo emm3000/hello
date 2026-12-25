@@ -16,7 +16,11 @@ import com.emm.domain.study.StudySessionRepository
 import com.emm.domain.study.StudyStatsRepository
 import com.emm.domain.time.Clock
 import com.emm.hello.MainDispatcherRule
+import com.emm.hello.R
 import com.emm.hello.analytics.FakeProductAnalytics
+import com.emm.hello.analytics.ProductAnalytics
+import com.emm.hello.analytics.ProductEvent
+import com.emm.hello.analytics.StudyScope
 import com.google.common.truth.Truth.assertThat
 import java.time.Instant
 import java.time.ZoneOffset
@@ -89,6 +93,36 @@ class StudyViewModelAnswerTest {
         assertThat(reviewRepo.savedWords).containsExactlyElementsIn(sessionWords)
     }
 
+    @Test
+    fun `a failed save keeps the card and counts nothing until the user grades it again`() = runTest {
+        val reviewRepo = SlowFlashcardReviewRepo(failuresLeft = 1)
+        val analytics = FakeProductAnalytics()
+        val viewModel = makeViewModel(reviewRepo, analytics)
+        advanceUntilIdle()
+        val stateBeforeAnswer: StudyUiState = viewModel.state.value
+        val answer: StudyUiIntent = viewModel.answerForCardOnScreen()
+
+        viewModel.effect.test {
+            viewModel.onIntent(answer)
+            assertThat(awaitItem()).isEqualTo(StudyUiEffect.ShowMessage(R.string.study_error_save_answer))
+        }
+        assertThat(viewModel.state.value).isEqualTo(stateBeforeAnswer)
+
+        viewModel.gradeUntilFinished { advanceUntilIdle() }
+
+        assertThat(reviewRepo.savedWords.first()).isEqualTo(stateBeforeAnswer.currentItem?.word)
+        assertThat(reviewRepo.savedWords).containsExactlyElementsIn(sessionWords)
+        assertThat(analytics.events).containsExactly(
+            ProductEvent.StudySessionCompleted(
+                reviewed = 3,
+                knew = 3,
+                forgot = 0,
+                scope = StudyScope.ALL,
+                isExtra = false,
+            )
+        )
+    }
+
     private fun StudyViewModel.answerForCardOnScreen(): StudyUiIntent =
         StudyUiIntent.ReviewAnswered(state.value.currentItem, ReviewGrade.GOOD)
 
@@ -99,7 +133,10 @@ class StudyViewModelAnswerTest {
         }
     }
 
-    private fun makeViewModel(reviewRepo: FlashcardReviewRepository): StudyViewModel = StudyViewModel(
+    private fun makeViewModel(
+        reviewRepo: FlashcardReviewRepository,
+        productAnalytics: ProductAnalytics = FakeProductAnalytics(),
+    ): StudyViewModel = StudyViewModel(
         deckId = StudyRoute.ALL_DUE_DECKS,
         extraNewCards = 0,
         getStudySessionUseCase = GetStudySessionUseCase(
@@ -112,7 +149,7 @@ class StudyViewModelAnswerTest {
         ),
         scheduleFlashcardReviewUseCase = ScheduleFlashcardReviewUseCase(fixedClock, FsrsParameters.DEFAULT),
         flashcardReviewRepository = reviewRepo,
-        productAnalytics = FakeProductAnalytics(),
+        productAnalytics = productAnalytics,
     )
 
     private fun studyFlashcard(word: String): StudyFlashcard = StudyFlashcard(
@@ -125,13 +162,17 @@ class StudyViewModelAnswerTest {
         studyCards = emptyList(),
     )
 
-    private class SlowFlashcardReviewRepo : FlashcardReviewRepository {
+    private class SlowFlashcardReviewRepo(private var failuresLeft: Int = 0) : FlashcardReviewRepository {
         val savedWords: MutableList<String> = mutableListOf()
 
         override fun all(): Flow<List<FsrsCard>> = emptyFlow()
 
         override suspend fun update(card: FsrsCard, grade: ReviewGrade) {
             delay(SAVE_DURATION_MS)
+            if (failuresLeft > 0) {
+                failuresLeft -= 1
+                error("db write failed")
+            }
             savedWords += card.flashcardId.value
         }
     }

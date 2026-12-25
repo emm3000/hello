@@ -107,6 +107,7 @@
     <string name="speak_desc">Play pronunciation</string>
     <string name="stop_example_speech_desc">Stop example</string>
     <string name="speak_example_desc">Play example</string>
+    <string name="study_error_save_answer">We couldn\'t save your answer. Try again.</string>
     <string name="study_grade_forgot">Forgot</string>
     <string name="study_grade_knew">Knew it</string>
     <string name="study_done_title">Done for today.</string>

@@ -1,9 +1,14 @@
 package com.emm.hello.newfeatures.study
 
+import android.content.Context
+import android.content.res.Resources
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.emm.hello.core.audio.AudioState
@@ -40,6 +45,8 @@ fun StudyDestination(navigator: Navigator, deckId: String?, extraNewCards: Int) 
         parameters = { parametersOf(deckId ?: StudyRoute.ALL_DUE_DECKS, extraNewCards) }
     )
     val uiState: StudyUiState by vm.state.collectAsStateWithLifecycle()
+    val context: Context = LocalContext.current
+    val resources: Resources = LocalResources.current
     val textToSpeech: TextToSpeechManager = koinInject()
     val speakingUtteranceId: String? by textToSpeech.speakingUtteranceId.collectAsStateWithLifecycle()
     val isTtsReady: Boolean by textToSpeech.isReady.collectAsStateWithLifecycle()
@@ -55,6 +62,9 @@ fun StudyDestination(navigator: Navigator, deckId: String?, extraNewCards: Int) 
                 StudyUiEffect.NavigateBack -> navigator.goBack()
                 StudyUiEffect.NavigateToCapture -> navigator.navigateTo(CaptureRoute)
                 StudyUiEffect.NavigateToSuggest -> navigator.navigateTo(SuggestRoute)
+                is StudyUiEffect.ShowMessage -> {
+                    Toast.makeText(context, resources.getString(effect.messageRes), Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

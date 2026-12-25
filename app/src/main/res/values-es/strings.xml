@@ -111,6 +111,7 @@
     <string name="speak_desc">Reproducir pronunciación</string>
     <string name="stop_example_speech_desc">Detener ejemplo</string>
     <string name="speak_example_desc">Reproducir ejemplo</string>
+    <string name="study_error_save_answer">No pudimos guardar tu respuesta. Inténtalo de nuevo.</string>
     <string name="study_grade_forgot">Olvidé</string>
     <string name="study_grade_knew">La sabía</string>
     <string name="study_done_title">Listo por hoy.</string>
