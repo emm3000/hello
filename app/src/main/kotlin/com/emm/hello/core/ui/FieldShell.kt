@@ -19,9 +19,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.emm.hello.core.theme.destructiveInk
 import com.emm.hello.core.theme.hairline
+import com.emm.hello.core.theme.helloShapes
 import com.emm.hello.core.theme.ink
 import com.emm.hello.core.theme.inkFaint
 import com.emm.hello.core.theme.inkMuted
@@ -38,6 +40,39 @@ internal val fieldShellUnderlineMinHeight = 56.dp
 internal val fieldShellUnderlineThickness = 2.dp
 
 enum class HFieldVariant { Outlined, Underline }
+
+internal data class FieldVariantStyle(
+    val container: Modifier,
+    val contentPadding: PaddingValues,
+    val textStyle: TextStyle,
+    val placeholderColor: Color,
+)
+
+@Composable
+internal fun fieldVariantStyle(
+    variant: HFieldVariant,
+    isError: Boolean,
+    enabled: Boolean,
+    isActive: Boolean,
+): FieldVariantStyle = when (variant) {
+    HFieldVariant.Outlined -> FieldVariantStyle(
+        container = Modifier.fieldShellContainer(
+            borderColor = fieldShellBorderColor(isError = isError, enabled = enabled, isActive = isActive),
+            shape = MaterialTheme.helloShapes.control,
+        ),
+        contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.sm),
+        textStyle = MaterialTheme.typography.bodyMedium,
+        placeholderColor = fieldShellPlaceholderColor(enabled),
+    )
+    HFieldVariant.Underline -> FieldVariantStyle(
+        container = Modifier.fieldShellUnderline(
+            lineColor = fieldShellUnderlineColor(isError = isError, enabled = enabled, isActive = isActive),
+        ),
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = MaterialTheme.spacing.sm),
+        textStyle = MaterialTheme.typography.displaySmall,
+        placeholderColor = inkFaint,
+    )
+}
 
 @Composable
 internal fun FieldShell(
@@ -158,9 +193,3 @@ internal fun fieldShellSupportingColor(isError: Boolean, enabled: Boolean): Colo
     val baseColor: Color = if (isError) destructiveInk else inkMuted
     return if (enabled) baseColor else baseColor.copy(alpha = FIELD_SHELL_DISABLED_ALPHA)
 }
-
-@Composable
-internal fun fieldShellContentPadding(): PaddingValues = PaddingValues(
-    horizontal = MaterialTheme.spacing.md,
-    vertical = MaterialTheme.spacing.sm,
-)
