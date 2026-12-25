@@ -2,6 +2,7 @@ package com.emm.domain.curated
 
 import com.emm.domain.authoring.GeneratedLearningNoteMapper
 import com.emm.domain.authoring.sampleWordNote
+import com.emm.domain.flashcard.CreateFlashcardWithExamplesInput
 import com.emm.domain.flashcard.toExpression
 import com.emm.domain.flashcard.toIntendedMeaningEs
 import com.emm.domain.generation.EvaluationMode
@@ -112,13 +113,13 @@ private fun secondNote(): GeneratedLearningNote {
     )
 }
 
-private data class SavedCuratedDeck(val deck: CuratedDeck, val cards: List<CuratedCard>)
+private data class SavedCuratedDeck(val deck: CuratedDeck, val cards: List<CreateFlashcardWithExamplesInput>)
 
 private class FakeCuratedDeckRepository : CuratedDeckRepository {
 
     val saved: MutableList<SavedCuratedDeck> = mutableListOf()
 
-    override suspend fun saveUnlessInstalled(deck: CuratedDeck, cards: List<CuratedCard>) {
+    override suspend fun saveUnlessInstalled(deck: CuratedDeck, cards: List<CreateFlashcardWithExamplesInput>) {
         saved += SavedCuratedDeck(deck, cards)
     }
 }

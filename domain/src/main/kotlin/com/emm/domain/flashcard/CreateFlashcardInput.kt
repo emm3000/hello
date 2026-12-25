@@ -33,3 +33,8 @@ data class CreateFlashcardInput(
     val qualityChecks: List<GeneratedNoteQualityCheck> = emptyList(),
     val enrichmentStatus: EnrichmentStatus = EnrichmentStatus.ENRICHED,
 )
+
+data class CreateFlashcardWithExamplesInput(
+    val flashcard: CreateFlashcardInput,
+    val examples: List<Example>,
+)

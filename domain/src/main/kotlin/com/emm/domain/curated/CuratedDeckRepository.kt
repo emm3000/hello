@@ -1,14 +1,8 @@
 package com.emm.domain.curated
 
-import com.emm.domain.flashcard.CreateFlashcardInput
-import com.emm.domain.flashcard.Example
+import com.emm.domain.flashcard.CreateFlashcardWithExamplesInput
 
 interface CuratedDeckRepository {
 
-    suspend fun saveUnlessInstalled(deck: CuratedDeck, cards: List<CuratedCard>)
+    suspend fun saveUnlessInstalled(deck: CuratedDeck, cards: List<CreateFlashcardWithExamplesInput>)
 }
-
-data class CuratedCard(
-    val flashcard: CreateFlashcardInput,
-    val examples: List<Example>,
-)
