@@ -49,3 +49,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | fix/46-half-seeded-starter-deck | 46 | 4 | opus:high | FIX FIRST | judgment |
 | 2026-12-24 | docs/48-short-docs-study-side | 48 | 3 | opus:medium | FIX FIRST | judgment |
 | 2026-12-24 | docs/49-short-docs-cards-side | 49 | 3 | opus:medium | FIX FIRST | judgment |
+| 2026-12-24 | fix/50-backup-with-a-deleted-card | 50 | 4 | opus:high | FIX FIRST | checklist |
+| 2026-12-24 | fix/52-long-saved-text-stops-suggest | 52 | 2 | opus:medium | FIX FIRST | checklist |
+| 2026-12-24 | fix/51-second-tap-on-a-grade | 51 | 2 | opus:medium | FIX FIRST | checklist |
