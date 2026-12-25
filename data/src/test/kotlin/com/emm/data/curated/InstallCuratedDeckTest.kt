@@ -1,9 +1,6 @@
 package com.emm.data.curated
 
-import app.cash.sqldelight.db.QueryResult
-import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.db.SqlPreparedStatement
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.emm.data.CardInsertObservingDriver
 import com.emm.data.HelloDb
 import com.emm.data.deck.DefaultDeckRepository
 import com.emm.data.deck.DefaultTagRepository
@@ -15,12 +12,12 @@ import com.emm.domain.curated.GetCuratedDecksUseCase
 import com.emm.domain.curated.InstallCuratedDeckUseCase
 import com.emm.domain.deck.CreateDeckInput
 import com.emm.domain.deck.Deck
+import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.generation.ValidateGeneratedLearningNoteUseCase
 import com.emm.domain.library.LibraryFlashcard
-import java.util.Properties
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,9 +41,7 @@ class InstallCuratedDeckTest {
 
     @Before
     fun setUp() {
-        val foreignKeysOn: Properties = Properties().apply { put("foreign_keys", "true") }
-        driver = CardInsertObservingDriver(JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, foreignKeysOn))
-        HelloDb.Schema.create(driver)
+        driver = CardInsertObservingDriver.inMemory()
         val db = HelloDb(driver)
         decks = DefaultDeckRepository(db, DefaultTagRepository(db))
         flashcards = DefaultFlashcardRepository(db = db, json = Json, ioDispatcher = Dispatchers.IO)
@@ -61,7 +56,7 @@ class InstallCuratedDeckTest {
 
     @Test
     fun `a card that cannot be saved leaves nothing and Install is offered again`() = runTest {
-        rejectInsert(table = "Flashcard", condition = "NEW.word = 'still'")
+        driver.rejectInsert(table = "Flashcard", condition = "NEW.word = 'still'")
 
         val installation: Result<Unit> = runCatching { installCuratedDeck(CURATED_DECK.id) }
 
@@ -71,7 +66,7 @@ class InstallCuratedDeckTest {
 
     @Test
     fun `an example that cannot be saved leaves nothing and Install is offered again`() = runTest {
-        rejectInsert(table = "FlashcardExample", condition = "NEW.text = 'I''m still working on it.'")
+        driver.rejectInsert(table = "FlashcardExample", condition = "NEW.text = 'I''m still working on it.'")
 
         val installation: Result<Unit> = runCatching { installCuratedDeck(CURATED_DECK.id) }
 
@@ -81,7 +76,7 @@ class InstallCuratedDeckTest {
 
     @Test
     fun `a tag that cannot be saved leaves nothing and Install is offered again`() = runTest {
-        rejectInsert(table = "Tag", condition = "NEW.name = 'llamadas'")
+        driver.rejectInsert(table = "Tag", condition = "NEW.name = 'llamadas'")
 
         val installation: Result<Unit> = runCatching { installCuratedDeck(CURATED_DECK.id) }
 
@@ -102,9 +97,9 @@ class InstallCuratedDeckTest {
 
     @Test
     fun `an install that failed can be tried again and is whole`() = runTest {
-        rejectInsert(table = "Flashcard", condition = "NEW.word = 'still'")
+        driver.rejectInsert(table = "Flashcard", condition = "NEW.word = 'still'")
         runCatching { installCuratedDeck(CURATED_DECK.id) }
-        driver.execute(identifier = null, sql = "DROP TRIGGER reject_insert", parameters = 0)
+        driver.acceptEveryInsert()
 
         installCuratedDeck(CURATED_DECK.id)
 
@@ -171,10 +166,23 @@ class InstallCuratedDeckTest {
     @Test
     fun `a deck left halfway by an older version stays as it is`() = runTest {
         decks.create(CreateDeckInput(name = CURATED_DECK.name, description = "", id = CURATED_DECK.installedDeckId))
+        listOf("already", "yet").forEach { word ->
+            flashcards.create(
+                CreateFlashcardInput(
+                    deckId = CURATED_DECK.installedDeckId,
+                    word = word,
+                    meaning = "",
+                    translation = "ya",
+                    phonetic = "",
+                ),
+            )
+        }
+        val cardsBefore: List<LibraryFlashcard> = installedCards()
+        assertEquals(setOf("already", "yet"), cardsBefore.map { it.word }.toSet())
 
         installCuratedDeck(CURATED_DECK.id)
 
-        assertEquals(emptyList<String>(), installedCards().map { it.word })
+        assertEquals(cardsBefore, installedCards())
     }
 
     @Test
@@ -201,32 +209,6 @@ class InstallCuratedDeckTest {
 
     private suspend fun installedCards(): List<LibraryFlashcard> =
         library.observeLibrary().first().filter { card -> card.deckId == CURATED_DECK.installedDeckId }
-
-    private fun rejectInsert(table: String, condition: String) {
-        val trigger = "CREATE TRIGGER reject_insert BEFORE INSERT ON $table WHEN $condition " +
-            "BEGIN SELECT RAISE(ABORT, 'rejected'); END"
-        driver.execute(identifier = null, sql = trigger, parameters = 0)
-    }
-
-    private class CardInsertObservingDriver(private val driver: SqlDriver) : SqlDriver by driver {
-
-        var onCardInserted: (cardCount: Int) -> Unit = {}
-        private var cardCount: Int = 0
-
-        override fun execute(
-            identifier: Int?,
-            sql: String,
-            parameters: Int,
-            binders: (SqlPreparedStatement.() -> Unit)?,
-        ): QueryResult<Long> {
-            val result: QueryResult<Long> = driver.execute(identifier, sql, parameters, binders)
-            if ("INTO Flashcard (" in sql) {
-                cardCount += 1
-                onCardInserted(cardCount)
-            }
-            return result
-        }
-    }
 
     private companion object {
         val CURATED_DECK: CuratedDeck = BundledCuratedDeckCatalog().decks().first()
