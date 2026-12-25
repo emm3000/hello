@@ -29,59 +29,66 @@ class DefaultFlashcardReviewRepository(
             .map { projections -> projections.map(ReviewProjectionEntity::toDomainFromProjection) }
     }
 
-    override suspend fun update(card: FsrsCard, grade: ReviewGrade) = withContext(Dispatchers.IO) {
-        val now = Instant.now().toEpochMilli()
-        val eventId = UUID.randomUUID().toString()
+    override suspend fun update(card: FsrsCard, grade: ReviewGrade): Unit = withContext(Dispatchers.IO) {
+        val now: Long = Instant.now().toEpochMilli()
+        val eventId: String = UUID.randomUUID().toString()
 
         db.transaction {
-            localFirstQueries.insertReviewEvent(
-                eventId = eventId,
-                flashcardId = card.flashcardId.value,
-                grade = grade.name,
-                reviewedAt = card.lastReviewedAt,
-                nextReviewAt = card.nextReviewAt,
-                easeFactor = LEGACY_EASE_FACTOR_PLACEHOLDER,
-                interval = card.interval,
-                repetitions = card.reps,
-                lapses = card.lapses,
-                createdAt = now,
-                rating = grade.toFsrsRating().toLong(),
-            )
-            // Insert the row if it does not exist yet (brand-new card), then unconditionally
-            // overwrite every FSRS column with the scheduler's freshly computed values. SQLite
-            // UPSERT (ON CONFLICT) is unavailable on SQLDelight's bundled dialect, hence the pair.
-            localFirstQueries.insertReviewProjectionFullIfAbsent(
-                flashcardId = card.flashcardId.value,
-                lastReviewedAt = card.lastReviewedAt,
-                nextReviewAt = card.nextReviewAt,
-                easeFactor = LEGACY_EASE_FACTOR_PLACEHOLDER,
-                interval = card.interval,
-                repetitions = card.reps,
-                lapses = card.lapses,
-                sourceEventId = eventId,
-                updatedAt = now,
-                state = card.state.name,
-                stability = card.stability,
-                difficulty = card.difficulty,
-                productionSince = card.productionSince,
-            )
-            localFirstQueries.updateReviewProjectionFull(
-                lastReviewedAt = card.lastReviewedAt,
-                nextReviewAt = card.nextReviewAt,
-                easeFactor = LEGACY_EASE_FACTOR_PLACEHOLDER,
-                interval = card.interval,
-                repetitions = card.reps,
-                lapses = card.lapses,
-                sourceEventId = eventId,
-                updatedAt = now,
-                state = card.state.name,
-                stability = card.stability,
-                difficulty = card.difficulty,
-                productionSince = card.productionSince,
-                flashcardId = card.flashcardId.value,
-            )
+            recordReviewEvent(eventId = eventId, card = card, grade = grade, now = now)
+            saveSchedule(card = card, sourceEventId = eventId, now = now)
         }
-        Unit
+    }
+
+    private fun recordReviewEvent(eventId: String, card: FsrsCard, grade: ReviewGrade, now: Long) {
+        localFirstQueries.insertReviewEvent(
+            eventId = eventId,
+            flashcardId = card.flashcardId.value,
+            grade = grade.name,
+            reviewedAt = card.lastReviewedAt,
+            nextReviewAt = card.nextReviewAt,
+            easeFactor = LEGACY_EASE_FACTOR_PLACEHOLDER,
+            interval = card.interval,
+            repetitions = card.reps,
+            lapses = card.lapses,
+            createdAt = now,
+            rating = grade.toFsrsRating().toLong(),
+        )
+    }
+
+    private fun saveSchedule(card: FsrsCard, sourceEventId: String, now: Long) {
+        // Insert the row if it does not exist yet (brand-new card), then unconditionally
+        // overwrite every FSRS column with the scheduler's freshly computed values. SQLite
+        // UPSERT (ON CONFLICT) is unavailable on SQLDelight's bundled dialect, hence the pair.
+        localFirstQueries.insertReviewProjectionFullIfAbsent(
+            flashcardId = card.flashcardId.value,
+            lastReviewedAt = card.lastReviewedAt,
+            nextReviewAt = card.nextReviewAt,
+            easeFactor = LEGACY_EASE_FACTOR_PLACEHOLDER,
+            interval = card.interval,
+            repetitions = card.reps,
+            lapses = card.lapses,
+            sourceEventId = sourceEventId,
+            updatedAt = now,
+            state = card.state.name,
+            stability = card.stability,
+            difficulty = card.difficulty,
+            productionSince = card.productionSince,
+        )
+        localFirstQueries.updateReviewProjectionFull(
+            lastReviewedAt = card.lastReviewedAt,
+            nextReviewAt = card.nextReviewAt,
+            easeFactor = LEGACY_EASE_FACTOR_PLACEHOLDER,
+            interval = card.interval,
+            repetitions = card.reps,
+            lapses = card.lapses,
+            sourceEventId = sourceEventId,
+            updatedAt = now,
+            state = card.state.name,
+            stability = card.stability,
+            difficulty = card.difficulty,
+            productionSince = card.productionSince,
+            flashcardId = card.flashcardId.value,
+        )
     }
 
     private companion object {
