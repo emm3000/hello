@@ -149,7 +149,7 @@
     <string name="settings_headline">Como tú quieres que funcione.</string>
     <string name="settings_subtitle">Local y a tu ritmo.</string>
     <string name="settings_section_data">Tus datos</string>
-    <string name="settings_export_subtitle">Crea un archivo .hello para guardarlo donde quieras.</string>
+    <string name="settings_export_subtitle">Crea un archivo .json para guardarlo donde quieras.</string>
     <string name="settings_import_subtitle">Reemplaza todo lo que tienes ahora.</string>
     <string name="settings_backup_exported">Copia de seguridad exportada</string>
     <string name="settings_backup_export_failed">No pudimos exportar la copia de seguridad</string>
