@@ -31,3 +31,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | refactor/08-remove-flashcard-with-review | 08 | 3 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/37-drop-unreachable-note-checks | 37 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/28-split-text-input | 28 | 3 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/31-one-review-mapping | 31 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/33-one-answer-for-the-capture-deck | 33 | 3 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/29-shorten-shared-controls | 29 | 3 | opus:medium | MERGE |  |
