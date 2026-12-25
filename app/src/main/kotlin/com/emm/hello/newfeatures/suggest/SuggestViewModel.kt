@@ -145,12 +145,23 @@ class SuggestViewModel(
         }
 
         val selectedWords: List<SuggestedWord> = current.words.filter { it.word in current.selectedWords }
-        val flashcardIds: List<String> = selectedWords.mapNotNull { captureOrSkip(deck.id, it) }
-        if (flashcardIds.isEmpty()) {
+        val savedIds: MutableList<String> = mutableListOf()
+        try {
+            selectedWords.forEach { word -> captureOrSkip(deck.id, word)?.let(savedIds::add) }
+        } finally {
+            enrich(savedIds.toList())
+        }
+
+        if (savedIds.isEmpty()) {
             reportAllWordsAlreadyKnown()
         } else {
-            reportWordsAdded(flashcardIds)
+            reportWordsAdded()
         }
+    }
+
+    private fun enrich(flashcardIds: List<String>) {
+        if (flashcardIds.isEmpty()) return
+        sendEffect(SuggestUiEffect.EnqueueEnrichment(flashcardIds))
     }
 
     private fun reportAllWordsAlreadyKnown() {
@@ -158,8 +169,7 @@ class SuggestViewModel(
         sendEffect(SuggestUiEffect.ShowMessage(R.string.suggest_all_known))
     }
 
-    private fun reportWordsAdded(flashcardIds: List<String>) {
-        sendEffect(SuggestUiEffect.EnqueueEnrichment(flashcardIds))
+    private fun reportWordsAdded() {
         sendEffect(SuggestUiEffect.ShowMessage(R.string.suggest_added))
         sendEffect(SuggestUiEffect.NavigateBack)
     }

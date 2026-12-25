@@ -51,11 +51,12 @@ A **batch** is one situation with its words.
 - **The request fails, with no words**: "Couldn't find words", with "Try again". Nothing retries by itself, but opening the screen again asks again. The stored batch is not touched.
 - **Every word that came back was dropped**: "Nothing new to add", with "Try again". The credit is spent.
 - **There is no deck**: a message asks for one, and nothing is saved.
-- **Saving a word fails**: a message asks to try again, and the selection stays. The words saved before the error stay as cards, but the AI is not asked for them until the next launch.
+- **Saving a word fails**: a message asks to try again, and the selection stays. The words saved before the error stay as cards, and the AI is asked for them at once.
 
 ## Limits
 
 - While one word can still be added, the user cannot ask for another situation. Only the daily words notification replaces the batch.
+- If the user leaves the screen while the words are being saved, the ones already saved wait for the next launch to be enriched.
 - A situation can repeat: the AI is asked to avoid it, and the app does not check.
 - The user cannot choose the situation, or change a word before adding it.
 - The error screen always says "Check your connection", even when the credits ran out.

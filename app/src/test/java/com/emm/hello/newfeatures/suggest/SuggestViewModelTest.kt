@@ -388,6 +388,30 @@ class SuggestViewModelTest {
     }
 
     @Test
+    fun `the words saved before one fails are enriched and the user is asked to try again`() = runTest {
+        val captureFlashcardUseCase = mockk<CaptureFlashcardUseCase>()
+        coEvery {
+            captureFlashcardUseCase(deckId = DECK_ID, word = WORD_A.word, translation = WORD_A.translation)
+        } returns CARD_ID_A
+        coEvery {
+            captureFlashcardUseCase(deckId = DECK_ID, word = WORD_B.word, translation = WORD_B.translation)
+        } throws RuntimeException("disk full")
+        val viewModel: SuggestViewModel = buildViewModel(this, captureFlashcardUseCase = captureFlashcardUseCase)
+        runCurrent()
+
+        viewModel.onIntent(SuggestUiIntent.WordToggled(WORD_A.word))
+        viewModel.onIntent(SuggestUiIntent.WordToggled(WORD_B.word))
+
+        viewModel.effect.test {
+            viewModel.onIntent(SuggestUiIntent.AddSelected)
+            assertThat(awaitItem()).isEqualTo(SuggestUiEffect.EnqueueEnrichment(listOf("card-a")))
+            assertThat(awaitItem()).isEqualTo(SuggestUiEffect.ShowMessage(R.string.suggest_error_add))
+            expectNoEvents()
+        }
+        assertThat(viewModel.state.value.isAdding).isFalse()
+    }
+
+    @Test
     fun `add selected with every word already in the deck shows the all-known message and stays`() = runTest {
         val captureFlashcardUseCase = mockk<CaptureFlashcardUseCase>()
         coEvery {
