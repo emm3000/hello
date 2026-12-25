@@ -94,9 +94,6 @@ private class FakeFlashcardRepository : FlashcardRepository {
     var createCalls = 0
     var upsertExamplesCalls = 0
 
-    override fun fetchAll() = throw UnsupportedOperationException()
-    override fun fetchByDeckId(deckId: DeckId) = throw UnsupportedOperationException()
-
     override suspend fun create(input: CreateFlashcardInput): FlashcardId {
         createCalls += 1
         return "flashcard-1".toFlashcardId()

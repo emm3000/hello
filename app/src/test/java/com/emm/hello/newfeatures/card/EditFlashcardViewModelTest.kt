@@ -10,7 +10,6 @@ import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.flashcard.UpdateFlashcardUseCase
 import com.emm.domain.generation.EnrichmentFailure
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.SystemClock
@@ -20,7 +19,6 @@ import com.emm.hello.newfeatures.shared.UndoEvent
 import com.emm.hello.newfeatures.shared.UndoEventHolder
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -246,8 +244,6 @@ private class FakeFlashcardRepo(
         updated += input
     }
 
-    override fun fetchAll(): Flow<List<Flashcard>> = emptyFlow()
-    override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> = emptyFlow()
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
     override suspend fun updateEnrichmentStatus(
         flashcardId: FlashcardId,

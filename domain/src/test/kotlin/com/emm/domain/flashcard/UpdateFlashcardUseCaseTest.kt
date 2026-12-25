@@ -1,7 +1,6 @@
 package com.emm.domain.flashcard
 
 import com.emm.domain.generation.EnrichmentFailure
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.SystemClock
@@ -126,10 +125,6 @@ private class UpdateRecordingRepository(
         updated += input
         calls += "update"
     }
-
-    override fun fetchAll(): Flow<List<Flashcard>> = error("unused")
-
-    override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> = error("unused")
 
     override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail {

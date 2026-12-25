@@ -10,12 +10,10 @@ import com.emm.data.localfirst.LocalFirstWrite
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Example
-import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.generation.EnrichmentFailure
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import java.time.Instant
@@ -252,22 +250,6 @@ class DefaultFlashcardRepository(
                 deletedAt = null,
             )
         }
-    }
-
-    override fun fetchAll(): Flow<List<Flashcard>> {
-        return dao
-            .all()
-            .asFlow()
-            .mapToList(ioDispatcher)
-            .map { entities -> entities.map { toDomainSummary(it, json) } }
-    }
-
-    override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> {
-        return dao
-            .selectByDeck(deckId.value)
-            .asFlow()
-            .mapToList(ioDispatcher)
-            .map { entities -> entities.map { toDomainSummary(it, json) } }
     }
 
     override suspend fun fetchRecentWords(limit: Int): List<String> = withContext(ioDispatcher) {

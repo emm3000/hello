@@ -15,7 +15,6 @@ import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.GeneratedLearningNote
 import com.emm.domain.generation.GenerationCreditsExhaustedException
 import com.emm.domain.generation.ValidateGeneratedLearningNoteUseCase
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.SystemClock
@@ -250,8 +249,6 @@ private class RecordingRepository : FlashcardRepository {
         lastExamples = examples
     }
 
-    override fun fetchAll() = throw UnsupportedOperationException()
-    override fun fetchByDeckId(deckId: DeckId) = throw UnsupportedOperationException()
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit

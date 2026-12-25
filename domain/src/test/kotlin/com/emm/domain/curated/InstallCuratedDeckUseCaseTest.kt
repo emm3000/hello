@@ -223,8 +223,6 @@ private class FakeFlashcardRepository : FlashcardRepository, FlashcardDuplicateR
 
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit
 
-    override fun fetchAll(): Flow<List<Flashcard>> = throw UnsupportedOperationException()
-    override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> = throw UnsupportedOperationException()
     override suspend fun update(input: UpdateFlashcardInput) = Unit
     override suspend fun updateEnrichmentStatus(
         flashcardId: FlashcardId,

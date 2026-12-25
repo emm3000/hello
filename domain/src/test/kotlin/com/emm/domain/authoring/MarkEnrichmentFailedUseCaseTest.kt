@@ -10,7 +10,6 @@ import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.generation.EnrichmentFailure
 import com.emm.domain.generation.EnrichmentFailureCause
 import com.emm.domain.generation.InputProblem
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import kotlinx.coroutines.test.runTest
@@ -65,8 +64,6 @@ private class StatusRecordingRepository : FlashcardRepository {
         written += Triple(flashcardId, status, failure)
     }
 
-    override fun fetchAll() = throw UnsupportedOperationException()
-    override fun fetchByDeckId(deckId: DeckId) = throw UnsupportedOperationException()
     override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail = throw UnsupportedOperationException()
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()

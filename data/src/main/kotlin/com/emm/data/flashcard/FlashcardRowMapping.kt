@@ -16,47 +16,7 @@ import com.emm.domain.generation.GeneratedStudyCard
 import com.emm.domain.generation.StudyCardType
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.study.StudyFlashcard
-import com.emm.domain.time.SystemClock
 import kotlinx.serialization.json.Json
-
-internal fun toDomainSummary(
-    entity: FlashcardEntity,
-    json: Json,
-    review: FsrsCard = FsrsCard.new(entity.id.toFlashcardId(), SystemClock),
-): Flashcard {
-    return Flashcard(
-        id = entity.id.toFlashcardId(),
-        word = entity.word,
-        meaning = entity.meaning,
-        translation = entity.translation.orEmpty(),
-        phonetic = entity.phonetic.orEmpty(),
-        examples = emptyList(),
-        review = review,
-        partOfSpeech = entity.partOfSpeech.orEmpty(),
-        noteType = entity.type.orEmpty(),
-        noteSummary = entity.note.orEmpty(),
-        register = entity.register.orEmpty(),
-        levelBand = entity.levelBand.orEmpty(),
-        learningDomain = entity.domain.orEmpty(),
-        lemma = entity.lemma.orEmpty(),
-        whyUseful = entity.whyUseful.orEmpty(),
-        usagePattern = entity.usagePattern.orEmpty(),
-        irregularForms = decodeStringList(entity.irregularFormsJson, json),
-        collocations = decodeStringList(entity.collocationsJson, json),
-        commonMistake = entity.commonMistake.orEmpty(),
-        confusableWith = decodeStringList(entity.confusableWithJson, json),
-        clozeSentence = entity.clozeSentence.orEmpty(),
-        sourceContext = entity.sourceContext.orEmpty(),
-        capturedInput = entity.capturedInput.orEmpty(),
-        warnings = decodeStringList(entity.warningsJson, json),
-        enrichmentStatus = toEnrichmentStatus(entity.enrichmentStatus),
-        enrichmentFailureCause = enrichmentFailureCauseOf(
-            toEnrichmentStatus(entity.enrichmentStatus),
-            entity.enrichmentFailureCode,
-        ),
-        promptVersion = entity.promptVersion.toInt(),
-    )
-}
 
 internal fun toDomainDetail(
     entity: FlashcardWithExamples,

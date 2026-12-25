@@ -8,7 +8,6 @@ import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -66,17 +65,6 @@ class DefaultFlashcardRepositoryPromptVersionTest {
         val flashcard: Flashcard = subject.fetchById(cardId).flashcard
         assertEquals("lantern", flashcard.word)
         assertEquals(2, flashcard.promptVersion)
-    }
-
-    @Test
-    fun `fetchByDeckId carries the recorded prompt version`() = runTest {
-        val deckId: DeckId = insertDeck()
-        val cardId: FlashcardId = createFlashcard(deckId)
-        subject.recordPromptVersion(cardId, 2)
-
-        val flashcards: List<Flashcard> = subject.fetchByDeckId(deckId).first()
-
-        assertEquals(listOf(2), flashcards.map { it.promptVersion })
     }
 
     private suspend fun createFlashcard(deckId: DeckId = insertDeck()): FlashcardId {

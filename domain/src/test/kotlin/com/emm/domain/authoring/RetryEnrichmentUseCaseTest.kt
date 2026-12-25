@@ -13,7 +13,6 @@ import com.emm.domain.generation.EnrichmentFailureCause
 import com.emm.domain.generation.GenerationCredits
 import com.emm.domain.generation.GenerationCreditsRepository
 import com.emm.domain.generation.InputProblem
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.Clock
@@ -144,8 +143,6 @@ private class SingleCardRepository(private val cause: EnrichmentFailureCause?) :
     }
 
     override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
-    override fun fetchAll() = throw UnsupportedOperationException()
-    override fun fetchByDeckId(deckId: DeckId) = throw UnsupportedOperationException()
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = throw UnsupportedOperationException()
     override suspend fun update(input: UpdateFlashcardInput) = throw UnsupportedOperationException()
     override suspend fun updateEnrichmentStatus(

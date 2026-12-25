@@ -1,12 +1,10 @@
 package com.emm.domain.flashcard
 
 import com.emm.domain.generation.EnrichmentFailure
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -40,8 +38,6 @@ private class StubFlashcardRepository(private val dueCount: Long) : FlashcardRep
     var lastQueriedNow: Long = -1L
         private set
 
-    override fun fetchAll(): Flow<List<Flashcard>> = flowOf(emptyList())
-    override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> = flowOf(emptyList())
     override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail = error("not used")
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = error("not used")

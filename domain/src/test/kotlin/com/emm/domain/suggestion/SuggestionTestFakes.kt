@@ -4,12 +4,10 @@ import com.emm.domain.connectivity.ConnectivityRepository
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
 import com.emm.domain.flashcard.Example
-import com.emm.domain.flashcard.Flashcard
 import com.emm.domain.flashcard.FlashcardDetail
 import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.flashcard.UpdateFlashcardInput
 import com.emm.domain.generation.EnrichmentFailure
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -37,8 +35,6 @@ internal class FakeFlashcardRepository(
         return words
     }
 
-    override fun fetchAll(): Flow<List<Flashcard>> = error("not used")
-    override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> = error("not used")
     override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
     override suspend fun fetchById(id: FlashcardId): FlashcardDetail = error("not used")
     override suspend fun create(input: CreateFlashcardInput): FlashcardId = error("not used")

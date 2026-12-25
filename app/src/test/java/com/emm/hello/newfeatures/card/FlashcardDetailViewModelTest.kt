@@ -15,7 +15,6 @@ import com.emm.domain.generation.EnrichmentFailureCause
 import com.emm.domain.generation.GenerationCredits
 import com.emm.domain.generation.GenerationCreditsRepository
 import com.emm.domain.generation.InputProblem
-import com.emm.domain.ids.DeckId
 import com.emm.domain.ids.FlashcardId
 import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.time.Clock
@@ -32,7 +31,6 @@ import io.mockk.mockk
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -249,8 +247,6 @@ class FlashcardDetailViewModelTest {
     ) : FlashcardRepository {
         val detail: MutableStateFlow<FlashcardDetail?> = MutableStateFlow(initial)
 
-        override fun fetchAll(): Flow<List<Flashcard>> = emptyFlow()
-        override fun fetchByDeckId(deckId: DeckId): Flow<List<Flashcard>> = emptyFlow()
         override suspend fun fetchById(id: FlashcardId): FlashcardDetail = checkNotNull(detail.value)
         override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> {
             if (shouldFail) return flow { error("fetch failed") }
