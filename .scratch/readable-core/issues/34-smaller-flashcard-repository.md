@@ -21,4 +21,5 @@ Trap: Koin's `verify` does not check the constructor of a definition typed as an
 - [ ] A `:data` test covers the due count: due, not due yet, never reviewed, and not enriched. Skip a case an existing test already has, and name that test in the comments.
 - [ ] Emulator: a cold start reaches Today, Study opens, Suggest opens, and a captured word is saved. `adb logcat` shows no Koin exception.
 - [ ] `docs/` and `ARCHITECTURE.md` name no function that moved or left.
+- [ ] The comment above `toFsrsCard` in `ReviewRowMapping.kt` says what the code does: a stored past date is kept as it is, and `FsrsCard.new` sets now for a card with no review. Today it says that now is never set.
 - [ ] `scripts/check` green
