@@ -23,3 +23,5 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | fix/21-one-undo-owner-at-the-root | 21 | 4 | opus:high | MERGE |  |
 | 2026-12-24 | fix/22-capture-error-focus-leftovers | 22 | 2 | opus:medium | FIX FIRST | checklist |
 | 2026-12-24 | fix/23-restored-card-of-a-deleted-deck | 23 | 4 | opus:high | FIX FIRST | checklist |
+| 2026-12-24 | chore/25-reject-cross-feature-imports | 25 | 3 | opus:high | MERGE |  |
+| 2026-12-24 | refactor/24-split-koin-module-by-feature | 24 | 3 | opus:high | FIX FIRST | judgment |
