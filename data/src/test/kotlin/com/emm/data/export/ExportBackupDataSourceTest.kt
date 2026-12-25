@@ -2,7 +2,6 @@ package com.emm.data.export
 
 import android.content.ContentResolver
 import android.net.Uri
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
 import io.mockk.every
 import io.mockk.mockk
@@ -24,9 +23,7 @@ class ExportBackupDataSourceTest {
         mockkStatic(Uri::class)
         every { Uri.parse(any()) } returns mockk(relaxed = true)
 
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        HelloDb.Schema.create(driver)
-        db = HelloDb(driver)
+        db = HelloDb(inMemoryDriverWithForeignKeys())
 
         db.localFirstQueries.upsertLocalDeviceIdentity(
             deviceId = "test-device",

@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 2,
+  "exportedAt": 1798168112861,
+  "decks": [
+    {
+    "id": "live-deck",
+    "name": "Deck live-deck",
+    "description": "",
+    "createdAt": 1798168112856,
+    "updatedAt": 1798168112856,
+    "deletedAt": null
+}
+  ],
+  "flashcards": [
+    {
+    "id": "live-card",
+    "deckId": "live-deck",
+    "word": "word of live-card",
+    "meaning": "meaning of live-card",
+    "translation": "",
+    "phonetic": "",
+    "partOfSpeech": "",
+    "type": "",
+    "note": "",
+    "register": "",
+    "levelBand": "",
+    "domain": "",
+    "lemma": "",
+    "whyUseful": "",
+    "usagePattern": "",
+    "irregularFormsJson": "[]",
+    "collocationsJson": "[]",
+    "commonMistake": "",
+    "confusableWithJson": "[]",
+    "clozeSentence": "",
+    "sourceContext": "",
+    "warningsJson": "[]",
+    "studyCardsJson": "[]",
+    "qualityChecksJson": "[]",
+    "enrichmentStatus": "ENRICHED",
+    "createdAt": 1798168112856,
+    "updatedAt": 1798168112856,
+    "deletedAt": null
+},
+    {
+    "id": "undone-card",
+    "deckId": "deleted-deck",
+    "word": "word of undone-card",
+    "meaning": "meaning of undone-card",
+    "translation": "",
+    "phonetic": "",
+    "partOfSpeech": "",
+    "type": "",
+    "note": "",
+    "register": "",
+    "levelBand": "",
+    "domain": "",
+    "lemma": "",
+    "whyUseful": "",
+    "usagePattern": "",
+    "irregularFormsJson": "[]",
+    "collocationsJson": "[]",
+    "commonMistake": "",
+    "confusableWithJson": "[]",
+    "clozeSentence": "",
+    "sourceContext": "",
+    "warningsJson": "[]",
+    "studyCardsJson": "[]",
+    "qualityChecksJson": "[]",
+    "enrichmentStatus": "ENRICHED",
+    "createdAt": 1798168112858,
+    "updatedAt": 1798168112858,
+    "deletedAt": null
+}
+  ],
+  "examples": [
+    {
+    "id": "6480cccc-ed20-4b4d-8c0d-ff47537a626d",
+    "flashcardId": "live-card",
+    "text": "An example of live-card.",
+    "translation": "",
+    "type": "",
+    "createdAt": 1798168112857,
+    "updatedAt": 1798168112857,
+    "deletedAt": null
+},
+    {
+    "id": "f7491979-42dc-45a1-ac48-df109f3e6aef",
+    "flashcardId": "undone-card",
+    "text": "An example of undone-card.",
+    "translation": "",
+    "type": "",
+    "createdAt": 1798168112859,
+    "updatedAt": 1798168112859,
+    "deletedAt": null
+}
+  ],
+  "tags": [
+    {
+    "id": "fbd370dc6be4e9aa214de46b8b161a85",
+    "name": "tag of live-deck",
+    "createdAt": 1798168112856,
+    "deletedAt": null
+},
+    {
+    "id": "c1cc9af4814ff24cc954f7e58a62788d",
+    "name": "tag of deleted-deck",
+    "createdAt": 1798168112858,
+    "deletedAt": null
+}
+  ],
+  "deckTags": [
+    {
+    "tagId": "fbd370dc6be4e9aa214de46b8b161a85",
+    "deckId": "live-deck",
+    "createdAt": 1798168112856
+}
+  ],
+  "reviewEvents": [
+    {
+    "eventId": "cf69c2d9-5aa5-466c-896c-b420860e8e06",
+    "flashcardId": "live-card",
+    "grade": "GOOD",
+    "reviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "createdAt": 1798168112857,
+    "rating": 3
+},
+    {
+    "eventId": "1a3b1e0e-ed98-4df6-9c59-fef86187325b",
+    "flashcardId": "undone-card",
+    "grade": "GOOD",
+    "reviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "createdAt": 1798168112859,
+    "rating": 3
+}
+  ],
+  "reviewProjections": [
+    {
+    "flashcardId": "live-card",
+    "lastReviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "sourceEventId": "cf69c2d9-5aa5-466c-896c-b420860e8e06",
+    "updatedAt": 1798168112857,
+    "state": "REVIEW",
+    "stability": 12.5,
+    "difficulty": 4.2,
+    "productionSince": null
+},
+    {
+    "flashcardId": "undone-card",
+    "lastReviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "sourceEventId": "1a3b1e0e-ed98-4df6-9c59-fef86187325b",
+    "updatedAt": 1798168112859,
+    "state": "REVIEW",
+    "stability": 12.5,
+    "difficulty": 4.2,
+    "productionSince": null
+}
+  ]
+}

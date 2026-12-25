@@ -2,7 +2,6 @@ package com.emm.data.export
 
 import android.content.ContentResolver
 import android.net.Uri
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
 import io.mockk.every
 import io.mockk.mockk
@@ -30,9 +29,7 @@ class ExportImportIntegrationTest {
         mockkStatic(Uri::class)
         every { Uri.parse(any()) } returns mockk(relaxed = true)
 
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        HelloDb.Schema.create(driver)
-        db = HelloDb(driver)
+        db = HelloDb(inMemoryDriverWithForeignKeys())
 
         db.localFirstQueries.upsertLocalDeviceIdentity(
             deviceId = "test-device",
@@ -250,6 +247,7 @@ class ExportImportIntegrationTest {
             updatedAt = 200L,
             deletedAt = null,
         )
+        insertReviewEvent(eventId = "event-1", flashcardId = "card-review")
         db.localFirstQueries.insertReviewProjectionFull(
             flashcardId = "card-review",
             lastReviewedAt = 1000L,
@@ -292,6 +290,7 @@ class ExportImportIntegrationTest {
         val importDS = createImportDataSource()
 
         seedFlashcardForProduction(deckId = "deck-production", flashcardId = "card-production")
+        insertReviewEvent(eventId = "event-production", flashcardId = "card-production")
         db.localFirstQueries.insertReviewProjectionFull(
             flashcardId = "card-production",
             lastReviewedAt = 1000L,
@@ -329,6 +328,7 @@ class ExportImportIntegrationTest {
         val importDS = createImportDataSource()
 
         seedFlashcardForProduction(deckId = "deck-not-production", flashcardId = "card-not-production")
+        insertReviewEvent(eventId = "event-not-production", flashcardId = "card-not-production")
         db.localFirstQueries.insertReviewProjectionFull(
             flashcardId = "card-not-production",
             lastReviewedAt = 1000L,
@@ -604,6 +604,7 @@ class ExportImportIntegrationTest {
             createdAt = 500L,
         )
 
+        insertReviewEvent(eventId = "event-1", flashcardId = "card-1")
         db.localFirstQueries.insertReviewProjectionFull(
             flashcardId = "card-1",
             lastReviewedAt = 1000L,
@@ -660,6 +661,22 @@ class ExportImportIntegrationTest {
             createdAt = 200L,
             updatedAt = 200L,
             deletedAt = null,
+        )
+    }
+
+    private fun insertReviewEvent(eventId: String, flashcardId: String) {
+        db.localFirstQueries.insertReviewEvent(
+            eventId = eventId,
+            flashcardId = flashcardId,
+            grade = "GOOD",
+            reviewedAt = 1000L,
+            nextReviewAt = 2000L,
+            easeFactor = 2.5,
+            interval = 1L,
+            repetitions = 1L,
+            lapses = 0L,
+            createdAt = 1000L,
+            rating = 3L,
         )
     }
 

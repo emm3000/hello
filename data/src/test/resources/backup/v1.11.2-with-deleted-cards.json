@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 2,
+  "exportedAt": 1798168112790,
+  "decks": [
+    {
+    "id": "live-deck",
+    "name": "Deck live-deck",
+    "description": "",
+    "createdAt": 1798168111829,
+    "updatedAt": 1798168111829,
+    "deletedAt": null
+}
+  ],
+  "flashcards": [
+    {
+    "id": "live-card",
+    "deckId": "live-deck",
+    "word": "word of live-card",
+    "meaning": "meaning of live-card",
+    "translation": "",
+    "phonetic": "",
+    "partOfSpeech": "",
+    "type": "",
+    "note": "",
+    "register": "",
+    "levelBand": "",
+    "domain": "",
+    "lemma": "",
+    "whyUseful": "",
+    "usagePattern": "",
+    "irregularFormsJson": "[]",
+    "collocationsJson": "[]",
+    "commonMistake": "",
+    "confusableWithJson": "[]",
+    "clozeSentence": "",
+    "sourceContext": "",
+    "warningsJson": "[]",
+    "studyCardsJson": "[]",
+    "qualityChecksJson": "[]",
+    "enrichmentStatus": "ENRICHED",
+    "createdAt": 1798168111841,
+    "updatedAt": 1798168111841,
+    "deletedAt": null
+}
+  ],
+  "examples": [
+    {
+    "id": "12b4c5d0-ccb6-401a-8da3-63e741ee9944",
+    "flashcardId": "live-card",
+    "text": "An example of live-card.",
+    "translation": "",
+    "type": "",
+    "createdAt": 1798168111850,
+    "updatedAt": 1798168111850,
+    "deletedAt": null
+},
+    {
+    "id": "5b31bfac-d9f1-46b0-8110-079525750e2e",
+    "flashcardId": "deleted-card",
+    "text": "An example of deleted-card.",
+    "translation": "",
+    "type": "",
+    "createdAt": 1798168111858,
+    "updatedAt": 1798168111858,
+    "deletedAt": 1798168111860
+},
+    {
+    "id": "1e5e24d3-7c74-4031-92a1-1ec844cfb3bb",
+    "flashcardId": "card-of-deleted-deck",
+    "text": "An example of card-of-deleted-deck.",
+    "translation": "",
+    "type": "",
+    "createdAt": 1798168111859,
+    "updatedAt": 1798168111859,
+    "deletedAt": 1798168111862
+}
+  ],
+  "tags": [
+    {
+    "id": "048b2b5d11fef2b5ebc2466f1153def8",
+    "name": "tag of live-deck",
+    "createdAt": 1798168111829,
+    "deletedAt": null
+},
+    {
+    "id": "cdaa19040c2f65d5acb5974904d1fb69",
+    "name": "tag of deleted-deck",
+    "createdAt": 1798168111859,
+    "deletedAt": null
+}
+  ],
+  "deckTags": [
+    {
+    "tagId": "048b2b5d11fef2b5ebc2466f1153def8",
+    "deckId": "live-deck",
+    "createdAt": 1798168111829
+}
+  ],
+  "reviewEvents": [
+    {
+    "eventId": "b2f8164e-61e4-44e5-81b9-25fd29971cba",
+    "flashcardId": "live-card",
+    "grade": "GOOD",
+    "reviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "createdAt": 1798168111854,
+    "rating": 3
+},
+    {
+    "eventId": "4530252d-9375-4a9c-8b47-4aa36da6b9aa",
+    "flashcardId": "deleted-card",
+    "grade": "GOOD",
+    "reviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "createdAt": 1798168111858,
+    "rating": 3
+},
+    {
+    "eventId": "41c8e0b5-1cc2-4db7-9e3a-dec8ca11a476",
+    "flashcardId": "card-of-deleted-deck",
+    "grade": "GOOD",
+    "reviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "createdAt": 1798168111860,
+    "rating": 3
+}
+  ],
+  "reviewProjections": [
+    {
+    "flashcardId": "live-card",
+    "lastReviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "sourceEventId": "b2f8164e-61e4-44e5-81b9-25fd29971cba",
+    "updatedAt": 1798168111854,
+    "state": "REVIEW",
+    "stability": 12.5,
+    "difficulty": 4.2,
+    "productionSince": null
+},
+    {
+    "flashcardId": "deleted-card",
+    "lastReviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "sourceEventId": "4530252d-9375-4a9c-8b47-4aa36da6b9aa",
+    "updatedAt": 1798168111858,
+    "state": "REVIEW",
+    "stability": 12.5,
+    "difficulty": 4.2,
+    "productionSince": null
+},
+    {
+    "flashcardId": "card-of-deleted-deck",
+    "lastReviewedAt": 1000,
+    "nextReviewAt": 2000,
+    "easeFactor": 2.5,
+    "interval": 1,
+    "repetitions": 1,
+    "lapses": 0,
+    "sourceEventId": "41c8e0b5-1cc2-4db7-9e3a-dec8ca11a476",
+    "updatedAt": 1798168111860,
+    "state": "REVIEW",
+    "stability": 12.5,
+    "difficulty": 4.2,
+    "productionSince": null
+}
+  ]
+}

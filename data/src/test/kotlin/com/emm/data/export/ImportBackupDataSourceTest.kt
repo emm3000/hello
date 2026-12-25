@@ -2,7 +2,6 @@ package com.emm.data.export
 
 import android.content.ContentResolver
 import android.net.Uri
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
 import io.mockk.every
 import io.mockk.mockk
@@ -25,9 +24,7 @@ class ImportBackupDataSourceTest {
         mockkStatic(Uri::class)
         every { Uri.parse(any()) } returns mockk(relaxed = true)
 
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        HelloDb.Schema.create(driver)
-        db = HelloDb(driver)
+        db = HelloDb(inMemoryDriverWithForeignKeys())
 
         db.localFirstQueries.upsertLocalDeviceIdentity(
             deviceId = "test-device",
@@ -177,8 +174,8 @@ class ImportBackupDataSourceTest {
             {
               "schemaVersion": 2,
               "exportedAt": 1234567890,
-              "decks": [],
-              "flashcards": [],
+              "decks": [$DECK],
+              "flashcards": [${card("card-1")}],
               "examples": [],
               "tags": [],
               "deckTags": [],
@@ -213,8 +210,8 @@ class ImportBackupDataSourceTest {
             {
               "schemaVersion": 1,
               "exportedAt": 1234567890,
-              "decks": [],
-              "flashcards": [],
+              "decks": [$DECK],
+              "flashcards": [${card("card-1")}],
               "examples": [],
               "tags": [],
               "deckTags": [],
@@ -251,12 +248,14 @@ class ImportBackupDataSourceTest {
             {
               "schemaVersion": 1,
               "exportedAt": 1234567890,
-              "decks": [],
-              "flashcards": [],
+              "decks": [$DECK],
+              "flashcards": [${card("card-new")}],
               "examples": [],
               "tags": [],
               "deckTags": [],
-              "reviewEvents": [],
+              "reviewEvents": [
+                {"eventId": "event-0", "flashcardId": "card-new", "grade": "review", "reviewedAt": 0, "nextReviewAt": 0, "easeFactor": 2.5, "interval": 0, "repetitions": 0, "lapses": 0, "createdAt": 0}
+              ],
               "reviewProjections": [
                 {"flashcardId": "card-new", "lastReviewedAt": 0, "nextReviewAt": 0, "easeFactor": 2.5, "interval": 0, "repetitions": 0, "lapses": 0, "sourceEventId": "event-0", "updatedAt": 0}
               ]
@@ -358,8 +357,8 @@ class ImportBackupDataSourceTest {
             {
               "schemaVersion": 1,
               "exportedAt": 1234567890,
-              "decks": [],
-              "flashcards": [],
+              "decks": [$DECK],
+              "flashcards": [${card("card-1")}],
               "examples": [],
               "tags": [],
               "deckTags": [],
@@ -409,5 +408,15 @@ class ImportBackupDataSourceTest {
         dataSource.import(importUri)
 
         assertEquals(1L, db.flashcardQueries.countDueFlashcards(now = 1_000_000L).executeAsOne())
+    }
+
+    private fun card(id: String): String = """
+        {"id": "$id", "deckId": "deck-1", "word": "borrow", "meaning": "to take and return", "translation": null, "phonetic": null, "partOfSpeech": null, "type": null, "note": null, "register": null, "levelBand": null, "domain": null, "lemma": null, "whyUseful": null, "usagePattern": null, "irregularFormsJson": null, "collocationsJson": null, "commonMistake": null, "confusableWithJson": null, "clozeSentence": null, "sourceContext": null, "warningsJson": null, "studyCardsJson": null, "qualityChecksJson": null, "createdAt": 200, "updatedAt": 200, "deletedAt": null}
+    """
+
+    private companion object {
+        const val DECK: String = """
+            {"id": "deck-1", "name": "Deck", "description": null, "createdAt": 100, "updatedAt": 100, "deletedAt": null}
+        """
     }
 }

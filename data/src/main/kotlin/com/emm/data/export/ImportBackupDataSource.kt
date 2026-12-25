@@ -43,7 +43,7 @@ class ImportBackupDataSource(
             }
 
             validateSchemaVersion(envelope.schemaVersion)
-            restoreAll(envelope)
+            restoreAll(envelope.repairOldExport())
         }
     }
 
