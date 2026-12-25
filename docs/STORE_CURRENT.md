@@ -72,7 +72,7 @@ What the transaction guarantees:
 - A failure leaves no deck and no card, so the Store offers Install again.
 - Leaving the Store cancels the install, because `StoreViewModel` runs it in `viewModelScope`. The transaction checks for that before each card and rolls back; an install past its last card is saved whole.
 - A live deck with the same id is left as it is, so a card the user deleted does not come back. This includes a deck an older version left halfway: deleting it in `Decks` and installing it again brings all its cards.
-- A deleted deck is installed again from scratch.
+- A deleted deck is installed again from scratch: the old cards, the user's edits on them and their study history are gone for good.
 - Each card is stamped one millisecond after the previous one, because Library orders by creation time and keeps the catalog order that way.
 
 ## Effects
