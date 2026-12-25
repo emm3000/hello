@@ -38,7 +38,7 @@ A `PENDING` card says "Preparing…". A `FAILED` card says why, and offers one a
 ### What it shows
 
 - Only the first example of the card is shown.
-- "You typed: …" appears when the card was saved for the AI, from Capture or Suggest, and its word has changed since. A change of capital letters does not count. Neither the AI nor an edit changes that stored text. A card written by hand never shows it, and a card restored from a backup no longer does, because the restore does not keep that text.
+- "You typed: …" appears when the card was saved for the AI, from Capture or Suggest, and its word has changed since. A change of capital letters does not count. Neither the AI nor an edit changes that stored text. A card written by hand never shows it. A card restored from a file made by v1.11.2 or earlier loses it, because those files do not hold that text.
 
 ### Speech
 

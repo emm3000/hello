@@ -2,6 +2,7 @@ package com.emm.data.export
 
 import android.content.ContentResolver
 import android.net.Uri
+import com.emm.data.Flashcard
 import com.emm.data.HelloDb
 import com.emm.data.flashcard.toEnrichmentStatus
 import kotlinx.coroutines.Dispatchers
@@ -84,39 +85,44 @@ class ImportBackupDataSource(
 
     private fun insertFlashcards(flashcards: List<FlashcardDto>) {
         flashcards.forEach { card ->
-            db.flashcardQueries.create(
-                id = card.id,
-                deckId = card.deckId,
-                word = card.word,
-                meaning = card.meaning,
-                translation = card.translation,
-                phonetic = card.phonetic,
-                partOfSpeech = card.partOfSpeech,
-                type = card.type,
-                note = card.note,
-                register = card.register,
-                levelBand = card.levelBand,
-                domain = card.domain,
-                lemma = card.lemma,
-                whyUseful = card.whyUseful,
-                usagePattern = card.usagePattern,
-                irregularFormsJson = card.irregularFormsJson,
-                collocationsJson = card.collocationsJson,
-                commonMistake = card.commonMistake,
-                confusableWithJson = card.confusableWithJson,
-                clozeSentence = card.clozeSentence,
-                sourceContext = card.sourceContext,
-                capturedInput = null,
-                warningsJson = card.warningsJson,
-                studyCardsJson = card.studyCardsJson,
-                qualityChecksJson = card.qualityChecksJson,
-                enrichmentStatus = toEnrichmentStatus(card.enrichmentStatus).name,
-                createdAt = card.createdAt,
-                updatedAt = card.updatedAt,
-                deletedAt = card.deletedAt,
-            )
+            db.exportQueries.insertFlashcard(card.toRow())
         }
     }
+
+    private fun FlashcardDto.toRow(): Flashcard = Flashcard(
+        id = id,
+        deckId = deckId,
+        word = word,
+        meaning = meaning,
+        translation = translation,
+        phonetic = phonetic,
+        partOfSpeech = partOfSpeech,
+        type = type,
+        note = note,
+        register = register,
+        levelBand = levelBand,
+        domain = domain,
+        lemma = lemma,
+        whyUseful = whyUseful,
+        usagePattern = usagePattern,
+        irregularFormsJson = irregularFormsJson,
+        collocationsJson = collocationsJson,
+        commonMistake = commonMistake,
+        confusableWithJson = confusableWithJson,
+        clozeSentence = clozeSentence,
+        sourceContext = sourceContext,
+        warningsJson = warningsJson,
+        studyCardsJson = studyCardsJson,
+        qualityChecksJson = qualityChecksJson,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt,
+        enrichmentStatus = toEnrichmentStatus(enrichmentStatus).name,
+        enrichmentFailureReason = enrichmentFailureReason,
+        promptVersion = promptVersion,
+        enrichmentFailureCode = enrichmentFailureCode,
+        capturedInput = capturedInput,
+    )
 
     private fun insertExamples(examples: List<FlashcardExampleDto>) {
         examples.forEach { ex ->

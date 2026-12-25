@@ -45,6 +45,10 @@ allReviewProjectionsPaged:
 SELECT * FROM ReviewProjection
 LIMIT :limit OFFSET :offset;
 
+-- Takes a whole row, so a new column does not compile until the restore gives it a value.
+insertFlashcard:
+INSERT OR REPLACE INTO Flashcard VALUES ?;
+
 -- Insert a tag by id (used for restore)
 insertTag:
 INSERT OR REPLACE INTO Tag (id, name, createdAt, deletedAt)
