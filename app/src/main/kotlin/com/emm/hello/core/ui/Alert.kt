@@ -54,7 +54,6 @@ fun HAlert(
     modifier: Modifier = Modifier,
     variant: AlertVariant = AlertVariant.Default,
     description: String? = null,
-    icon: ImageVector? = null,
 ) {
     val (bg, contentColor, iconColor) = alertTokens(variant)
     val stateDesc = alertStateDescription(variant)
@@ -80,37 +79,47 @@ fun HAlert(
             ),
             verticalAlignment = Alignment.Top,
         ) {
-            val resolvedIcon = icon ?: when (variant) {
-                AlertVariant.Destructive -> Icons.Default.Warning
-                AlertVariant.Warning -> Icons.Default.Warning
-                else -> Icons.Default.Info
-            }
-            Icon(
-                imageVector = resolvedIcon,
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier
-                    .size(16.dp)
-                    .padding(top = 1.dp),
-            )
+            AlertIcon(variant = variant, tint = iconColor)
             Spacer(Modifier.width(MaterialTheme.spacing.md))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = contentColor,
-                )
-                if (description != null) {
-                    Spacer(Modifier.height(MaterialTheme.spacing.xs))
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.metadata,
-                        color = contentColor.copy(alpha = 0.85f),
-                    )
-                }
-            }
+            AlertText(title = title, description = description, color = contentColor)
         }
     }
+}
+
+@Composable
+private fun AlertIcon(variant: AlertVariant, tint: Color) {
+    Icon(
+        imageVector = alertIcon(variant),
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier
+            .size(16.dp)
+            .padding(top = 1.dp),
+    )
+}
+
+@Composable
+private fun AlertText(title: String, description: String?, color: Color) {
+    Column {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = color,
+        )
+        if (description != null) {
+            Spacer(Modifier.height(MaterialTheme.spacing.xs))
+            Text(
+                text = description,
+                style = MaterialTheme.typography.metadata,
+                color = color.copy(alpha = 0.85f),
+            )
+        }
+    }
+}
+
+private fun alertIcon(variant: AlertVariant): ImageVector = when (variant) {
+    AlertVariant.Destructive, AlertVariant.Warning -> Icons.Default.Warning
+    AlertVariant.Default, AlertVariant.Success -> Icons.Default.Info
 }
 
 @Composable

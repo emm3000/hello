@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:Alert.kt$@Composable fun HAlert( title: String, modifier: Modifier = Modifier, variant: AlertVariant = AlertVariant.Default, description: String? = null, icon: ImageVector? = null, )</ID>
     <ID>LongMethod:HEmptyState.kt$@Composable fun HEmptyState( headline: String, modifier: Modifier = Modifier, accentWord: String? = null, body: String? = null, footnote: String? = null, primaryCta: @Composable (() -&gt; Unit)? = null, ghostCta: @Composable (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:HSearchBar.kt$@Composable fun HSearchBar( value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, placeholder: String? = null, enabled: Boolean = true, readOnly: Boolean = false, singleLine: Boolean = true, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, clearContentDescription: String = stringResource(R.string.search_clear_content_description), leadingIconContentDescription: String? = null, )</ID>
     <ID>LongMethod:HTagInput.kt$@Composable fun HTagInput( tags: List&lt;String&gt;, onTagsChange: (List&lt;String&gt;) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, label: String? = null, supportingText: String? = null, )</ID>
