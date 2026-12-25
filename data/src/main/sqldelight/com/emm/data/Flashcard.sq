@@ -293,15 +293,25 @@ SET deletedAt = :now
 WHERE flashcardId = :flashcardId
   AND deletedAt IS NULL;
 
+-- A restored card takes the deletedAt of its deck: NULL when the deck is alive, the deck's own
+-- delete when the deck was deleted after the card. A live card never sits in a deleted deck, and
+-- undoing the deck brings the card back with the rest.
 restoreFlashcard:
 UPDATE Flashcard
-SET deletedAt = NULL
+SET deletedAt = (
+    SELECT d.deletedAt FROM Deck d
+    WHERE d.id = Flashcard.deckId
+)
 WHERE id = :id
   AND deletedAt = :deletedAt;
 
 restoreExamplesByFlashcard:
 UPDATE FlashcardExample
-SET deletedAt = NULL
+SET deletedAt = (
+    SELECT d.deletedAt FROM Deck d
+    INNER JOIN Flashcard f ON f.deckId = d.id
+    WHERE f.id = FlashcardExample.flashcardId
+)
 WHERE flashcardId = :flashcardId
   AND deletedAt = :deletedAt;
 
