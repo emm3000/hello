@@ -1,28 +1,29 @@
-package com.emm.hello.di
+package com.emm.hello.di.shared
 
+import com.emm.data.flashcard.RemoteFlashcardGenerationRepository
 import com.emm.data.remote.AppCheckTokenProvider
 import com.emm.data.remote.FunctionsTransport
 import com.emm.data.remote.SessionInitializer
 import com.emm.data.remote.SupabaseFunctionsTransport
 import com.emm.data.remote.SupabaseSessionInitializer
+import com.emm.data.suggestion.CannedWordSuggestionRepository
+import com.emm.data.suggestion.RemoteWordSuggestionRepository
+import com.emm.domain.flashcard.FlashcardGenerationRepository
+import com.emm.domain.suggestion.WordSuggestionRepository
 import com.emm.domain.telemetry.GenerationTelemetry
 import com.emm.hello.BuildConfig
-import com.emm.hello.analytics.FirebaseProductAnalytics
-import com.emm.hello.analytics.LogcatProductAnalytics
-import com.emm.hello.analytics.ProductAnalytics
 import com.emm.hello.remote.FirebaseAppCheckTokenProvider
 import com.emm.hello.telemetry.CrashlyticsGenerationTelemetry
-import com.google.firebase.analytics.FirebaseAnalytics
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.functions.functions
-import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
 import org.koin.dsl.module
 
-val repositoryModule = module {
+val backendModule: Module = module {
     single {
         createSupabaseClient(
             supabaseUrl = BuildConfig.SUPABASE_URL,
@@ -39,11 +40,28 @@ val repositoryModule = module {
     single<SessionInitializer> { SupabaseSessionInitializer(get()) }
     single<AppCheckTokenProvider> { FirebaseAppCheckTokenProvider() }
     single<GenerationTelemetry> { CrashlyticsGenerationTelemetry() }
-    single<ProductAnalytics> {
-        if (BuildConfig.DEBUG) {
-            LogcatProductAnalytics()
+    single<FlashcardGenerationRepository> {
+        RemoteFlashcardGenerationRepository(
+            transport = get(),
+            session = get(),
+            appCheck = get(),
+            telemetry = get(),
+            credits = get(),
+            json = get(),
+        )
+    }
+    single<WordSuggestionRepository> {
+        if (BuildConfig.USE_CANNED_AI) {
+            CannedWordSuggestionRepository()
         } else {
-            FirebaseProductAnalytics(FirebaseAnalytics.getInstance(androidContext()))
+            RemoteWordSuggestionRepository(
+                transport = get(),
+                session = get(),
+                appCheck = get(),
+                telemetry = get(),
+                credits = get(),
+                json = get(),
+            )
         }
     }
 }

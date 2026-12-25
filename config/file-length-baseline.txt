@@ -1,5 +1,4 @@
 439 data/src/main/kotlin/com/emm/data/flashcard/FlashcardRowMapping.kt
-413 app/src/main/kotlin/com/emm/hello/di/NewModule.kt
 319 data/src/main/kotlin/com/emm/data/flashcard/DefaultFlashcardRepository.kt
 311 data/src/main/kotlin/com/emm/data/curated/CuratedSpecs.kt
 302 app/src/main/kotlin/com/emm/hello/core/ui/Input.kt

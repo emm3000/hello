@@ -49,7 +49,8 @@ session.
 - `data/src/main/kotlin/com/emm/data/suggestion/CannedWordSuggestionRepository.kt`
 - `data/src/main/kotlin/com/emm/data/suggestion/WordSuggestionResponse.kt`
 - `app/src/main/kotlin/com/emm/hello/enrichment/FlashcardEnrichmentScheduler.kt`
-- `app/src/main/kotlin/com/emm/hello/di/NewModule.kt`
+- `app/src/main/kotlin/com/emm/hello/di/SuggestModule.kt`
+- `app/src/main/kotlin/com/emm/hello/di/shared/SuggestedWordsModule.kt`
 
 ## Entry points
 
@@ -210,7 +211,8 @@ that throws, which leaves the cached batch unchanged, or if the new batch has
 no usable words.
 
 `WordSuggestionRepository` has two implementations, chosen in
-`app/src/main/kotlin/com/emm/hello/di/NewModule.kt` by `BuildConfig.USE_CANNED_AI`:
+`app/src/main/kotlin/com/emm/hello/di/shared/BackendModule.kt` by
+`BuildConfig.USE_CANNED_AI`:
 
 - **`RemoteWordSuggestionRepository`** (used when `USE_CANNED_AI` is false) —
   calls the Supabase edge function `suggest-words` through `FunctionsTransport`,

@@ -39,7 +39,8 @@ Placeholder copy in the screen is a literal string. Move it to `values/strings.x
 
 ## Wiring
 
-- Register the ViewModel in `app/src/main/kotlin/com/emm/hello/di/NewModule.kt`: `viewModel { $ARGUMENTSViewModel() }`, one `get()` per constructor dependency.
+- Create `app/src/main/kotlin/com/emm/hello/di/$ARGUMENTSModule.kt` with one `val <feature>Module: Module = module { ... }`, named in camelCase after the feature. Register the ViewModel in it: `viewModel { $ARGUMENTSViewModel() }`, one `get()` per constructor dependency, plus the definitions only this feature uses. `ARCHITECTURE.md` §Dependency injection says where a shared definition goes.
+- Add that module to `featureModules` in `app/src/main/kotlin/com/emm/hello/di/AppModules.kt`, which `appModules` includes.
 - Register the destination in `app/src/main/kotlin/com/emm/hello/newfeatures/NewRoot.kt`: `entry<$ARGUMENTSRoute> { $ARGUMENTSDestination(navigator) }`.
 
 ## Hard rules (from `CLAUDE.md` and `.claude/rules/`)

@@ -7,6 +7,7 @@ import io.ktor.client.engine.HttpClientEngine
 import java.time.ZoneId
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.koin.test.verify.verify
 
@@ -15,7 +16,7 @@ class KoinModulesTest {
     @OptIn(KoinExperimentalAPI::class)
     @Test
     fun `every definition in the app modules resolves`() {
-        module { includes(repositoryModule, newModule) }.verify(
+        module { includes(appModules) }.verify(
             extraTypes = listOf(
                 Context::class,
                 HttpClientEngine::class,
@@ -26,5 +27,13 @@ class KoinModulesTest {
                 ZoneId::class,
             ),
         )
+    }
+
+    @Test
+    fun `no two app modules declare the same definition`() {
+        koinApplication {
+            allowOverride(false)
+            modules(appModules)
+        }
     }
 }

@@ -61,7 +61,7 @@ if (hasSeenWelcome) TodayRoute else OnboardingRoute
 
 Details:
 
-- The deck name comes from the app layer (`R.string.onboarding_seed_deck_name`, "First words"), injected as a `deckName` string in `NewModule`, so `:data` stays free of Android resource lookups.
+- The deck name comes from the app layer (`R.string.onboarding_seed_deck_name`, "First words"), injected as a `deckName` string in `di/shared/StartupModule.kt`, so `:data` stays free of Android resource lookups.
 - Cards are inserted through `FlashcardRepository.create` — the same path the UI uses — so they land in FSRS `NEW` state via the existing `ReviewProjection` defaults. Each card then gets one `main` example through `FlashcardRepository.upsertExamples`.
 - The starter cards are English front / Spanish back with an English gloss, IPA, part of speech and an example sentence with its Spanish translation. They are deliberately not localized: the product targets Spanish speakers learning English.
 

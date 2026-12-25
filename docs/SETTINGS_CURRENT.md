@@ -164,7 +164,7 @@ The switch itself always toggles the reminder, independent of the row tap target
 - **Time:** `EditReminderTime` shows `HTimePickerDialog` (24h, Save/Cancel) seeded with the current `reminderTime`. The dialog is two cyclic wheels, hours 00–23 and minutes in steps of 5, with the selected row in a `surfaceRaised` band; a stored minute off the 5-minute step opens on the nearest step, rounding half up and carrying into the hour (`09:58` opens on `10:00`), and Save writes the value shown. Confirming sends `SetReminderTime(time)` → `SetStudyReminderTimeUseCase(time)`, which persists the time and also runs `SyncStudyReminderUseCase`, then hides the dialog. `DismissReminderTimePicker` hides it without saving. This flow is unaffected by the permission state.
 - **Sync contract:** `SyncStudyReminderUseCase` reads `StudyReminderSettingsRepository.get()` and calls `StudyReminderScheduler.schedule(time)` when enabled, or `StudyReminderScheduler.cancel()` when not. A change in Settings always moves the reminder to the next occurrence. On every process start, `App.onCreate()` runs `SyncStudyReminderOnStartUseCase` instead, which does the same but keeps a run that is late — see `docs/NOTIFICATIONS_CURRENT.md` for the scheduler mechanics.
 - **Persistence:** `DataStoreStudyReminderSettingsRepository` (`:data`) stores the flag and the hour/minute as three separate `SharedPreferences` entries through the `DataStore` wrapper (`STUDY_REMINDER_ENABLED`, `STUDY_REMINDER_HOUR`, `STUDY_REMINDER_MINUTE`), not a serialized `LocalTime`.
-- **Permission port:** `NotificationPermission.isGranted()` (`com.emm.hello.notifications`) is implemented by `SystemNotificationPermission` over `NotificationManagerCompat.from(context).areNotificationsEnabled()`, and wired as a Koin `single` in `NewModule.kt`.
+- **Permission port:** `NotificationPermission.isGranted()` (`com.emm.hello.notifications`) is implemented by `SystemNotificationPermission` over `NotificationManagerCompat.from(context).areNotificationsEnabled()`, and wired as a Koin `single` in `di/shared/NotificationsModule.kt`, because Onboarding uses it too.
 - **Tests:** `SettingsViewModelTest` covers this flow.
 
 ## Daily words flow
@@ -205,7 +205,7 @@ While the account is not linked the row shows a `ChevronTrailing`. Once linked, 
   - `GoogleSignInResult.Cancelled` (user dismissed the credential sheet) → `isLinkingAccount = false`, no effect.
   - `GoogleSignInResult.NoCredentials` → `isLinkingAccount = false`, `ShowError(R.string.settings_google_no_credentials)` ("No Google account on this device").
   - `GoogleSignInResult.Failure` (includes "no foreground `Activity`") → `isLinkingAccount = false`, `ShowError(R.string.settings_google_link_failed)` ("Couldn't link your Google account").
-- **DI:** `googleServerClientId` comes from `R.string.default_web_client_id`, emitted into `google-services.json` because the CI fixture now declares a web OAuth client too. Wired in `NewModule.kt`. Messages are not injected: the ViewModel sends string resource ids in its effects and the `Route` resolves them.
+- **DI:** `googleServerClientId` comes from `R.string.default_web_client_id`, emitted into `google-services.json` because the CI fixture now declares a web OAuth client too. Wired in `di/SettingsModule.kt`. Messages are not injected: the ViewModel sends string resource ids in its effects and the `Route` resolves them.
 - **Tests:** `SettingsViewModelTest` covers this flow; `SettingsOutcomeMessagesTest` covers signing in to an account without an email.
 
 ## AI generations row

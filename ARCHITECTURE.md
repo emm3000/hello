@@ -61,6 +61,29 @@
 - Decorators: `rememberSaveableStateHolderNavEntryDecorator` + `rememberViewModelStoreNavEntryDecorator`.
 - Startup gate: `NewRoot` observes `AppStartupViewModel` and shows loading/error before `AppNavigation`.
 
+## Dependency injection
+
+Koin modules live in `app/src/main/kotlin/com/emm/hello/di/`. `AppModules.kt` holds `appModules`, the only list of them; `App` and the tests load that list.
+
+Where a definition goes depends on who uses it, followed through the use cases:
+
+- **One feature uses it**: `di/<Feature>Module.kt`, one file per package of `newfeatures/` except `shared`. No feature file declares what another feature needs.
+- **Several features use it, or `App`, `startup/` or a worker does**: `di/shared/`, in the file of its area.
+
+| File in `di/shared/` | Holds |
+|---|---|
+| `AnalyticsModule.kt` | `ProductAnalytics` |
+| `BackendModule.kt` | the Supabase client, the session, App Check, and the repositories that ask the AI |
+| `CardCreationModule.kt` | saving a word as a card, enriching it, and validating what the AI returned |
+| `DeviceModule.kt` | the clock, connectivity and text to speech |
+| `NotificationsModule.kt` | the notification permission, the schedules, the syncs of them that `App` runs at start, and what the notification workers run |
+| `StartupModule.kt` | `AppStartupCoordinator`, what it runs, its ViewModel, and the holder of the current activity |
+| `StorageModule.kt` | the database, the preferences, the repositories over them that are shared, and `GetDecksUseCase` |
+| `SuggestedWordsModule.kt` | reading and refreshing the suggested words, for the Suggest screen and the daily words notification |
+| `UndoModule.kt` | the undo offer after a delete |
+
+A definition that gains a second consumer moves from the feature's file to `di/shared/`. `KoinModulesTest` fails when two modules declare the same definition, but a definition repeated inside one module is replaced silently, and one that only a worker, `App` or `koinInject` asks for can go missing with the test still green.
+
 ## Undo after a delete
 
 One owner, at the root: `UndoOfferHost` in `app/src/main/kotlin/com/emm/hello/newfeatures/shared/` wraps every screen from `NewRoot`, so the offer appears on whatever screen the user lands on.

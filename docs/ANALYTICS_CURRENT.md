@@ -20,7 +20,7 @@ The app records a small, fixed set of product events so a test period yields usa
 - `app/src/main/kotlin/com/emm/hello/analytics/AnalyticsPayload.kt` (`ProductEvent.toPayload()`: event name and `String`/`Long` params)
 - `app/src/main/kotlin/com/emm/hello/analytics/FirebaseProductAnalytics.kt` (release: `FirebaseAnalytics.logEvent`)
 - `app/src/main/kotlin/com/emm/hello/analytics/LogcatProductAnalytics.kt` (debug: `Log.i("ProductAnalytics", ...)`)
-- `app/src/main/kotlin/com/emm/hello/di/RepositoryModule.kt` (binding chosen by `BuildConfig.DEBUG`)
+- `app/src/main/kotlin/com/emm/hello/di/shared/AnalyticsModule.kt` (binding chosen by `BuildConfig.DEBUG`)
 - `app/src/main/AndroidManifest.xml` and `app/build.gradle.kts` (`firebase_analytics_collection_enabled` placeholder)
 
 ## Events

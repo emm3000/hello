@@ -4,8 +4,7 @@ import android.app.Application
 import com.emm.domain.dailywords.SyncDailyWordsOnStartUseCase
 import com.emm.domain.reminder.SyncStudyReminderOnStartUseCase
 import com.emm.hello.core.activity.CurrentActivityHolder
-import com.emm.hello.di.newModule
-import com.emm.hello.di.repositoryModule
+import com.emm.hello.di.appModules
 import com.emm.hello.notifications.ensureDailyWordsChannel
 import com.emm.hello.notifications.ensureStudyReminderChannel
 import com.emm.hello.startup.AppStartupCoordinator
@@ -32,10 +31,7 @@ class App : Application() {
         startKoin {
             androidLogger()
             androidContext(this@App)
-            modules(
-                repositoryModule,
-                newModule,
-            )
+            modules(appModules)
         }
         registerActivityLifecycleCallbacks(GlobalContext.get().get<CurrentActivityHolder>())
         ensureStudyReminderChannel(this)

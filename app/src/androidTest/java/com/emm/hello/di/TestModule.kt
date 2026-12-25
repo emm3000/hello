@@ -23,7 +23,7 @@ import org.koin.dsl.module
  * Load it **after** the production modules so these bindings win:
  *
  * ```
- * KoinComposeTestRule(newModule, repositoryModule, testModule)
+ * modules(appModules + testModule)
  * ```
  */
 val testModule = module {

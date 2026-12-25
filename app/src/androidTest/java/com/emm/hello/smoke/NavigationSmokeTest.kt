@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.emm.hello.di.newModule
+import com.emm.hello.di.appModules
 import com.emm.hello.di.testModule
 import com.emm.hello.newfeatures.NewRoot
 import org.junit.After
@@ -32,7 +32,7 @@ class NavigationSmokeTest {
         stopKoin()
         startKoin {
             androidContext(composeRule.activity)
-            modules(newModule, testModule)
+            modules(appModules + testModule)
         }
     }
 
