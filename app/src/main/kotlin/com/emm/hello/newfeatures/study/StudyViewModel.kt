@@ -37,6 +37,8 @@ class StudyViewModel(
 
     private var sessionExtraNewCards: Int = 0
 
+    private var isSavingAnswer: Boolean = false
+
     init {
         loadSession(initialExtraNewCards)
     }
@@ -121,16 +123,25 @@ class StudyViewModel(
         loadSession(EXTRA_NEW_CARDS_PER_REQUEST)
     }
 
-    private fun processReviewAnswer(item: StudySessionItem?, grade: ReviewGrade) = viewModelScope.launch {
-        val reviewedItem = item ?: return@launch
+    private fun processReviewAnswer(item: StudySessionItem?, grade: ReviewGrade) {
+        val isCardOnScreen: Boolean = item?.flashcardId == currentState.currentItem?.flashcardId
+        if (item == null || !isCardOnScreen || isSavingAnswer) return
+        isSavingAnswer = true
+        viewModelScope.launch {
+            saveAnswer(item, grade)
+            isSavingAnswer = false
+            setState { tallied(grade) }
+            showNextCard()
+        }
+    }
+
+    private suspend fun saveAnswer(item: StudySessionItem, grade: ReviewGrade) {
         val newCard: FsrsCard = scheduleFlashcardReviewUseCase(
-            card = reviewedItem.review,
+            card = item.review,
             grade = grade,
-            flashcardId = reviewedItem.flashcardId,
+            flashcardId = item.flashcardId,
         )
         flashcardReviewRepository.update(newCard, grade)
-        setState { tallied(grade) }
-        showNextCard()
     }
 }
 

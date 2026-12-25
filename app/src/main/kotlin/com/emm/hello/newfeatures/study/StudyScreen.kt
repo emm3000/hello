@@ -24,6 +24,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.emm.domain.ids.FlashcardId
 import com.emm.hello.R
 import com.emm.hello.core.audio.AudioState
 import com.emm.hello.core.theme.cardHues
@@ -43,12 +44,12 @@ fun StudyScreen(
     modifier: Modifier = Modifier,
 ) {
     val haptics: HapticFeedback = LocalHapticFeedback.current
-    var cardFace: CardFace by remember { mutableStateOf(CardFace.Front) }
+    val cardOnScreen: FlashcardId? = state.currentItem?.flashcardId
+    var cardFace: CardFace by remember(cardOnScreen) { mutableStateOf(CardFace.Front) }
     val stage: StudyStage = state.stageOn(cardFace)
     val revealedWord: String? = state.revealedWordOn(cardFace, stage)
 
     BackHandler(onBack = { onIntent(StudyUiIntent.ExitClicked) })
-    LaunchedEffect(state.currentItem?.flashcardId) { cardFace = CardFace.Front }
     LaunchedEffect(revealedWord) { if (revealedWord == null) onStopSpeech() }
 
     StudyFrame(background = animatedBackground(state, stage), modifier = modifier) {
@@ -73,14 +74,15 @@ fun StudyScreen(
         )
         StudyActionDock(
             stage = stage,
+            item = state.currentItem,
             moreNewCards = state.moreNewCards,
             onRevealAnswer = {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 cardFace = CardFace.Back
             },
-            onGrade = { grade ->
+            onGrade = { item, grade ->
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onIntent(StudyUiIntent.ReviewAnswered(item = state.currentItem, reviewGrade = grade))
+                onIntent(StudyUiIntent.ReviewAnswered(item = item, reviewGrade = grade))
             },
             onIntent = onIntent,
             modifier = Modifier.undoOfferStaysAbove(),

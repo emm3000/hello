@@ -33,6 +33,7 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 
 - "Forgot" is `AGAIN`, "Knew it" is `GOOD`, and a long press on "Knew it" is `EASY`. The two buttons look neutral on purpose (ADR 0003).
 - No button gives `HARD`, but it must stay in `ReviewGrade`. The FSRS rating is the position in that list, so removing it would change what `GOOD` and `EASY` mean.
+- One card takes one grade. `StudyViewModel` ignores an answer while another is being saved, and an answer for a card that is no longer on screen. The grade buttons send the card they were shown for, because they still take taps while they fade out.
 - A grade is saved before the next card appears. The review and the new schedule are saved in one transaction. This is why leaving asks nothing (ADR 0014).
 - The session ends when the last grade is saved. A session that loads with no cards shows the empty state, not the end screen.
 
@@ -44,7 +45,7 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 
 ## Limits
 
-- A second tap on a grade while the first is being saved counts too. The same card is graded twice and the next card is skipped. The skipped card is still due.
+- A second tap on a grade can land on "Show answer" of the next card, which takes the place of the buttons, and turn that card before the user tries to recall it.
 - If "Study N more" fails to load inside Study, Retry loads the first session again, not the extra cards.
 - If the next card also asks English to Spanish, the speech of the card before it does not stop: the old word goes on over the new card.
 - A forgotten card does not come back in the same session.

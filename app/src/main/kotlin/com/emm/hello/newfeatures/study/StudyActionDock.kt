@@ -50,17 +50,21 @@ import com.emm.hello.core.ui.HButtonVariant
 
 private val gradeButtonMinHeight: Dp = 56.dp
 
+// The buttons still take taps while they fade out, so they keep the card they were shown for.
+private data class DockContent(val stage: StudyStage, val item: StudySessionItem?)
+
 @Composable
 internal fun StudyActionDock(
     stage: StudyStage,
+    item: StudySessionItem?,
     moreNewCards: Int,
     onRevealAnswer: () -> Unit,
-    onGrade: (ReviewGrade) -> Unit,
+    onGrade: (StudySessionItem?, ReviewGrade) -> Unit,
     onIntent: (StudyUiIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AnimatedContent(
-        targetState = stage,
+        targetState = DockContent(stage, item),
         transitionSpec = {
             fadeIn(tween(CARD_TRANSITION_DURATION_MS)) togetherWith
                 fadeOut(tween(CARD_EXIT_FADE_DURATION_MS)) using
@@ -70,13 +74,13 @@ internal fun StudyActionDock(
         },
         label = "study_action_dock",
         modifier = modifier.fillMaxWidth(),
-    ) { shownStage ->
-        when (shownStage) {
+    ) { shown ->
+        when (shown.stage) {
             StudyStage.Loading -> Unit
             StudyStage.Error -> ErrorActions(onIntent = onIntent)
             StudyStage.Empty -> EmptyActions(moreNewCards = moreNewCards, onIntent = onIntent)
             StudyStage.Recall -> RecallActions(onRevealAnswer = onRevealAnswer)
-            StudyStage.Grade -> GradeActions(onGrade = onGrade)
+            StudyStage.Grade -> GradeActions(onGrade = { grade -> onGrade(shown.item, grade) })
             StudyStage.Done -> DoneActions(moreNewCards = moreNewCards, onIntent = onIntent)
         }
     }
