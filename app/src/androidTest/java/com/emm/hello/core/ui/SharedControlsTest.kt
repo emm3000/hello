@@ -13,6 +13,8 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.emm.hello.R
 import com.emm.hello.core.theme.HelloTheme
 import org.junit.Rule
 import org.junit.Test
@@ -51,6 +53,9 @@ class SharedControlsTest {
 
     @Test
     fun warning_components_expose_warning_semantics() {
+        val warningLabel: String = InstrumentationRegistry.getInstrumentation().targetContext
+            .getString(R.string.warning_label)
+
         composeRule.setContent {
             HelloTheme {
                 Column {
@@ -64,7 +69,7 @@ class SharedControlsTest {
         }
 
         composeRule.waitUntilAtLeastOneExists(
-            hasWarningState().and(hasAnyDescendant(hasText("Atención"))),
+            hasState(warningLabel).and(hasAnyDescendant(hasText("Atención"))),
         )
     }
 
@@ -89,6 +94,6 @@ private fun hasError(message: String): SemanticsMatcher = SemanticsMatcher("Has 
     node.config.getOrNull(SemanticsProperties.Error) == message
 }
 
-private fun hasWarningState(): SemanticsMatcher = SemanticsMatcher("Has warning state") { node ->
-    node.config.getOrNull(SemanticsProperties.StateDescription) == "Advertencia"
+private fun hasState(description: String): SemanticsMatcher = SemanticsMatcher("Has state '$description'") { node ->
+    node.config.getOrNull(SemanticsProperties.StateDescription) == description
 }
