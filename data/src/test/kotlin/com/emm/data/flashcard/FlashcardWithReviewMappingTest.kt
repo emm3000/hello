@@ -5,7 +5,6 @@ import com.emm.data.HelloDb
 import com.emm.domain.flashcard.FsrsState
 import com.emm.domain.ids.DeckId
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -41,7 +40,7 @@ class FlashcardWithReviewMappingTest {
         // Both timestamps deep in the past relative to the real clock.
         insertProjection(cardId, lastReviewedAt = 1_000L, nextReviewAt = 2_000L)
 
-        val cards = subject.flashcardWithReview(DeckId.from(deckId)).first()
+        val cards = subject.sessionToday(DeckId.from(deckId))
 
         assertEquals(1, cards.size)
         assertEquals(1_000L, cards.first().review.lastReviewedAt)
@@ -54,7 +53,7 @@ class FlashcardWithReviewMappingTest {
         insertFlashcard(deckId)
 
         val before = System.currentTimeMillis()
-        val cards = subject.flashcardWithReview(DeckId.from(deckId)).first()
+        val cards = subject.sessionToday(DeckId.from(deckId))
 
         assertEquals(1, cards.size)
         // No ReviewProjection row: falls back to FsrsCard.new(...), which stamps BOTH
@@ -70,7 +69,7 @@ class FlashcardWithReviewMappingTest {
         val cardId = insertFlashcard(deckId)
         insertProjection(cardId, lastReviewedAt = 1_000L, nextReviewAt = 2_000L)
 
-        val cards = subject.flashcardWithReview(DeckId.from(deckId)).first()
+        val cards = subject.sessionToday(DeckId.from(deckId))
 
         val review = cards.first().review
         assertEquals(FsrsState.REVIEW, review.state)
@@ -92,7 +91,7 @@ class FlashcardWithReviewMappingTest {
             createdAt = 100L,
         )
 
-        val cards = subject.flashcardWithReview(DeckId.from(deckId)).first()
+        val cards = subject.sessionToday(DeckId.from(deckId))
 
         assertEquals(1, cards.size)
         assertEquals("She showed great compassion.", cards.first().example)
@@ -116,7 +115,7 @@ class FlashcardWithReviewMappingTest {
             createdAt = 100L,
         )
 
-        val cards = subject.flashcardWithReview(DeckId.from(deckId)).first()
+        val cards = subject.sessionToday(DeckId.from(deckId))
 
         assertEquals(1, cards.size)
         assertEquals("Earlier example.", cards.first().example)
@@ -128,7 +127,7 @@ class FlashcardWithReviewMappingTest {
         val deckId = insertDeck()
         insertFlashcard(deckId)
 
-        val cards = subject.flashcardWithReview(DeckId.from(deckId)).first()
+        val cards = subject.sessionToday(DeckId.from(deckId))
 
         assertEquals(1, cards.size)
         assertEquals("", cards.first().example)
