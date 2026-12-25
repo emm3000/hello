@@ -45,3 +45,5 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | fix/38-enrichment-overwrites-a-hand-edit | 38 | 4 | opus:high | MERGE |  |
 | 2026-12-24 | fix/43-half-installed-store-deck | 43 | 4 | opus:high | MERGE |  |
 | 2026-12-24 | fix/45-edit-writes-only-what-changed | 45 | 4 | opus:high | FIX FIRST | spec |
+| 2026-12-24 | docs/47-doc-rule-and-capture | 47 | 3 | opus:medium | FIX FIRST | judgment |
+| 2026-12-24 | fix/46-half-seeded-starter-deck | 46 | 4 | opus:high | FIX FIRST | judgment |
