@@ -1,7 +1,7 @@
 # 53: Startup: the welcome screen can show again, and a notification can lose its target
 
 Status: ready-for-agent
-Device: 1
+Device: emulator
 Blocked by: None
 **Branch:** fix/53-welcome-shown-again
 

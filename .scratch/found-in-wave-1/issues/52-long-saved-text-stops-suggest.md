@@ -1,7 +1,7 @@
 # 52: Suggest: a long saved text stops every suggestion
 
 Status: ready-for-agent
-Device: 3
+Device: emulator
 Blocked by: None
 **Branch:** fix/52-long-saved-text-stops-suggest
 

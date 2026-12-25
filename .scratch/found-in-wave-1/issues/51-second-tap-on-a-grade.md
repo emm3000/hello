@@ -1,7 +1,7 @@
 # 51: Study: a second tap on a grade skips a card
 
 Status: ready-for-agent
-Device: 2
+Device: emulator
 Blocked by: None
 **Branch:** fix/51-second-tap-on-a-grade
 

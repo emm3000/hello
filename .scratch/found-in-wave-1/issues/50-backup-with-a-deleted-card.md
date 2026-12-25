@@ -1,7 +1,7 @@
 # 50: Backup: a file made after deleting a card cannot be restored
 
 Status: ready-for-agent
-Device: 1
+Device: emulator
 Blocked by: None
 **Branch:** fix/50-backup-with-a-deleted-card
 

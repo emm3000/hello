@@ -1,7 +1,7 @@
 # 55: Library and Store: two states that show the wrong thing for a moment
 
 Status: ready-for-agent
-Device: 3
+Device: emulator
 Blocked by: None
 **Branch:** fix/55-library-flash-and-store-progress
 
