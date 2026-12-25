@@ -19,4 +19,5 @@ Trap: each write stays in one transaction, and the `"__none__"` value and its co
 - [ ] Those tests pass unchanged after the refactor.
 - [ ] `rg 'DefaultDeckRepository|DefaultFlashcardReviewRepository' data/detekt-baseline.xml` prints nothing: two entries leave, none is added.
 - [ ] `git diff main -- data/src/main/sqldelight` is empty.
+- [ ] Last commit, a rename: `FlashcardMappers.kt` only maps a stored review since ticket 34, so its function moves to `ReviewRowMapping.kt` beside the other review mapping, its test follows it, and an alias or overload with no caller leaves. `architecture.md` and `principles.md`, which cite the file as an example of a mapper, name one that exists.
 - [ ] `scripts/check` green
