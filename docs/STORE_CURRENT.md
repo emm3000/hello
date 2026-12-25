@@ -1,94 +1,41 @@
 # Current Store
 
-| Field | Value |
-|---|---|
-| Status | Active |
-| Role | Factual feature reference |
-| Scope | `Store` flow (install curated decks) |
-| Source of Truth | No |
-| Read this when | You need to understand how curated decks are listed and installed |
-| Last verified | 2026-12-24 |
+Last verified: 2026-12-24
 
-## Summary
+## What it is for
 
-The Store lists hand-made curated decks compiled into `:data` and lets the user install them into `HelloDb`. There is no remote fetch. Installing is all or nothing: every note passes the validation an AI note passes, and then the deck and all its cards are saved in one transaction. The installed deck id is deterministic (`curated-<id>`), so installing a deck that is already there adds nothing.
+The Store offers decks we wrote by hand. The user installs one and studies it like any other. The decks are part of the app (`BundledCuratedDeckCatalog`), so nothing is downloaded. It opens from the Decks screen.
 
-## Key files
+## Start here
 
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreRoute.kt` (route + `StoreDestination`)
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreScreen.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreDeckCard.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreDeckItem.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreViewModel.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreUiState.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreUiIntent.kt`
-- `app/src/main/kotlin/com/emm/hello/newfeatures/store/StoreUiEffect.kt`
-- `data/src/main/kotlin/com/emm/data/curated/BundledCuratedDeckCatalog.kt` (the catalog)
+- `InstallCuratedDeckUseCase.kt`: what is checked before anything is saved.
+- `DefaultCuratedDeckRepository.kt`: the transaction that saves a deck.
+- `BundledCuratedDeckCatalog.kt`: the decks and their order.
 
-## :domain / :data dependencies
+## Rules
 
-- `com.emm.domain.curated.CuratedDeckCatalog` → `com.emm.data.curated.BundledCuratedDeckCatalog`
-- `com.emm.domain.curated.GetCuratedDecksUseCase`
-- `com.emm.domain.curated.InstallCuratedDeckUseCase`
-- `com.emm.domain.curated.CuratedDeckRepository` → `com.emm.data.curated.DefaultCuratedDeckRepository`, used by the install
-- `com.emm.domain.deck.DeckRepository`, used by the listing
+### The catalog
 
-## Catalog
+- The order of the catalog is a study ladder: from basic calls (A1-A2) to interviews, with the Spanish traps last. A new deck takes its place in the ladder.
+- An installed deck has the id `curated-<id>`. The Store finds it by that id, and Capture and Suggest use it to leave Store decks out while the user has a deck of their own (`CAPTURE_CURRENT.md` §Which deck). Changing the id of a deck in the catalog makes it a different deck for a user who has it.
 
-`BundledCuratedDeckCatalog` returns six decks: `FirstCallsDeck`, `DailyStandupDeck`, `AsyncWritingDeck`, `JobInterviewDeck`, `TechInterviewDeck` and `SpanishTrapsDeck`. The catalog order is a study ladder, from A1-A2 call basics to interviews. Each `CuratedDeck` carries `id`, `name`, `description`, `tags`, `levelBand` and its `notes`.
+### Installing
 
-## Loading
+- **An install is all or nothing** (ADR 0018). Every note first passes the same checks as a note from the AI. Then the deck, its tags, its cards and their examples are saved in one transaction.
+- Leaving the Store cancels an install that is running. The transaction does not notice this alone, so it checks before each card, and then saves nothing. An install that has passed its last card is saved whole.
+- **A deck that is already there is left as it is.** So a card the user deleted does not come back.
+- After the user deletes an installed deck, the Store offers it again. **Installing it again starts from zero**: the old cards, the user's changes to them and their study history are gone for good.
+- Each card is saved with a time one millisecond after the one before. Library sorts by that time, so it shows the deck in the order of the catalog, last note first.
 
-`GetCuratedDecksUseCase()` maps `deckWithFlashcardCount()` to one `CuratedDeckListing` per catalog deck. A deck counts as installed when its `curated-<id>` id is among the live decks, so deleting the installed deck makes it installable again. Each emission clears `isLoading`.
+### Opening
 
-## State
+- "Open deck" opens Library with that deck chosen.
 
-`StoreUiState`:
+## Failures
 
-- `isLoading: Boolean` (initially `true`)
-- `decks: List<StoreDeckItem>`
-- `installingDeckId: String?`, the curated deck being installed
+- **The install fails**, for example because a note is not valid: a message, no deck and no card. The Store offers Install again.
 
-`StoreDeckItem` holds `id`, `name`, `description`, `tags`, `levelBand`, `cardsCount` (the number of notes) and `installedDeckId`, with a computed `isInstalled`.
+## Limits
 
-## Intents
-
-- `BackRequested` → emits `NavigateBack`
-- `OpenDeckRequested(deckId)` → emits `OpenDeck(deckId)`
-- `InstallRequested(curatedDeckId)` → ignored if that deck is already installing; otherwise sets `installingDeckId` and calls `InstallCuratedDeckUseCase`. Success clears `installingDeckId`. Failure logs, clears `installingDeckId` and emits `ShowMessage(store_install_failed)`.
-
-`installingDeckId` tracks one deck: starting a second install while the first runs moves the loading state to the second deck.
-
-## Install
-
-`InstallCuratedDeckUseCase(curatedDeckId)`:
-
-1. Looks the deck up in the catalog; an unknown id throws `UnknownCuratedDeckException`.
-2. Validates every note. An invalid note throws `DomainValidationException` before anything is written.
-3. Calls `CuratedDeckRepository.saveUnlessInstalled`, which saves the deck, its tags, its cards and their examples in one transaction.
-
-What the transaction guarantees:
-
-- A failure leaves no deck and no card, so the Store offers Install again.
-- Leaving the Store cancels the install, because `StoreViewModel` runs it in `viewModelScope`. The transaction checks for that before each card and rolls back; an install past its last card is saved whole.
-- A live deck with the same id is left as it is, so a card the user deleted does not come back. This includes a deck an older version left halfway: deleting it in `Decks` and installing it again brings all its cards.
-- A deleted deck is installed again from scratch: the old cards, the user's edits on them and their study history are gone for good.
-- Each card is stamped one millisecond after the previous one, because Library orders by creation time and keeps the catalog order that way.
-
-## Effects
-
-`StoreUiEffect`, consumed in `StoreDestination`:
-
-- `NavigateBack` → `navigator.goBack()`
-- `OpenDeck(deckId)` → `LibraryRoute(initialDeckId = deckId)`, Library filtered to that deck
-- `ShowMessage(messageRes)` → a long Toast
-
-## Layout
-
-`HTopBar` titled "Store" with a back button. While loading, a centered `HLoadingSpinner`. Otherwise a list with a header (`store_headline` "Curated decks" and `store_intro`) and one `StoreDeckCard` per deck. There is no empty or error state; install errors surface only as the Toast.
-
-`StoreDeckCard` is an `HCard` with the name, the description when not blank, a footer row (an "Installed" marker when installed, the card count and the level band), the tags line (hidden once installed) and a full-width secondary `HButton`: "Install" with a download icon, disabled and loading while installing, or "Open deck" once installed.
-
-## Navigation
-
-The only entry is the storefront action in the `Decks` top bar (`DecksUiIntent.StoreRequested` → `DecksUiEffect.OpenStore`, see `DECK_CURRENT.md`). Exits are back and "Open deck".
+- A deck that an old version installed only in part stays short. The way out is to delete it in Decks and install it again.
+- The progress shows on one deck only. If the user starts a second install while the first one runs, it moves to the second deck. The first install to end then clears it, although the other one is still running.
