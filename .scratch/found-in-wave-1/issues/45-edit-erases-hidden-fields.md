@@ -15,7 +15,8 @@ Rule: a save from Edit writes only the fields the user changed since the form op
 - [ ] After the fix that edit changes the translation and `updatedAt`, and nothing else on the card or its examples.
 - [ ] A form opened on a pending card and saved after the AI finished keeps the AI's text in every field the user did not touch, and the user's text in the ones they did.
 - [ ] Clearing a field on purpose still clears it, the example included.
-- [ ] The rules of ticket 38 hold, with its tests unchanged: a translation or a meaning completes the card, and a corrected word on a pending card is prepared again.
+- [ ] The user's own text completes a card: a `PENDING` or `FAILED` card is completed by a save where the user changed the translation or the meaning and one of them is not blank. A word added from Suggest is pending with a translation already in it, so correcting only its word keeps it pending and the AI prepares it again; after ticket 38 that save completes it without a meaning.
+- [ ] Every other rule of ticket 38 holds with its tests unchanged; the comments name each test that had to change and why.
 - [ ] A type says which fields an edit can change, so a caller cannot blank the others by leaving them out.
 - [ ] Cards already erased are not repaired; the comments say whether the lost fields can be recovered.
 - [ ] `EDIT_FLASHCARD_CURRENT.md` describes the rule; `scripts/check` green
