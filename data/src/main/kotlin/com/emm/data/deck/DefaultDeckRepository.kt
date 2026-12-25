@@ -44,35 +44,19 @@ class DefaultDeckRepository(
                 deletedAt = null,
             )
 
-            if (deck.tags.isNotEmpty()) {
-                val tq = db.tagQueries
-                deck.tags.forEach { tagName ->
-                    val normalized = tagName.lowercase().trim()
-                    val existingTag = tq.findByName(normalized).executeAsOneOrNull()
-                    val tagId = if (existingTag != null) {
-                        existingTag.id
-                    } else {
-                        tq.getOrCreateTags(name = normalized, createdAt = now)
-                        tq.findByName(normalized).executeAsOne().id
-                    }
-                    tq.insertDeckTag(
-                        tagId = tagId,
-                        deckId = newId,
-                        createdAt = now,
-                    )
-                }
-            }
+            val tagIds: List<String> = deck.tags.map { tagName -> findOrCreateTagId(tagName, now) }
+            linkTags(deckId = newId, tagIds = tagIds, now = now)
         }
         Unit
     }
 
-    override suspend fun update(input: UpdateDeckInput) = withContext(Dispatchers.IO) {
+    override suspend fun update(input: UpdateDeckInput): Unit = withContext(Dispatchers.IO) {
         require(input.name.isNotBlank()) { "Deck name must not be blank." }
 
         val now: Long = Instant.now().toEpochMilli()
-        val deckId = input.deckId.value
+        val deckId: String = input.deckId.value
 
-        db.transactionWithResult {
+        db.transaction {
             dq.findActiveById(deckId).executeAsOneOrNull()
                 ?: throw NoSuchElementException("Deck not found or already deleted: $deckId")
 
@@ -82,36 +66,31 @@ class DefaultDeckRepository(
                 updatedAt = now,
                 id = deckId,
             )
+            replaceTags(deckId = deckId, tagNames = input.tags, now = now)
+        }
+    }
 
-            val tq = db.tagQueries
-            val currentTags = tq.findByDeckId(deckId).executeAsList().map { it.id }
+    private fun replaceTags(deckId: String, tagNames: List<String>, now: Long) {
+        val tagIds: List<String> = tagNames.map { tagName -> findOrCreateTagId(tagName, now) }
+        // SQLDelight binds an empty IN() as an error; "__none__" never exists → deletes all.
+        val keptTagIds: List<String> = tagIds.ifEmpty { listOf("__none__") }
 
-            val desiredTagIds = input.tags.map { tagName ->
-                val normalized = tagName.lowercase().trim()
-                val existingTag = tq.findByName(normalized).executeAsOneOrNull()
-                if (existingTag != null) {
-                    existingTag.id
-                } else {
-                    tq.getOrCreateTags(name = normalized, createdAt = now)
-                    tq.findByName(normalized).executeAsOne().id
-                }
-            }
+        db.tagQueries.deleteDeckTagsExcept(deckId = deckId, keepTagIds = keptTagIds)
+        linkTags(deckId = deckId, tagIds = tagIds, now = now)
+    }
 
-            if (currentTags.isNotEmpty() || desiredTagIds.isNotEmpty()) {
-                if (desiredTagIds.isEmpty()) {
-                    // SQLDelight binds an empty IN() as an error; "__none__" never exists → deletes all.
-                    tq.deleteDeckTagsExcept(deckId = deckId, keepTagIds = listOf("__none__"))
-                } else {
-                    tq.deleteDeckTagsExcept(deckId = deckId, keepTagIds = desiredTagIds)
-                }
-                desiredTagIds.forEach { tagId ->
-                    if (tagId !in currentTags) {
-                        tq.insertDeckTag(tagId = tagId, deckId = deckId, createdAt = now)
-                    }
-                }
-            }
+    private fun findOrCreateTagId(tagName: String, now: Long): String {
+        val normalizedName: String = tagName.lowercase().trim()
+        val existingTagId: String? = db.tagQueries.findByName(normalizedName).executeAsOneOrNull()?.id
+        if (existingTagId != null) return existingTagId
 
-            Unit
+        db.tagQueries.getOrCreateTags(name = normalizedName, createdAt = now)
+        return db.tagQueries.findByName(normalizedName).executeAsOne().id
+    }
+
+    private fun linkTags(deckId: String, tagIds: List<String>, now: Long) {
+        tagIds.forEach { tagId ->
+            db.tagQueries.insertDeckTag(tagId = tagId, deckId = deckId, createdAt = now)
         }
     }
 
