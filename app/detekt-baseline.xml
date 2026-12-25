@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>LongMethod:NewDeckScreen.kt$@Composable fun NewDeckScreen( modifier: Modifier = Modifier, onNavigateBack: () -&gt; Unit = {}, state: NewDeckUiState = NewDeckUiState(), onIntent: (NewDeckUiIntent) -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:TimePicker.kt$@Composable private fun TimeWheel( range: WheelRange, initialValue: Int, onValueChange: (Int) -&gt; Unit, label: String, style: TextStyle, rowHeight: Dp, )</ID>
     <ID>TooGenericExceptionCaught:CaptureViewModel.kt$CaptureViewModel$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:EditFlashcardViewModel.kt$EditFlashcardViewModel$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:FlashcardDetailViewModel.kt$FlashcardDetailViewModel$e: Throwable</ID>
