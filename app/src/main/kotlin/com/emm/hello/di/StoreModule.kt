@@ -2,9 +2,6 @@ package com.emm.hello.di
 
 import com.emm.data.curated.BundledCuratedDeckCatalog
 import com.emm.data.curated.DefaultCuratedDeckRepository
-import com.emm.domain.authoring.CreateFlashcardUseCase
-import com.emm.domain.authoring.EnsureUniqueFlashcardInDeckUseCase
-import com.emm.domain.authoring.IsExactDuplicateGeneratedNoteUseCase
 import com.emm.domain.curated.CuratedDeckCatalog
 import com.emm.domain.curated.CuratedDeckRepository
 import com.emm.domain.curated.GetCuratedDecksUseCase
@@ -23,8 +20,5 @@ val storeModule: Module = module {
     }
     factoryOf(::GetCuratedDecksUseCase)
     factoryOf(::InstallCuratedDeckUseCase)
-    factoryOf(::CreateFlashcardUseCase)
-    factoryOf(::EnsureUniqueFlashcardInDeckUseCase)
-    factoryOf(::IsExactDuplicateGeneratedNoteUseCase)
     viewModel { StoreViewModel(get(), get(), get()) }
 }

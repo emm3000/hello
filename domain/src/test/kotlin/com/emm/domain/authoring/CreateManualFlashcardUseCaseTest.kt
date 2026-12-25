@@ -3,7 +3,6 @@ package com.emm.domain.authoring
 import kotlinx.coroutines.flow.Flow
 import com.emm.domain.flashcard.CreateFlashcardInput
 import com.emm.domain.flashcard.EnrichmentStatus
-import com.emm.domain.flashcard.ExactDuplicateKey
 import com.emm.domain.flashcard.Example
 import com.emm.domain.flashcard.Expression
 import com.emm.domain.flashcard.Flashcard
@@ -143,8 +142,6 @@ private class ManualFlashcardRepository : FlashcardRepository {
 private class ManualDuplicateRepository(
     private val exists: Boolean,
 ) : FlashcardDuplicateRepository {
-
-    override suspend fun existsExactDuplicate(key: ExactDuplicateKey): Boolean = false
 
     override suspend fun existsExpressionInDeck(deckId: DeckId, expression: Expression): Boolean = exists
 }
