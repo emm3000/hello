@@ -21,6 +21,7 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 - A card uses up the limit on the day of its first review. The limit is one for all decks.
 - "Study N more" loads a new session with up to 10 more new cards, however many were studied today. The tallies start again from zero. It can be used again while new cards are held back.
 - N is the number of cards held back, 10 at most. The label must use that number, not the constant 10, or it promises cards that do not exist.
+- One tap loads one session. A second tap on "Study N more" or Retry is ignored while the session loads, because two loads would fill the same queue.
 - One flashcard is one card in the session and one grade (ADR 0004). The study cards the AI wrote for it are not used here.
 
 ### Which side is asked
@@ -46,6 +47,7 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 ## Limits
 
 - A second tap on a grade can land on "Show answer" of the next card, which takes the place of the buttons, and turn that card before the user tries to recall it.
+- The buttons of the end screen move and still take taps while they fade out. A second tap on "Study N more" can land on "Add a word" and open it.
 - If "Study N more" fails to load inside Study, Retry loads the first session again, not the extra cards.
 - A forgotten card does not come back in the same session.
 - `StudyRoute` accepts one deck, but no screen offers it.

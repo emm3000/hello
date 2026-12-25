@@ -110,7 +110,7 @@ class StudyViewModel(
             StudyUiIntent.CreateCardClicked -> sendEffect(StudyUiEffect.NavigateToCapture)
             StudyUiIntent.GetNewWordsClicked -> sendEffect(StudyUiEffect.NavigateToSuggest)
             StudyUiIntent.StudyMoreClicked -> studyMore()
-            StudyUiIntent.RetryLoad -> loadSession(initialExtraNewCards)
+            StudyUiIntent.RetryLoad -> retryLoad()
             StudyUiIntent.ExitClicked -> sendEffect(StudyUiEffect.NavigateBack)
             is StudyUiIntent.ReviewAnswered -> processReviewAnswer(
                 item = intent.item,
@@ -119,7 +119,14 @@ class StudyViewModel(
         }
     }
 
+    private fun retryLoad() {
+        if (currentState.isLoading) return
+        loadSession(initialExtraNewCards)
+    }
+
     private fun studyMore() {
+        val hasOpenSession: Boolean = currentState.isLoading || currentState.currentItem != null
+        if (hasOpenSession) return
         productAnalytics.track(ProductEvent.ExtraNewCardsRequested(ExtraNewCardsSource.SESSION_END))
         loadSession(EXTRA_NEW_CARDS_PER_REQUEST)
     }
