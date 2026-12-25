@@ -27,7 +27,7 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 
 - A card asks English to Spanish until it graduates. It graduates when FSRS puts it in review with a stability of 21 days or more. From its next session it asks Spanish to English, and it never goes back (ADR 0002).
 - The Spanish side is the translation, or the meaning when there is no translation. Both faces read it from `cue`, so a card without a translation can still be asked.
-- The speaker must not give the answer away. Its button appears only while the English word is visible, and the speech stops when no English word is visible any more. `revealsWordOn` decides what is visible.
+- The speaker must not give the answer away. Its button appears only while the English word is visible, and the speech stops when no English word is visible any more or the next card shows. `revealsWordOn` decides what is visible.
 
 ### Grading
 
@@ -47,7 +47,6 @@ It shows the cards due, one at a time. The user recalls the answer, reveals it, 
 
 - A second tap on a grade can land on "Show answer" of the next card, which takes the place of the buttons, and turn that card before the user tries to recall it.
 - If "Study N more" fails to load inside Study, Retry loads the first session again, not the extra cards.
-- If the next card also asks English to Spanish, the speech of the card before it does not stop: the old word goes on over the new card.
 - A forgotten card does not come back in the same session.
 - `StudyRoute` accepts one deck, but no screen offers it.
 - The usage pattern and the irregular forms are not shown.

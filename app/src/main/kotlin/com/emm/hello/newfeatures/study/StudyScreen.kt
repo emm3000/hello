@@ -50,6 +50,7 @@ fun StudyScreen(
     val revealedWord: String? = state.revealedWordOn(cardFace, stage)
 
     BackHandler(onBack = { onIntent(StudyUiIntent.ExitClicked) })
+    LaunchedEffect(cardOnScreen) { onStopSpeech() }
     LaunchedEffect(revealedWord) { if (revealedWord == null) onStopSpeech() }
 
     StudyFrame(background = animatedBackground(state, stage), modifier = modifier) {
