@@ -35,7 +35,7 @@ if [ "$tighten" = true ]; then
     FILENAME == baseline { recorded[$2] = $1; next }
     ($2 in recorded) && $1 > limit { print ($1 < recorded[$2] ? $1 : recorded[$2]), $2 }
   ' "$baseline" - <<<"$lengths" | sort -k1,1nr -k2,2)
-  printf '%s\n' "$tightened" >"$baseline"
+  printf '%s' "${tightened:+$tightened$'\n'}" >"$baseline"
   echo "tightened $baseline"
   exit 0
 fi
