@@ -1,6 +1,6 @@
 package com.emm.data.suggestion
 
-import com.emm.domain.flashcard.FlashcardRepository
+import com.emm.domain.suggestion.SavedWordsRepository
 import com.emm.domain.suggestion.SuggestedWord
 import com.emm.domain.suggestion.SuggestedWordFilter
 import com.emm.domain.suggestion.WordSuggestionRequest
@@ -49,9 +49,9 @@ class CannedWordSuggestionRepositoryTest {
         val shownWords: MutableList<String> = scenarios.flatMap { scenario -> scenario.words }
             .map { item -> item.word }
             .toMutableList()
-        val flashcardRepository: FlashcardRepository = mockk()
-        coEvery { flashcardRepository.fetchAllWords() } returns emptyList()
-        val filter = SuggestedWordFilter(flashcardRepository)
+        val savedWordsRepository: SavedWordsRepository = mockk()
+        coEvery { savedWordsRepository.fetchAllWords() } returns emptyList()
+        val filter = SuggestedWordFilter(savedWordsRepository)
 
         val first: WordSuggestions = repository.suggest(request(excludedSituations = situations))
         val firstUsable: List<SuggestedWord> = filter.usable(first.words, shownWords)

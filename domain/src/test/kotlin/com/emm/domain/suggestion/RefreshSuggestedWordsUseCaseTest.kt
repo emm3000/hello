@@ -12,21 +12,21 @@ class RefreshSuggestedWordsUseCaseTest {
 
     @Test
     fun `invoke asks the suggestion repository for the recent words`() = runTest {
-        val flashcardRepository = FakeFlashcardRepository(words = listOf("hello", "world"))
+        val savedWordsRepository = FakeSavedWordsRepository(words = listOf("hello", "world"))
         val suggestionRepository = FakeWordSuggestionRepository(
             result = WordSuggestions(situation = "At a cafe", words = listOf(SuggestedWord("order", "pedir"))),
         )
-        val useCase: RefreshSuggestedWordsUseCase = buildUseCase(flashcardRepository, suggestionRepository)
+        val useCase: RefreshSuggestedWordsUseCase = buildUseCase(savedWordsRepository, suggestionRepository)
 
         useCase()
 
-        assertEquals(20, flashcardRepository.receivedLimit)
+        assertEquals(20, savedWordsRepository.receivedLimit)
         assertEquals(listOf("hello", "world"), suggestionRepository.receivedRequest?.recentWords)
     }
 
     @Test
     fun `invoke stores the filtered batch, preserves the situation and returns what it stored`() = runTest {
-        val flashcardRepository = FakeFlashcardRepository(words = listOf("Café"))
+        val savedWordsRepository = FakeSavedWordsRepository(words = listOf("Café"))
         val suggestionRepository = FakeWordSuggestionRepository(
             result = WordSuggestions(
                 situation = "At a cafe",
@@ -38,7 +38,7 @@ class RefreshSuggestedWordsUseCaseTest {
             ),
         )
         val cache = FakeWordSuggestionCache()
-        val useCase: RefreshSuggestedWordsUseCase = buildUseCase(flashcardRepository, suggestionRepository, cache)
+        val useCase: RefreshSuggestedWordsUseCase = buildUseCase(savedWordsRepository, suggestionRepository, cache)
 
         val returned: WordSuggestions = useCase()
 
@@ -132,16 +132,16 @@ class RefreshSuggestedWordsUseCaseTest {
     }
 
     private fun buildUseCase(
-        flashcardRepository: FakeFlashcardRepository = FakeFlashcardRepository(words = emptyList()),
+        savedWordsRepository: FakeSavedWordsRepository = FakeSavedWordsRepository(words = emptyList()),
         suggestionRepository: FakeWordSuggestionRepository = FakeWordSuggestionRepository(),
         cache: FakeWordSuggestionCache = FakeWordSuggestionCache(),
         historyRepository: FakeSuggestionHistoryRepository = FakeSuggestionHistoryRepository(),
     ): RefreshSuggestedWordsUseCase = RefreshSuggestedWordsUseCase(
-        flashcardRepository = flashcardRepository,
+        savedWordsRepository = savedWordsRepository,
         suggestionRepository = suggestionRepository,
         cache = cache,
         historyRepository = historyRepository,
-        filter = SuggestedWordFilter(flashcardRepository),
+        filter = SuggestedWordFilter(savedWordsRepository),
         clock = Clock { NOW },
     )
 

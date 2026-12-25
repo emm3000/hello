@@ -1,12 +1,11 @@
 package com.emm.domain.suggestion
 
-import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.text.searchNormalized
 
-class SuggestedWordFilter(private val flashcardRepository: FlashcardRepository) {
+class SuggestedWordFilter(private val savedWordsRepository: SavedWordsRepository) {
 
     suspend fun usable(candidates: List<SuggestedWord>, shownWords: List<String> = emptyList()): List<SuggestedWord> {
-        val excluded: Set<String> = (flashcardRepository.fetchAllWords() + shownWords)
+        val excluded: Set<String> = (savedWordsRepository.fetchAllWords() + shownWords)
             .map { word -> word.searchNormalized() }
             .toSet()
         val seenWords: MutableSet<String> = mutableSetOf()

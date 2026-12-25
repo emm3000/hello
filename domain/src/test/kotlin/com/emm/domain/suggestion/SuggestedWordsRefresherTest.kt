@@ -293,7 +293,7 @@ class SuggestedWordsRefresherTest {
             scope = backgroundScope,
             cache = cache,
             suggestionRepository = suggestionRepository,
-            flashcardRepository = FakeFlashcardRepository(words = emptyList(), wordsGate = gate),
+            savedWordsRepository = FakeSavedWordsRepository(words = emptyList(), wordsGate = gate),
         )
 
         refresher.ensure()
@@ -381,15 +381,15 @@ class SuggestedWordsRefresherTest {
         cache: FakeWordSuggestionCache,
         suggestionRepository: FakeWordSuggestionRepository,
         connectivityRepository: ConnectivityRepository = FakeConnectivityRepository(),
-        flashcardRepository: FakeFlashcardRepository = FakeFlashcardRepository(words = emptyList()),
+        savedWordsRepository: FakeSavedWordsRepository = FakeSavedWordsRepository(words = emptyList()),
     ): SuggestedWordsRefresher = SuggestedWordsRefresher(
-        observeSuggestedWords = ObserveSuggestedWordsUseCase(SuggestedWordFilter(flashcardRepository), cache),
+        observeSuggestedWords = ObserveSuggestedWordsUseCase(SuggestedWordFilter(savedWordsRepository), cache),
         refreshSuggestedWords = RefreshSuggestedWordsUseCase(
-            flashcardRepository = flashcardRepository,
+            savedWordsRepository = savedWordsRepository,
             suggestionRepository = suggestionRepository,
             cache = cache,
             historyRepository = FakeSuggestionHistoryRepository(),
-            filter = SuggestedWordFilter(flashcardRepository),
+            filter = SuggestedWordFilter(savedWordsRepository),
             clock = Clock { Instant.EPOCH },
         ),
         connectivityRepository = connectivityRepository,

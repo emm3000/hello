@@ -181,7 +181,7 @@ fetch attempt runs are discarded once it ends.
 1. Deletes `SuggestionHistory` entries shown more than 60 days ago.
 2. Reads the remaining history, most recent first.
 3. Calls `suggestionRepository.suggest(WordSuggestionRequest)` with the
-   learner's last 20 card words (`fetchRecentWords(20)`), the 30 most recent
+   learner's last 20 card words (`SavedWordsRepository`), the 30 most recent
    distinct history situations and the 120 most recent distinct history items.
 4. Filters the candidates with `SuggestedWordFilter.usable(words, history)`.
    It drops any candidate whose `word` or `translation` is blank, whose

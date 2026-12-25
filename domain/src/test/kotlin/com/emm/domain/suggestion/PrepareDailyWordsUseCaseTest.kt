@@ -114,12 +114,12 @@ class PrepareDailyWordsUseCaseTest {
         isOnline: Boolean = true,
         cardWords: List<String> = listOf("table"),
     ): PrepareDailyWordsUseCase {
-        val flashcardRepository = FakeFlashcardRepository(words = cardWords)
-        val filter = SuggestedWordFilter(flashcardRepository)
+        val savedWordsRepository = FakeSavedWordsRepository(words = cardWords)
+        val filter = SuggestedWordFilter(savedWordsRepository)
         return PrepareDailyWordsUseCase(
             observeSuggestedWords = ObserveSuggestedWordsUseCase(filter, cache),
             refreshSuggestedWords = RefreshSuggestedWordsUseCase(
-                flashcardRepository = flashcardRepository,
+                savedWordsRepository = savedWordsRepository,
                 suggestionRepository = suggestionRepository,
                 cache = cache,
                 historyRepository = FakeSuggestionHistoryRepository(),

@@ -7,7 +7,6 @@ import com.emm.domain.deck.Deck
 import com.emm.domain.deck.DeckRepository
 import com.emm.domain.deck.DefaultDeckSelectionRepository
 import com.emm.domain.deck.ObserveCaptureDecksUseCase
-import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.generation.GenerationCredits
 import com.emm.domain.generation.GenerationCreditsRepository
 import com.emm.domain.ids.DeckId
@@ -17,6 +16,7 @@ import com.emm.domain.ids.toFlashcardId
 import com.emm.domain.suggestion.ObserveSuggestedWordsUseCase
 import com.emm.domain.suggestion.MarkSuggestedWordsSeenUseCase
 import com.emm.domain.suggestion.RefreshSuggestedWordsUseCase
+import com.emm.domain.suggestion.SavedWordsRepository
 import com.emm.domain.suggestion.SuggestedWord
 import com.emm.domain.suggestion.SuggestedWordFilter
 import com.emm.domain.suggestion.SuggestedWordsRefresher
@@ -567,9 +567,9 @@ class SuggestViewModelTest {
         credits: GenerationCreditsRepository = FakeGenerationCreditsRepository(),
         clock: Clock = Clock { NOW },
     ): SuggestViewModel {
-        val flashcardRepository = mockk<FlashcardRepository>()
-        coEvery { flashcardRepository.fetchRecentWords(any()) } returns emptyList()
-        coEvery { flashcardRepository.fetchAllWords() } returns emptyList()
+        val savedWordsRepository = mockk<SavedWordsRepository>()
+        coEvery { savedWordsRepository.fetchRecentWords(any()) } returns emptyList()
+        coEvery { savedWordsRepository.fetchAllWords() } returns emptyList()
 
         val deckRepository = mockk<DeckRepository>()
         val decksFlow: Flow<List<Deck>> = decksFailure
@@ -580,7 +580,7 @@ class SuggestViewModelTest {
         val defaultDeckSelectionRepository = mockk<DefaultDeckSelectionRepository>()
         every { defaultDeckSelectionRepository.getDefaultDeckId() } returns defaultDeckId
 
-        val filter = SuggestedWordFilter(flashcardRepository)
+        val filter = SuggestedWordFilter(savedWordsRepository)
         val observeSuggestedWords = ObserveSuggestedWordsUseCase(filter, cache)
 
         return SuggestViewModel(
@@ -588,7 +588,7 @@ class SuggestViewModelTest {
             refresher = SuggestedWordsRefresher(
                 observeSuggestedWords = observeSuggestedWords,
                 refreshSuggestedWords = RefreshSuggestedWordsUseCase(
-                    flashcardRepository = flashcardRepository,
+                    savedWordsRepository = savedWordsRepository,
                     suggestionRepository = suggestionRepository,
                     cache = cache,
                     historyRepository = EmptySuggestionHistoryRepository(),

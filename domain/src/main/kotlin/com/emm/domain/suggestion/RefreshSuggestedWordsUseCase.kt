@@ -1,11 +1,10 @@
 package com.emm.domain.suggestion
 
-import com.emm.domain.flashcard.FlashcardRepository
 import com.emm.domain.time.Clock
 import java.time.Duration
 
 class RefreshSuggestedWordsUseCase(
-    private val flashcardRepository: FlashcardRepository,
+    private val savedWordsRepository: SavedWordsRepository,
     private val suggestionRepository: WordSuggestionRepository,
     private val cache: WordSuggestionCache,
     private val historyRepository: SuggestionHistoryRepository,
@@ -23,7 +22,7 @@ class RefreshSuggestedWordsUseCase(
     }
 
     private suspend fun buildRequest(history: SuggestionHistory): WordSuggestionRequest = WordSuggestionRequest(
-        recentWords = flashcardRepository.fetchRecentWords(SuggestedWordFilter.RECENT_WORDS_LIMIT),
+        recentWords = savedWordsRepository.fetchRecentWords(SuggestedWordFilter.RECENT_WORDS_LIMIT),
         excludedSituations = history.situations.distinct().take(EXCLUDED_SITUATIONS_LIMIT),
         excludedWords = history.words.distinct().take(EXCLUDED_WORDS_LIMIT),
     )

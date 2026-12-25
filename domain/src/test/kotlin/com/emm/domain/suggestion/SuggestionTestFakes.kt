@@ -1,14 +1,6 @@
 package com.emm.domain.suggestion
 
 import com.emm.domain.connectivity.ConnectivityRepository
-import com.emm.domain.flashcard.CreateFlashcardInput
-import com.emm.domain.flashcard.EnrichmentStatus
-import com.emm.domain.flashcard.Example
-import com.emm.domain.flashcard.FlashcardDetail
-import com.emm.domain.flashcard.FlashcardRepository
-import com.emm.domain.flashcard.UpdateFlashcardInput
-import com.emm.domain.generation.EnrichmentFailure
-import com.emm.domain.ids.FlashcardId
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -16,10 +8,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-internal class FakeFlashcardRepository(
+internal class FakeSavedWordsRepository(
     var words: List<String>,
     private val wordsGate: CompletableDeferred<Unit>? = null,
-) : FlashcardRepository {
+) : SavedWordsRepository {
 
     var receivedLimit: Int = -1
         private set
@@ -34,21 +26,6 @@ internal class FakeFlashcardRepository(
         wordsGate?.await()
         return words
     }
-
-    override fun observeById(id: FlashcardId): Flow<FlashcardDetail?> = throw UnsupportedOperationException()
-    override suspend fun fetchById(id: FlashcardId): FlashcardDetail = error("not used")
-    override suspend fun create(input: CreateFlashcardInput): FlashcardId = error("not used")
-    override suspend fun update(input: UpdateFlashcardInput): Unit = error("not used")
-    override suspend fun updateEnrichmentStatus(
-        flashcardId: FlashcardId,
-        status: EnrichmentStatus,
-        failure: EnrichmentFailure?,
-    ): Unit = error("not used")
-    override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int): Unit = error("not used")
-    override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = error("not used")
-    override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long): Unit = error("not used")
-    override suspend fun countDueFlashcards(nowMillis: Long): Long = error("not used")
-    override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId): Unit = error("not used")
 }
 
 internal class FakeWordSuggestionRepository(

@@ -21,6 +21,7 @@ import com.emm.data.remote.DataStore
 import com.emm.data.remote.provideSharedPreferences
 import com.emm.data.study.DataStoreDailyNewCardLimitRepository
 import com.emm.data.study.DefaultStudyStatsRepository
+import com.emm.data.suggestion.DefaultSavedWordsRepository
 import com.emm.data.suggestion.DefaultSuggestionHistoryRepository
 import com.emm.data.suggestion.DefaultWordSuggestionCache
 import com.emm.domain.dailywords.DailyWordsSettingsRepository
@@ -36,6 +37,7 @@ import com.emm.domain.onboarding.OnboardingStateRepository
 import com.emm.domain.reminder.StudyReminderSettingsRepository
 import com.emm.domain.study.DailyNewCardLimitRepository
 import com.emm.domain.study.StudyStatsRepository
+import com.emm.domain.suggestion.SavedWordsRepository
 import com.emm.domain.suggestion.SuggestionHistoryRepository
 import com.emm.domain.suggestion.WordSuggestionCache
 import com.emm.hello.BuildConfig
@@ -76,6 +78,9 @@ val storageModule: Module = module {
         DefaultLibraryRepository(db = get(), ioDispatcher = Dispatchers.IO)
     }
     factoryOf(::DefaultStudyStatsRepository) bind StudyStatsRepository::class
+    single<SavedWordsRepository> {
+        DefaultSavedWordsRepository(db = get(), ioDispatcher = Dispatchers.IO)
+    }
     single<WordSuggestionCache> {
         DefaultWordSuggestionCache(db = get(), clock = get(), ioDispatcher = Dispatchers.IO)
     }

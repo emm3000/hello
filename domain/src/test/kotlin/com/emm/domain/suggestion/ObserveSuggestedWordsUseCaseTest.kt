@@ -12,9 +12,9 @@ class ObserveSuggestedWordsUseCaseTest {
 
     @Test
     fun `invoke maps an empty cache to null`() = runTest {
-        val flashcardRepository = FakeFlashcardRepository(words = emptyList())
+        val savedWordsRepository = FakeSavedWordsRepository(words = emptyList())
         val cache = FakeWordSuggestionCache()
-        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(flashcardRepository), cache)
+        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(savedWordsRepository), cache)
 
         val emitted: WordSuggestions? = useCase().first()
 
@@ -23,14 +23,14 @@ class ObserveSuggestedWordsUseCaseTest {
 
     @Test
     fun `invoke removes already captured words from the cached batch`() = runTest {
-        val flashcardRepository = FakeFlashcardRepository(words = listOf("Café"))
+        val savedWordsRepository = FakeSavedWordsRepository(words = listOf("Café"))
         val cache = FakeWordSuggestionCache(
             initial = WordSuggestions(
                 situation = "At a cafe",
                 words = listOf(SuggestedWord("cafe", "cafe"), SuggestedWord("order", "pedir")),
             ),
         )
-        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(flashcardRepository), cache)
+        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(savedWordsRepository), cache)
 
         val emitted: WordSuggestions? = useCase().first()
 
@@ -44,7 +44,7 @@ class ObserveSuggestedWordsUseCaseTest {
         val cache = FakeWordSuggestionCache(
             initial = WordSuggestions("At a cafe", listOf(SuggestedWord("order", "pedir")), firstSeenAt = seenAt),
         )
-        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(FakeFlashcardRepository(emptyList())), cache)
+        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(FakeSavedWordsRepository(emptyList())), cache)
 
         val emitted: WordSuggestions? = useCase().first()
 
@@ -53,16 +53,16 @@ class ObserveSuggestedWordsUseCaseTest {
 
     @Test
     fun `invoke re-filters a later emission against the current recent words`() = runTest {
-        val flashcardRepository = FakeFlashcardRepository(words = emptyList())
+        val savedWordsRepository = FakeSavedWordsRepository(words = emptyList())
         val cache = FakeWordSuggestionCache(
             initial = WordSuggestions(situation = "At a cafe", words = listOf(SuggestedWord("order", "pedir"))),
         )
-        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(flashcardRepository), cache)
+        val useCase = ObserveSuggestedWordsUseCase(SuggestedWordFilter(savedWordsRepository), cache)
 
         useCase().test {
             assertEquals(listOf(SuggestedWord("order", "pedir")), awaitItem()?.words)
 
-            flashcardRepository.words = listOf("Order")
+            savedWordsRepository.words = listOf("Order")
             cache.emit(
                 WordSuggestions(
                     situation = "At a cafe",

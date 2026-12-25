@@ -1,7 +1,7 @@
 package com.emm.domain.dailywords
 
 import com.emm.domain.suggestion.FakeConnectivityRepository
-import com.emm.domain.suggestion.FakeFlashcardRepository
+import com.emm.domain.suggestion.FakeSavedWordsRepository
 import com.emm.domain.suggestion.FakeSuggestionHistoryRepository
 import com.emm.domain.suggestion.FakeWordSuggestionCache
 import com.emm.domain.suggestion.FakeWordSuggestionRepository
@@ -52,13 +52,13 @@ class PrepareScheduledDailyWordsUseCaseTest {
     }
 
     private suspend fun prepare(settings: DailyWordsSettings): WordSuggestions? {
-        val flashcardRepository = FakeFlashcardRepository(words = emptyList())
-        val filter = SuggestedWordFilter(flashcardRepository)
+        val savedWordsRepository = FakeSavedWordsRepository(words = emptyList())
+        val filter = SuggestedWordFilter(savedWordsRepository)
         val clock = Clock { SUNDAY_EVENING_IN_LIMA_MONDAY_IN_UTC }
         val prepareDailyWords = PrepareDailyWordsUseCase(
             observeSuggestedWords = ObserveSuggestedWordsUseCase(filter, cache),
             refreshSuggestedWords = RefreshSuggestedWordsUseCase(
-                flashcardRepository = flashcardRepository,
+                savedWordsRepository = savedWordsRepository,
                 suggestionRepository = suggestionRepository,
                 cache = cache,
                 historyRepository = FakeSuggestionHistoryRepository(),

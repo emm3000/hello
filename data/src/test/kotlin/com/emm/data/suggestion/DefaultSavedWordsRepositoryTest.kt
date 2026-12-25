@@ -1,28 +1,26 @@
-package com.emm.data.flashcard
+package com.emm.data.suggestion
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emm.data.HelloDb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
 
-class DefaultFlashcardRepositoryFetchRecentWordsTest {
+class DefaultSavedWordsRepositoryTest {
 
     private lateinit var db: HelloDb
-    private lateinit var subject: DefaultFlashcardRepository
+    private lateinit var subject: DefaultSavedWordsRepository
 
     @Before
     fun setUp() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         HelloDb.Schema.create(driver)
         db = HelloDb(driver)
-        subject = DefaultFlashcardRepository(
+        subject = DefaultSavedWordsRepository(
             db = db,
-            json = Json,
             ioDispatcher = Dispatchers.IO,
         )
     }
