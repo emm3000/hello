@@ -1,57 +1,35 @@
 package com.emm.domain.curated
 
-import com.emm.domain.authoring.CreateFlashcardUseCase
-import com.emm.domain.deck.CreateDeckInput
-import com.emm.domain.deck.DeckRepository
+import com.emm.domain.authoring.GeneratedLearningNoteMapper
 import com.emm.domain.generation.GeneratedLearningNote
+import com.emm.domain.generation.ValidateGeneratedLearningNoteUseCase
 import com.emm.domain.ids.DeckId
-import com.emm.domain.validation.DomainValidationException
-import com.emm.domain.validation.IssueCode
-import kotlinx.coroutines.flow.first
+import com.emm.domain.validation.requireValid
 
 class InstallCuratedDeckUseCase(
     private val catalog: CuratedDeckCatalog,
-    private val deckRepository: DeckRepository,
-    private val createFlashcardUseCase: CreateFlashcardUseCase,
+    private val curatedDeckRepository: CuratedDeckRepository,
+    private val validateGeneratedLearningNoteUseCase: ValidateGeneratedLearningNoteUseCase,
+    private val generatedLearningNoteMapper: GeneratedLearningNoteMapper,
 ) {
 
     suspend operator fun invoke(curatedDeckId: String): DeckId {
-        val curated: CuratedDeck = catalog.decks().firstOrNull { it.id == curatedDeckId }
+        val deck: CuratedDeck = catalog.decks().firstOrNull { it.id == curatedDeckId }
             ?: throw UnknownCuratedDeckException(curatedDeckId)
 
-        val deckId: DeckId = curated.installedDeckId
+        val cards: List<CuratedCard> = deck.notes.map { note -> toValidCard(deck.installedDeckId, note) }
 
-        createDeckUnlessPresent(curated, deckId)
+        curatedDeckRepository.saveUnlessInstalled(deck, cards)
 
-        curated.notes.forEach { note: GeneratedLearningNote ->
-            installNoteUnlessPresent(deckId, note)
-        }
-
-        return deckId
+        return deck.installedDeckId
     }
 
-    private suspend fun createDeckUnlessPresent(curated: CuratedDeck, deckId: DeckId) {
-        if (deckRepository.fetchById(deckId).first() != null) return
+    private fun toValidCard(deckId: DeckId, note: GeneratedLearningNote): CuratedCard {
+        validateGeneratedLearningNoteUseCase(note).requireValid()
 
-        deckRepository.create(
-            CreateDeckInput(
-                name = curated.name,
-                description = curated.description,
-                tags = curated.tags,
-                id = deckId,
-            ),
+        return CuratedCard(
+            flashcard = generatedLearningNoteMapper.toCreateFlashcardInput(deckId = deckId, note = note),
+            examples = generatedLearningNoteMapper.toExamples(note),
         )
-    }
-
-    private suspend fun installNoteUnlessPresent(deckId: DeckId, note: GeneratedLearningNote) {
-        try {
-            createFlashcardUseCase(deckId = deckId, learningNote = note)
-        } catch (validationFailure: DomainValidationException) {
-            if (validationFailure.isNotDuplicateCard()) throw validationFailure
-        }
-    }
-
-    private fun DomainValidationException.isNotDuplicateCard(): Boolean {
-        return issues.none { it.code == IssueCode.DuplicateExactCardInDeck }
     }
 }

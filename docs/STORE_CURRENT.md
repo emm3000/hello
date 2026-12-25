@@ -7,11 +7,11 @@
 | Scope | `Store` flow (install curated decks) |
 | Source of Truth | No |
 | Read this when | You need to understand how curated decks are listed and installed |
-| Last verified | 2026-09-29 |
+| Last verified | 2026-12-24 |
 
 ## Summary
 
-The Store lists hand-made curated decks compiled into `:data` and lets the user install them into `HelloDb`. There is no remote fetch. Installing creates a local deck and adds every note through `CreateFlashcardUseCase`, so curated cards pass the same validation as any other card. The installed deck id is deterministic (`curated-<id>`), which makes installing idempotent: a second install, or one that resumes a partial install, adds only the missing cards.
+The Store lists hand-made curated decks compiled into `:data` and lets the user install them into `HelloDb`. There is no remote fetch. Installing is all or nothing: every note passes the validation an AI note passes, and then the deck and all its cards are saved in one transaction. The installed deck id is deterministic (`curated-<id>`), so installing a deck that is already there adds nothing.
 
 ## Key files
 
@@ -30,7 +30,8 @@ The Store lists hand-made curated decks compiled into `:data` and lets the user 
 - `com.emm.domain.curated.CuratedDeckCatalog` → `com.emm.data.curated.BundledCuratedDeckCatalog`
 - `com.emm.domain.curated.GetCuratedDecksUseCase`
 - `com.emm.domain.curated.InstallCuratedDeckUseCase`
-- `com.emm.domain.deck.DeckRepository` and `com.emm.domain.authoring.CreateFlashcardUseCase`, used by both use cases
+- `com.emm.domain.curated.CuratedDeckRepository` → `com.emm.data.curated.DefaultCuratedDeckRepository`, used by the install
+- `com.emm.domain.deck.DeckRepository`, used by the listing
 
 ## Catalog
 
@@ -63,8 +64,16 @@ The Store lists hand-made curated decks compiled into `:data` and lets the user 
 `InstallCuratedDeckUseCase(curatedDeckId)`:
 
 1. Looks the deck up in the catalog; an unknown id throws `UnknownCuratedDeckException`.
-2. Creates the deck with id `curated-<id>` unless `fetchById` already finds it.
-3. Calls `CreateFlashcardUseCase` for each note. A `DomainValidationException` with `DuplicateExactCardInDeck` is skipped; any other failure propagates.
+2. Validates every note. An invalid note throws `DomainValidationException` before anything is written.
+3. Calls `CuratedDeckRepository.saveUnlessInstalled`, which saves the deck, its tags, its cards and their examples in one transaction.
+
+What the transaction guarantees:
+
+- A failure leaves no deck and no card, so the Store offers Install again.
+- Leaving the Store cancels the install, because `StoreViewModel` runs it in `viewModelScope`. The transaction checks for that before each card and rolls back; an install past its last card is saved whole.
+- A live deck with the same id is left as it is, so a card the user deleted does not come back. This includes a deck an older version left halfway: deleting it in `Decks` and installing it again brings all its cards.
+- A deleted deck is installed again from scratch.
+- Each card is stamped one millisecond after the previous one, because Library orders by creation time and keeps the catalog order that way.
 
 ## Effects
 

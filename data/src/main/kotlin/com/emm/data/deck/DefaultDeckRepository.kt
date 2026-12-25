@@ -35,17 +35,13 @@ class DefaultDeckRepository(
         val newId: String = deck.id?.value ?: UUID.randomUUID().toString()
 
         db.transaction {
-            dq.insert(
-                id = newId,
+            db.insertDeck(
+                deckId = newId,
                 name = deck.name,
                 description = deck.description,
-                createdAt = now,
-                updatedAt = now,
-                deletedAt = null,
+                tags = deck.tags,
+                now = now,
             )
-
-            val tagIds: List<String> = deck.tags.map { tagName -> findOrCreateTagId(tagName, now) }
-            linkTags(deckId = newId, tagIds = tagIds, now = now)
         }
         Unit
     }
@@ -71,27 +67,12 @@ class DefaultDeckRepository(
     }
 
     private fun replaceTags(deckId: String, tagNames: List<String>, now: Long) {
-        val tagIds: List<String> = tagNames.map { tagName -> findOrCreateTagId(tagName, now) }
+        val tagIds: List<String> = tagNames.map { tagName -> db.findOrCreateTagId(tagName, now) }
         // SQLDelight binds an empty IN() as an error; "__none__" never exists → deletes all.
         val keptTagIds: List<String> = tagIds.ifEmpty { listOf("__none__") }
 
         db.tagQueries.deleteDeckTagsExcept(deckId = deckId, keepTagIds = keptTagIds)
-        linkTags(deckId = deckId, tagIds = tagIds, now = now)
-    }
-
-    private fun findOrCreateTagId(tagName: String, now: Long): String {
-        val normalizedName: String = tagName.lowercase().trim()
-        val existingTagId: String? = db.tagQueries.findByName(normalizedName).executeAsOneOrNull()?.id
-        if (existingTagId != null) return existingTagId
-
-        db.tagQueries.getOrCreateTags(name = normalizedName, createdAt = now)
-        return db.tagQueries.findByName(normalizedName).executeAsOne().id
-    }
-
-    private fun linkTags(deckId: String, tagIds: List<String>, now: Long) {
-        tagIds.forEach { tagId ->
-            db.tagQueries.insertDeckTag(tagId = tagId, deckId = deckId, createdAt = now)
-        }
+        db.linkTags(deckId = deckId, tagIds = tagIds, now = now)
     }
 
     override suspend fun softDeleteDeck(deckId: DeckId): Long = withContext(Dispatchers.IO) {

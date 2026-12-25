@@ -33,58 +33,14 @@ class DefaultFlashcardRepository(
 
     private val exampleDao: FlashcardExampleQueries = db.flashcardExampleQueries
 
-    private val artifactEncoder = LearningNoteArtifactEncoder(json)
-
     override suspend fun create(input: CreateFlashcardInput) = withContext(ioDispatcher) {
         val cardId: FlashcardId = input.id ?: UUID.randomUUID().toString().toFlashcardId()
         val now: Long = Instant.now().toEpochMilli()
-        val artifacts = encodeArtifacts(input)
 
         db.transaction {
-            dao.create(
-                id = cardId.value,
-                deckId = input.deckId.value,
-                word = input.word,
-                meaning = input.meaning,
-                translation = input.translation,
-                phonetic = input.phonetic,
-                partOfSpeech = input.partOfSpeech,
-                type = input.noteType,
-                note = input.noteSummary,
-                register = input.register,
-                levelBand = input.levelBand,
-                domain = input.learningDomain,
-                lemma = input.lemma,
-                whyUseful = input.whyUseful,
-                usagePattern = input.usagePattern,
-                irregularFormsJson = artifacts.irregularFormsJson,
-                collocationsJson = artifacts.collocationsJson,
-                commonMistake = input.commonMistake,
-                confusableWithJson = artifacts.confusableWithJson,
-                clozeSentence = input.clozeSentence,
-                sourceContext = input.sourceContext,
-                capturedInput = input.capturedInput,
-                warningsJson = artifacts.warningsJson,
-                studyCardsJson = artifacts.studyCardsJson,
-                qualityChecksJson = artifacts.qualityChecksJson,
-                enrichmentStatus = input.enrichmentStatus.name,
-                createdAt = now,
-                updatedAt = now,
-                deletedAt = null,
-            )
+            dao.insertCard(cardId = cardId.value, input = input, json = json, now = now)
         }
         return@withContext cardId
-    }
-
-    private fun encodeArtifacts(input: CreateFlashcardInput): EncodedFlashcardArtifacts {
-        return EncodedFlashcardArtifacts(
-            irregularFormsJson = json.encodeToString(input.irregularForms),
-            collocationsJson = json.encodeToString(input.collocations),
-            confusableWithJson = json.encodeToString(input.confusableWith),
-            warningsJson = json.encodeToString(input.warnings),
-            studyCardsJson = artifactEncoder.encodeStudyCards(input.studyCards),
-            qualityChecksJson = artifactEncoder.encodeQualityChecks(input.qualityChecks),
-        )
     }
 
     override suspend fun upsertExamples(
@@ -213,12 +169,3 @@ class DefaultFlashcardRepository(
         )
     }
 }
-
-private data class EncodedFlashcardArtifacts(
-    val irregularFormsJson: String,
-    val collocationsJson: String,
-    val confusableWithJson: String,
-    val warningsJson: String,
-    val studyCardsJson: String,
-    val qualityChecksJson: String,
-)
