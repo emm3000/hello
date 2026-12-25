@@ -29,48 +29,26 @@ fun sampleWordNote(): GeneratedLearningNote {
         whyUseful = "Sirve para hablar de prestamos.",
         exampleSentence = "Can I borrow your pen?",
         exampleTranslation = "Puedo pedirte prestado tu lapicero?",
-        cards = listOf(
-            GeneratedStudyCard(
-                cardId = "card-1",
-                cardType = StudyCardType.Recognition,
-                prompt = "borrow",
-                expectedAnswer = "pedir prestado",
-                evaluationMode = EvaluationMode.FlexibleText,
-            ),
-            GeneratedStudyCard(
-                cardId = "card-2",
-                cardType = StudyCardType.Production,
-                prompt = "Como dices pedir prestado en ingles?",
-                expectedAnswer = "borrow",
-                evaluationMode = EvaluationMode.Exact,
-            ),
-        ),
-        qualityChecks = listOf(
-            GeneratedNoteQualityCheck(
-                code = GeneratedNoteQualityCode.SingleMeaning,
-                passed = true,
-                message = "ok",
-            ),
-            GeneratedNoteQualityCheck(
-                code = GeneratedNoteQualityCode.NaturalExample,
-                passed = true,
-                message = "ok",
-            ),
-            GeneratedNoteQualityCheck(
-                code = GeneratedNoteQualityCode.NonAmbiguousAnswers,
-                passed = true,
-                message = "ok",
-            ),
-            GeneratedNoteQualityCheck(
-                code = GeneratedNoteQualityCode.ClearCardFocus,
-                passed = true,
-                message = "ok",
-            ),
-            GeneratedNoteQualityCheck(
-                code = GeneratedNoteQualityCode.NoteCardAlignment,
-                passed = true,
-                message = "ok",
-            ),
-        ),
+        cards = listOf(recognitionCard(), productionCard()),
+        qualityChecks = GeneratedNoteQualityCode.entries.map(::passedCheck),
     )
 }
+
+private fun recognitionCard(): GeneratedStudyCard = GeneratedStudyCard(
+    cardId = "card-1",
+    cardType = StudyCardType.Recognition,
+    prompt = "borrow",
+    expectedAnswer = "pedir prestado",
+    evaluationMode = EvaluationMode.FlexibleText,
+)
+
+private fun productionCard(): GeneratedStudyCard = GeneratedStudyCard(
+    cardId = "card-2",
+    cardType = StudyCardType.Production,
+    prompt = "Como dices pedir prestado en ingles?",
+    expectedAnswer = "borrow",
+    evaluationMode = EvaluationMode.Exact,
+)
+
+private fun passedCheck(code: GeneratedNoteQualityCode): GeneratedNoteQualityCheck =
+    GeneratedNoteQualityCheck(code = code, passed = true, message = "ok")

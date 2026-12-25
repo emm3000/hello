@@ -2,9 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:GeneratedLearningNoteFixture.kt$fun sampleWordNote(): GeneratedLearningNote</ID>
-    <ID>LongMethod:GeneratedLearningNoteMapperTest.kt$GeneratedLearningNoteMapperTest$private fun sampleWordNote(): GeneratedLearningNote</ID>
-    <ID>LongMethod:IsExactDuplicateGeneratedNoteUseCaseTest.kt$IsExactDuplicateGeneratedNoteUseCaseTest$private fun sampleWordNote(): GeneratedLearningNote</ID>
     <ID>TooGenericExceptionCaught:SuggestedWordsRefresher.kt$SuggestedWordsRefresher$error: Throwable</ID>
     <ID>TooManyFunctions:FlashcardRepository.kt$FlashcardRepository</ID>
   </CurrentIssues>
