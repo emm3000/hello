@@ -4,7 +4,9 @@ import com.emm.domain.flashcard.toDefinitionEn
 import com.emm.domain.flashcard.toExpression
 import com.emm.domain.flashcard.toIntendedMeaningEs
 import com.emm.domain.validation.IssueCode
+import com.emm.domain.validation.ValidationIssue
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class GeneratedLearningNoteCardsPolicyTest {
@@ -55,6 +57,41 @@ class GeneratedLearningNoteCardsPolicyTest {
         assertTrue(result.errors.any { it.code == IssueCode.CardPromptMatchesAnswer })
     }
 
+    @Test
+    fun `collectIssues lists the issues of each card in rule order`() {
+        val result = policy.collectIssues(
+            sampleWordNote().copy(
+                cards = listOf(
+                    recognitionCard().copy(cardId = "inactive", expectedAnswer = NINE_WORD_ANSWER, isActive = false),
+                    recognitionCard().copy(cardId = "repeated-1", expectedAnswer = NINE_WORD_ANSWER),
+                    recognitionCard().copy(cardId = "repeated-2", expectedAnswer = NINE_WORD_ANSWER),
+                    recognitionCard().copy(cardId = "given-away", prompt = "  Pedir   PRESTADO "),
+                    recognitionCard().copy(cardId = "empty", prompt = " ", expectedAnswer = " "),
+                )
+            )
+        )
+
+        assertEquals(
+            listOf(
+                ValidationIssue.Error(IssueCode.CardPromptMatchesAnswer, "cards[given-away].expectedAnswer"),
+                ValidationIssue.Error(IssueCode.EmptyCardPrompt, "cards[empty].prompt"),
+                ValidationIssue.Error(IssueCode.EmptyCardAnswer, "cards[empty].expectedAnswer"),
+            ),
+            result.errors,
+        )
+        assertEquals(
+            listOf(
+                ValidationIssue.Warning(IssueCode.AnswerTooLongForRecall, "cards[inactive].expectedAnswer"),
+                ValidationIssue.Warning(IssueCode.InactiveCard, "cards[inactive].active"),
+                ValidationIssue.Warning(IssueCode.DuplicateActiveCard, "cards[repeated-1].duplicate"),
+                ValidationIssue.Warning(IssueCode.AnswerTooLongForRecall, "cards[repeated-1].expectedAnswer"),
+                ValidationIssue.Warning(IssueCode.DuplicateActiveCard, "cards[repeated-2].duplicate"),
+                ValidationIssue.Warning(IssueCode.AnswerTooLongForRecall, "cards[repeated-2].expectedAnswer"),
+            ),
+            result.warnings,
+        )
+    }
+
     private fun sampleWordNote(): GeneratedLearningNote {
         return GeneratedLearningNote(
             noteId = "note-1",
@@ -101,5 +138,9 @@ class GeneratedLearningNoteCardsPolicyTest {
             expectedAnswer = "borrow",
             evaluationMode = EvaluationMode.Exact,
         )
+    }
+
+    private companion object {
+        const val NINE_WORD_ANSWER = "pedir algo prestado para devolverlo un poco mas tarde"
     }
 }
