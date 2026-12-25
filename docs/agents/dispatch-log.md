@@ -37,3 +37,6 @@ One line per row and model:effort pair; a row that changes model gets a new line
 | 2026-12-24 | fix/41-empty-library-headline-cut | 41 | 2 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/34-smaller-flashcard-repository | 34 | 3 | opus:medium | MERGE |  |
 | 2026-12-24 | refactor/30-split-new-deck-screen | 30 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | fix/42-dialog-icon-almost-invisible | 42 | 3 | opus:medium | MERGE |  |
+| 2026-12-24 | fix/39-letter-lost-while-typing | 39 | 2 | opus:medium | MERGE |  |
+| 2026-12-24 | refactor/35-readable-deck-and-review-writes | 35 | 4 | opus:high | MERGE |  |
