@@ -115,8 +115,8 @@ class EditFlashcardViewModel(
     )
 
     private fun exampleTranslationToSave(typed: EditFlashcardUiState): String? {
-        val hasNewSentence: Boolean = typed.exampleText != openedForm.exampleText
-        if (hasNewSentence) return typed.exampleTranslation
+        val hasChangedSentence: Boolean = typed.exampleText != openedForm.exampleText
+        if (hasChangedSentence) return typed.exampleTranslation
 
         return typed.exampleTranslation.ifChangedFrom(openedForm.exampleTranslation)
     }
