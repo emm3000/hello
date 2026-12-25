@@ -5,76 +5,21 @@ import com.emm.domain.validation.ValidationIssue
 
 class GeneratedLearningNoteCoreFieldsPolicy {
 
-    fun collectIssues(note: GeneratedLearningNote): List<ValidationIssue.Error> {
-        val errors = mutableListOf<ValidationIssue.Error>()
+    fun collectIssues(note: GeneratedLearningNote): List<ValidationIssue.Error> = listOfNotNull(
+        errorIfBlank(note.noteId, IssueCode.MissingNoteId, field = "noteId"),
+        errorIfBlank(note.expression.value, IssueCode.MissingExpression, field = "expression"),
+        errorIfBlank(note.intendedMeaningEs.value, IssueCode.MissingIntendedMeaning, field = "intendedMeaningEs"),
+        errorIfBlank(note.simpleDefinitionEn.value, IssueCode.MissingDefinition, field = "simpleDefinitionEn"),
+        errorIfBlank(note.whyUseful, IssueCode.MissingWhyUseful, field = "whyUseful"),
+        errorIfBlank(note.exampleSentence, IssueCode.MissingExampleSentence, field = "exampleSentence"),
+        errorIfBlank(note.exampleTranslation, IssueCode.MissingExampleTranslation, field = "exampleTranslation"),
+        errorIfEmpty(note.cards, IssueCode.MissingCards, field = "cards"),
+        errorIfEmpty(note.qualityChecks, IssueCode.MissingQualityChecks, field = "qualityChecks"),
+    )
 
-        requireNonBlank(
-            value = note.noteId,
-            code = IssueCode.MissingNoteId,
-            errors = errors,
-            field = "noteId",
-        )
-        requireNonBlank(
-            value = note.expression.value,
-            code = IssueCode.MissingExpression,
-            errors = errors,
-            field = "expression",
-        )
-        requireNonBlank(
-            value = note.intendedMeaningEs.value,
-            code = IssueCode.MissingIntendedMeaning,
-            errors = errors,
-            field = "intendedMeaningEs",
-        )
-        requireNonBlank(
-            value = note.simpleDefinitionEn.value,
-            code = IssueCode.MissingDefinition,
-            errors = errors,
-            field = "simpleDefinitionEn",
-        )
-        requireNonBlank(
-            value = note.whyUseful,
-            code = IssueCode.MissingWhyUseful,
-            errors = errors,
-            field = "whyUseful",
-        )
-        requireNonBlank(
-            value = note.exampleSentence,
-            code = IssueCode.MissingExampleSentence,
-            errors = errors,
-            field = "exampleSentence",
-        )
-        requireNonBlank(
-            value = note.exampleTranslation,
-            code = IssueCode.MissingExampleTranslation,
-            errors = errors,
-            field = "exampleTranslation",
-        )
+    private fun errorIfBlank(value: String, code: IssueCode, field: String): ValidationIssue.Error? =
+        if (value.isBlank()) ValidationIssue.Error(code = code, field = field) else null
 
-        if (note.cards.isEmpty()) {
-            errors += ValidationIssue.Error(
-                code = IssueCode.MissingCards,
-                field = "cards",
-            )
-        }
-        if (note.qualityChecks.isEmpty()) {
-            errors += ValidationIssue.Error(
-                code = IssueCode.MissingQualityChecks,
-                field = "qualityChecks",
-            )
-        }
-
-        return errors
-    }
-
-    private fun requireNonBlank(
-        value: String,
-        code: IssueCode,
-        errors: MutableList<ValidationIssue.Error>,
-        field: String,
-    ) {
-        if (value.isBlank()) {
-            errors += ValidationIssue.Error(code = code, field = field)
-        }
-    }
+    private fun errorIfEmpty(values: List<Any>, code: IssueCode, field: String): ValidationIssue.Error? =
+        if (values.isEmpty()) ValidationIssue.Error(code = code, field = field) else null
 }

@@ -33,59 +33,50 @@ class GeneratedLearningNoteCardsPolicy {
             .associateBy { it.cardId }
 
         note.cards.forEach { card ->
-            validateCard(card, duplicatedActiveCards, errors, warnings)
+            errors += cardErrors(card)
+            warnings += cardWarnings(card, duplicatedActiveCards)
         }
 
         return CardsValidationResult(errors = errors, warnings = warnings)
     }
 
-    private fun validateCard(
-        card: GeneratedStudyCard,
-        duplicatedActiveCards: Map<String, GeneratedStudyCard>,
-        errors: MutableList<ValidationIssue.Error>,
-        warnings: MutableList<ValidationIssue.Warning>,
-    ) {
+    private fun cardErrors(card: GeneratedStudyCard): List<ValidationIssue.Error> = buildList {
+        val cardField: String = "cards[${card.cardId}]"
         if (card.prompt.isBlank()) {
-            errors += ValidationIssue.Error(
-                code = IssueCode.EmptyCardPrompt,
-                field = "cards[${card.cardId}].prompt",
-            )
+            add(ValidationIssue.Error(IssueCode.EmptyCardPrompt, field = "$cardField.prompt"))
         }
         if (card.expectedAnswer.isBlank()) {
-            errors += ValidationIssue.Error(
-                code = IssueCode.EmptyCardAnswer,
-                field = "cards[${card.cardId}].expectedAnswer",
-            )
+            add(ValidationIssue.Error(IssueCode.EmptyCardAnswer, field = "$cardField.expectedAnswer"))
         }
-        if (
-            card.prompt.isNotBlank() &&
-            card.expectedAnswer.isNotBlank() &&
-            card.prompt.normalizeForComparison() == card.expectedAnswer.normalizeForComparison()
-        ) {
-            errors += ValidationIssue.Error(
-                code = IssueCode.CardPromptMatchesAnswer,
-                field = "cards[${card.cardId}].expectedAnswer",
-            )
-        }
-        if (card.isActive && duplicatedActiveCards.containsKey(card.cardId)) {
-            warnings += ValidationIssue.Warning(
-                code = IssueCode.DuplicateActiveCard,
-                field = "cards[${card.cardId}].duplicate",
-            )
-        }
-        if (card.expectedAnswer.wordCountForRecall() > MAX_RECOMMENDED_ANSWER_WORDS) {
-            warnings += ValidationIssue.Warning(
-                code = IssueCode.AnswerTooLongForRecall,
-                field = "cards[${card.cardId}].expectedAnswer",
-            )
-        }
-        if (!card.isActive) {
-            warnings += ValidationIssue.Warning(
-                code = IssueCode.InactiveCard,
-                field = "cards[${card.cardId}].active",
-            )
+        if (card.isAnswerGivenAway()) {
+            add(ValidationIssue.Error(IssueCode.CardPromptMatchesAnswer, field = "$cardField.expectedAnswer"))
         }
     }
+
+    private fun cardWarnings(
+        card: GeneratedStudyCard,
+        duplicatedActiveCards: Map<String, GeneratedStudyCard>,
+    ): List<ValidationIssue.Warning> = buildList {
+        val cardField: String = "cards[${card.cardId}]"
+        val isRepeatOfAnotherActiveCard: Boolean = card.isActive && duplicatedActiveCards.containsKey(card.cardId)
+        if (isRepeatOfAnotherActiveCard) {
+            add(ValidationIssue.Warning(IssueCode.DuplicateActiveCard, field = "$cardField.duplicate"))
+        }
+        if (card.isAnswerTooLongToRecall()) {
+            add(ValidationIssue.Warning(IssueCode.AnswerTooLongForRecall, field = "$cardField.expectedAnswer"))
+        }
+        if (!card.isActive) {
+            add(ValidationIssue.Warning(IssueCode.InactiveCard, field = "$cardField.active"))
+        }
+    }
+
+    private fun GeneratedStudyCard.isAnswerGivenAway(): Boolean =
+        prompt.isNotBlank() &&
+            expectedAnswer.isNotBlank() &&
+            prompt.normalizeForComparison() == expectedAnswer.normalizeForComparison()
+
+    private fun GeneratedStudyCard.isAnswerTooLongToRecall(): Boolean =
+        expectedAnswer.wordCountForRecall() > MAX_RECOMMENDED_ANSWER_WORDS
 
     private fun String.normalizeForComparison(): String {
         return trim().lowercaseRoot().replace("\\s+".toRegex(), " ")

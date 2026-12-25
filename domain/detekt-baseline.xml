@@ -2,8 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:GeneratedLearningNoteCardsPolicy.kt$GeneratedLearningNoteCardsPolicy$private fun validateCard( card: GeneratedStudyCard, duplicatedActiveCards: Map&lt;String, GeneratedStudyCard&gt;, errors: MutableList&lt;ValidationIssue.Error&gt;, warnings: MutableList&lt;ValidationIssue.Warning&gt;, )</ID>
-    <ID>LongMethod:GeneratedLearningNoteCoreFieldsPolicy.kt$GeneratedLearningNoteCoreFieldsPolicy$fun collectIssues(note: GeneratedLearningNote): List&lt;ValidationIssue.Error&gt;</ID>
     <ID>LongMethod:GeneratedLearningNoteFixture.kt$fun sampleWordNote(): GeneratedLearningNote</ID>
     <ID>LongMethod:GeneratedLearningNoteMapperTest.kt$GeneratedLearningNoteMapperTest$private fun sampleWordNote(): GeneratedLearningNote</ID>
     <ID>LongMethod:IsExactDuplicateGeneratedNoteUseCaseTest.kt$IsExactDuplicateGeneratedNoteUseCaseTest$private fun sampleWordNote(): GeneratedLearningNote</ID>
