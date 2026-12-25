@@ -145,7 +145,7 @@ class DefaultFlashcardReviewRepositoryTest {
     }
 
     private fun rejectScheduleUpdates() {
-        val trigger = "CREATE TRIGGER reject_schedule BEFORE UPDATE ON ReviewProjection " +
+        val trigger: String = "CREATE TRIGGER reject_schedule BEFORE UPDATE ON ReviewProjection " +
             "BEGIN SELECT RAISE(ABORT, 'rejected'); END"
         driver.execute(identifier = null, sql = trigger, parameters = 0)
     }

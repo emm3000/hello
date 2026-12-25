@@ -186,7 +186,8 @@ class DefaultDeckRepositoryTagsTest {
     }
 
     private fun rejectNewTagLinks() {
-        val trigger = "CREATE TRIGGER reject_links BEFORE INSERT ON DeckTag BEGIN SELECT RAISE(ABORT, 'rejected'); END"
+        val trigger: String = "CREATE TRIGGER reject_links BEFORE INSERT ON DeckTag " +
+            "BEGIN SELECT RAISE(ABORT, 'rejected'); END"
         driver.execute(identifier = null, sql = trigger, parameters = 0)
     }
 
