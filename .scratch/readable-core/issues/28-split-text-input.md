@@ -24,6 +24,8 @@ Trap: `connectedDebugAndroidTest` uninstalls the app, and with it the App Check 
 - [x] Defects found on the way go under `## Comments`, not fixed.
 - [x] `scripts/check` green
 
+## Comments
+
 No behavior change and no call site changed.
 
 Reading order:

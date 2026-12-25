@@ -21,5 +21,6 @@ Trap: `HAlert` is only used by `StartupErrorScreen` in `NewRoot.kt`, which a hea
   - Settings: the reminder time dialog as it opens, and after moving both wheels.
   - `HAlert`: the four variants.
 - [ ] The `uiautomator` tree is the same in the Library, New deck and Settings states. In the time dialog each wheel keeps its label, value and range.
+- [ ] `HTagInputPreview` has its `@Preview` annotation, and the unused `FIELD_SHELL_PLACEHOLDER_ALPHA` leaves `FieldShell.kt`.
 - [ ] Every difference is explained in the comments; states not reached are listed as not run. Defects found go there too, not fixed.
 - [ ] `scripts/check` green
