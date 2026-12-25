@@ -177,6 +177,18 @@ class DefaultStudySessionRepositoryTest {
         assertNewAndDue(review, readBetween = before..after)
     }
 
+    @Test
+    fun `countDueFlashcards counts a card due now and leaves out one due a moment later`() = runTest {
+        val now: Long = 5_000L
+        val deckId: String = insertDeck()
+        insertProjection(insertFlashcard(deckId), lastReviewedAt = 1_000L, nextReviewAt = now)
+        insertProjection(insertFlashcard(deckId), lastReviewedAt = 1_000L, nextReviewAt = now + 1)
+
+        val dueCount: Long = subject.countDueFlashcards(nowMillis = now)
+
+        assertEquals(1L, dueCount)
+    }
+
     private fun insertDeck(): String {
         val id = UUID.randomUUID().toString()
         db.deckQueries.insert(

@@ -40,4 +40,8 @@ class DefaultStudySessionRepository(
             toStudyFlashcard(it, card, json)
         }
     }
+
+    override suspend fun countDueFlashcards(nowMillis: Long): Long = withContext(ioDispatcher) {
+        dao.countDueFlashcards(now = nowMillis).executeAsOne()
+    }
 }

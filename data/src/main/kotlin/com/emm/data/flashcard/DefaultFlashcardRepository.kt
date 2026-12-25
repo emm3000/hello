@@ -160,10 +160,6 @@ class DefaultFlashcardRepository(
         dao.setPromptVersion(promptVersion = promptVersion.toLong(), id = flashcardId.value)
     }
 
-    override suspend fun countDueFlashcards(nowMillis: Long): Long = withContext(ioDispatcher) {
-        dao.countDueFlashcards(now = nowMillis).executeAsOne()
-    }
-
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = withContext(ioDispatcher) {
         val now: Long = Instant.now().toEpochMilli()
 

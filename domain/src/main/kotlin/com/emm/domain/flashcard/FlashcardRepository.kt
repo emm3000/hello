@@ -25,7 +25,5 @@ interface FlashcardRepository {
 
     suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long)
 
-    suspend fun countDueFlashcards(nowMillis: Long): Long
-
     suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId)
 }

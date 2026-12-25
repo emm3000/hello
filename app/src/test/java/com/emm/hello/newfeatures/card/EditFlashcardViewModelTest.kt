@@ -258,7 +258,6 @@ private class FakeFlashcardRepo(
 
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit
-    override suspend fun countDueFlashcards(nowMillis: Long): Long = 0L
 }
 
 private const val DELETED_AT: Long = 1_700_000_000_000L

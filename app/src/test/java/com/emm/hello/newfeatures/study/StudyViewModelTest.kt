@@ -729,6 +729,8 @@ class StudyViewModelTest {
             allDecksError?.let { throw it }
             return allDecksFlashcards
         }
+
+        override suspend fun countDueFlashcards(nowMillis: Long): Long = error("not used")
     }
 
     private class RecoveringStudySessionRepo(
@@ -743,6 +745,8 @@ class StudyViewModelTest {
         }
 
         override suspend fun sessionTodayAllDecks(): List<StudyFlashcard> = recoveredFlashcards
+
+        override suspend fun countDueFlashcards(nowMillis: Long): Long = error("not used")
     }
 
     private class FakeFlashcardReviewRepo : FlashcardReviewRepository {

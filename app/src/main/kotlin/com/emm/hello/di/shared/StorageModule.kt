@@ -13,6 +13,7 @@ import com.emm.data.deck.DefaultTagRepository
 import com.emm.data.flashcard.DefaultFlashcardDuplicateRepository
 import com.emm.data.flashcard.DefaultFlashcardEnrichmentRepository
 import com.emm.data.flashcard.DefaultFlashcardRepository
+import com.emm.data.flashcard.DefaultStudySessionRepository
 import com.emm.data.generation.DefaultGenerationCreditsRepository
 import com.emm.data.library.DefaultLibraryRepository
 import com.emm.data.onboarding.DataStoreOnboardingStateRepository
@@ -36,6 +37,7 @@ import com.emm.domain.library.LibraryRepository
 import com.emm.domain.onboarding.OnboardingStateRepository
 import com.emm.domain.reminder.StudyReminderSettingsRepository
 import com.emm.domain.study.DailyNewCardLimitRepository
+import com.emm.domain.study.StudySessionRepository
 import com.emm.domain.study.StudyStatsRepository
 import com.emm.domain.suggestion.SavedWordsRepository
 import com.emm.domain.suggestion.SuggestionHistoryRepository
@@ -73,6 +75,9 @@ val storageModule: Module = module {
     factoryOf(::DefaultFlashcardDuplicateRepository) bind FlashcardDuplicateRepository::class
     single<FlashcardEnrichmentRepository> {
         DefaultFlashcardEnrichmentRepository(db = get(), ioDispatcher = Dispatchers.IO)
+    }
+    single<StudySessionRepository> {
+        DefaultStudySessionRepository(db = get(), json = get(), ioDispatcher = Dispatchers.IO)
     }
     single<LibraryRepository> {
         DefaultLibraryRepository(db = get(), ioDispatcher = Dispatchers.IO)

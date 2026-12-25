@@ -273,6 +273,8 @@ class GetStudySessionUseCaseTest {
             allDecksCalled = true
             return cards
         }
+
+        override suspend fun countDueFlashcards(nowMillis: Long): Long = error("not used")
     }
 
     private class FakeStatsRepo(

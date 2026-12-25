@@ -6,4 +6,6 @@ interface StudySessionRepository {
     suspend fun sessionToday(deckId: DeckId): List<StudyFlashcard>
 
     suspend fun sessionTodayAllDecks(): List<StudyFlashcard>
+
+    suspend fun countDueFlashcards(nowMillis: Long): Long
 }

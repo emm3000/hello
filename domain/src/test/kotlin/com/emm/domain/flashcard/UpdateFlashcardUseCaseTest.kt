@@ -149,7 +149,5 @@ private class UpdateRecordingRepository(
 
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = error("unused")
 
-    override suspend fun countDueFlashcards(nowMillis: Long): Long = error("unused")
-
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = error("unused")
 }

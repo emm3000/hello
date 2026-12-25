@@ -181,7 +181,7 @@ class UndoCardAndDeckDeletesTest {
     private suspend fun assertVisibleCards(expected: Set<FlashcardId>) {
         val inLibrary: List<FlashcardId> = library.observeLibrary().first().map { it.id }
         val dueInStudy: List<FlashcardId> = studySessions.sessionTodayAllDecks().map { it.flashcardId }
-        val dueCount: Long = flashcards.countDueFlashcards(nowMillis = System.currentTimeMillis())
+        val dueCount: Long = studySessions.countDueFlashcards(nowMillis = System.currentTimeMillis())
 
         assertEquals(expected, inLibrary.toSet())
         assertEquals(expected, dueInStudy.toSet())

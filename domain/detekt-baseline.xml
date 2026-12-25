@@ -3,6 +3,5 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>TooGenericExceptionCaught:SuggestedWordsRefresher.kt$SuggestedWordsRefresher$error: Throwable</ID>
-    <ID>TooManyFunctions:FlashcardRepository.kt$FlashcardRepository</ID>
   </CurrentIssues>
 </SmellBaseline>

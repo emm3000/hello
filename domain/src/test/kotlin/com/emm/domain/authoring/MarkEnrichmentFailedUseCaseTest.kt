@@ -71,6 +71,5 @@ private class StatusRecordingRepository : FlashcardRepository {
     override suspend fun recordPromptVersion(flashcardId: FlashcardId, promptVersion: Int) = Unit
     override suspend fun softDeleteFlashcard(flashcardId: FlashcardId): Long = 0L
     override suspend fun restoreFlashcard(flashcardId: FlashcardId, deletedAt: Long) = Unit
-    override suspend fun countDueFlashcards(nowMillis: Long): Long = 0L
     override suspend fun upsertExamples(examples: List<Example>, flashcardId: FlashcardId) = Unit
 }
