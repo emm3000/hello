@@ -5,7 +5,7 @@ Goal: pay the rest of the frozen readability debt, so the owner can read any fil
 | Wave | Tickets | Why together or apart |
 | --- | --- | --- |
 | 1 | 32, with 26 and 27 of `found-in-wave-1` | 32 changes `data/curated` and `domain/generation`, 26 `capture`, 27 `data/flashcard`: no shared file besides the baselines |
-| 2 | 28, 08 | 28 is the only screen or `core/ui` ticket of its wave: Capture, Edit card, New deck and `HTagInput` use `HInput`. 08 is in `.scratch/backlog/`; it removes a study query and edits the Study Koin module |
+| 2 | 28, 08, 37 | 28 is the only screen or `core/ui` ticket of its wave: Capture, Edit card, New deck and `HTagInput` use `HInput`. 08 is in `.scratch/backlog/`; it removes a study query and edits the Study Koin module. 37 changes only `domain/generation` |
 | 3 | 29, 31, 33 | `core/ui`; `data/flashcard`; `capture` with `suggest`. 31 needs 08, 33 needs 24 and 26. Only 33 touches `di/` |
 | 4 | 30, 34 | `deck`, which needs 29; `data/flashcard`, after 27 and 31, which change the same files. Only 34 touches `di/` |
 | 5 | 35, 36 | 35 changes two `data` repositories. 36 changes seven feature packages, so no other screen ticket runs beside it, and it waits for the owner's answer |
