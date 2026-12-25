@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Device: none
-Blocked by: None
+Blocked by: 24
 **Branch:** refactor/08-remove-flashcard-with-review
 
 Nothing calls `ObserveFlashcardsWithReviewUseCase`, and it is the only production caller of `StudySessionRepository.flashcardWithReview`. The method survives because `FlashcardWithReviewMappingTest` is the only coverage of the row mapping that the live session queries share.
