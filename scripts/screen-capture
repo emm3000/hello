@@ -45,7 +45,7 @@ sleep 1
 for frame in 1 2 3 4 5; do
   png="$capture.f$frame.png"
   device exec-out screencap -p >"$png"
-  [ "$(tail -c 8 "$png" | head -c 4)" = IEND ] || { echo "screencap gave no whole PNG: $(head -c 200 "$png" | tr -cd '[:print:]')" >&2; exit 1; }
+  [ "$(tail -c 8 "$png" | head -c 4)" = IEND ] || { echo "screencap gave no whole PNG: $(head -c 200 "$png" | LC_ALL=C tr -cd '[:print:]')" >&2; exit 1; }
 done
 
 dump=$(device exec-out uiautomator dump /dev/tty)
