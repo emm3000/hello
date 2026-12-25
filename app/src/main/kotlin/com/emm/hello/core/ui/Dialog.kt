@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.hello.R
 import com.emm.hello.core.theme.HelloTheme
+import com.emm.hello.core.theme.ink
 import com.emm.hello.core.theme.surface
 
 private val dialogShape = RoundedCornerShape(16.dp)
@@ -42,6 +43,7 @@ fun HAlertDialog(
         onDismissRequest = onDismiss,
         shape = dialogShape,
         containerColor = surface,
+        iconContentColor = ink,
         icon = icon?.let { { Icon(it, contentDescription = null) } },
         title = {
             Text(
